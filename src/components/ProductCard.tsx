@@ -5,14 +5,38 @@ import { ImageOff } from "lucide-react";
 import { discount, formatUntil, initials, isLive } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import type { Product, Vendor } from "@/lib/types";
+import { Img } from "./Img";
 
-export function ProductImage({ product, className = "", src }: { product: Pick<Product, "image" | "name">; className?: string; src?: string }) {
+export function ProductImage({
+  product,
+  className = "",
+  src,
+  hover,
+  eager,
+}: {
+  product: Pick<Product, "image" | "name">;
+  className?: string;
+  src?: string;
+  /** 2e photo, révélée au survol de la carte */
+  hover?: string;
+  eager?: boolean;
+}) {
   const url = src ?? product.image;
   return (
-    <div className={`relative overflow-hidden bg-[#f4f5f8] ${className}`}>
+    <div className={`skeleton relative overflow-hidden ${className}`}>
       {url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt={product.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        <>
+          <Img src={url} alt={product.name} eager={eager} className="absolute inset-0 h-full w-full object-cover" />
+          {hover && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={hover}
+              alt=""
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:!opacity-100"
+            />
+          )}
+        </>
       ) : (
         <ImageOff className="absolute inset-0 m-auto text-ink-soft/40" size={32} />
       )}
@@ -58,12 +82,13 @@ export function ProductCard({ product }: { product: Product }) {
   return (
     <Link
       href={`/p/${product.id}`}
-      className="group flex flex-col overflow-hidden rounded-xl bg-white transition hover:shadow-[0_8px_28px_rgb(15_26_60/0.12)]"
+      className="lift group flex snap-start flex-col overflow-hidden rounded-[14px] bg-white shadow-[var(--shadow-card)]"
     >
       <div className="relative">
         <ProductImage
           product={product}
-          className={`aspect-square [&_img]:transition [&_img]:duration-500 group-hover:[&_img]:scale-105 ${live ? "" : "[&_img]:grayscale"}`}
+          hover={live ? product.gallery?.[0] : undefined}
+          className={`zoom aspect-square ${live ? "" : "[&_img]:grayscale"}`}
         />
         <div className="absolute left-2 top-2">
           <DiscountTag product={product} />
@@ -75,7 +100,7 @@ export function ProductCard({ product }: { product: Product }) {
         )}
       </div>
       <div className="flex flex-1 flex-col p-3">
-        <h3 className="clamp-2 text-sm leading-snug text-ink">{product.name}</h3>
+        <h3 className="clamp-2 text-sm leading-snug text-ink transition-colors group-hover:text-madd-dark">{product.name}</h3>
         <div className="mt-1.5 flex items-baseline gap-2">
           <Price value={product.price} className="text-lg" />
           {product.unit && <span className="text-xs text-ink-soft">{product.unit}</span>}

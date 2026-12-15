@@ -21,8 +21,16 @@
 
   --font-sans: "DM Sans Variable", system-ui, sans-serif;
   --font-logo: "Fredoka Variable", ui-rounded, sans-serif;
+
+  /* Mouvement : une seule courbe partout, rapide au départ, douce à l'arrivée. */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-card: 0 1px 2px rgb(15 26 60 / 0.04), 0 1px 1px rgb(15 26 60 / 0.03);
+  --shadow-lift: 0 18px 40px -12px rgb(15 26 60 / 0.22), 0 4px 10px -4px rgb(15 26 60 / 0.08);
 }
 
+html {
+  scroll-behavior: smooth;
+}
 html,
 body {
   background: var(--color-page);
@@ -30,26 +38,103 @@ body {
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
 }
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+::selection {
+  background: var(--color-madd);
+  color: white;
+}
+:focus-visible {
+  outline: 2.5px solid var(--color-madd);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
 
 @layer components {
   .box {
     background: var(--color-paper);
-    border-radius: 12px;
+    border-radius: 14px;
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Se soulève au survol (cartes produits, tuiles, boutiques). */
+  .lift {
+    transition:
+      transform 0.45s var(--ease-out-soft),
+      box-shadow 0.45s var(--ease-out-soft);
+  }
+  @media (hover: hover) {
+    .lift:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-lift);
+    }
+  }
+
+  /* Photo qui s'agrandit doucement dans son cadre au survol du parent .group */
+  .zoom img {
+    transition:
+      transform 0.9s var(--ease-out-soft),
+      opacity 0.5s ease;
+  }
+  @media (hover: hover) {
+    .group:hover .zoom img {
+      transform: scale(1.07);
+    }
+  }
+
+  /* Lien avec soulignement qui se dessine */
+  .link-draw {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
+    transition: background-size 0.35s var(--ease-out-soft);
+    padding-bottom: 1px;
+  }
+  .link-draw:hover {
+    background-size: 100% 1.5px;
   }
 
   .btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 10px;
+    border-radius: 11px;
     font-weight: 600;
     font-size: 0.95rem;
     padding: 0.7rem 1.2rem;
-    transition: background-color 0.15s ease, transform 0.1s ease;
+    transition:
+      background-color 0.2s ease,
+      box-shadow 0.3s var(--ease-out-soft),
+      transform 0.3s var(--ease-out-soft);
+  }
+  /* Reflet qui traverse le bouton au survol */
+  .btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
+    transform: translateX(-110%);
+    transition: transform 0.7s var(--ease-out-soft);
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+    .btn:hover::after {
+      transform: translateX(110%);
+    }
   }
   .btn:active {
-    transform: translateY(1px);
+    transform: translateY(0) scale(0.97);
+    transition-duration: 0.08s;
   }
   .btn:disabled {
     opacity: 0.45;
@@ -58,16 +143,20 @@ body {
   .btn-madd {
     background: var(--color-madd);
     color: white;
+    box-shadow: 0 6px 16px -6px rgb(255 107 26 / 0.6);
   }
   .btn-madd:hover {
     background: var(--color-madd-dark);
+    box-shadow: 0 10px 24px -8px rgb(255 107 26 / 0.7);
   }
   .btn-wa {
     background: var(--color-wa);
     color: white;
+    box-shadow: 0 6px 16px -6px rgb(31 189 90 / 0.6);
   }
   .btn-wa:hover {
     background: var(--color-wa-dark);
+    box-shadow: 0 10px 24px -8px rgb(31 189 90 / 0.7);
   }
   .btn-navy {
     background: var(--color-navy);
@@ -80,6 +169,10 @@ body {
     background: white;
     color: var(--color-ink);
     box-shadow: inset 0 0 0 1.5px var(--color-line);
+  }
+  .btn-ghost::after,
+  .btn-plain::after {
+    background: linear-gradient(110deg, transparent 30%, rgb(15 26 60 / 0.06) 50%, transparent 70%);
   }
   .btn-ghost:hover {
     box-shadow: inset 0 0 0 1.5px var(--color-ink-soft);
@@ -99,9 +192,13 @@ body {
     padding: 0.65rem 0.85rem;
     outline: none;
     border: 1.5px solid var(--color-line);
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
   }
   .field:focus {
     border-color: var(--color-madd);
+    box-shadow: 0 0 0 4px rgb(255 107 26 / 0.14);
   }
 
   .clamp-2 {
@@ -109,6 +206,21 @@ body {
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+
+  /* Fond des photos pendant le chargement : un reflet qui passe */
+  .skeleton {
+    background: linear-gradient(100deg, #eceef3 40%, #f7f8fa 50%, #eceef3 60%) 0 0 / 300% 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
+  .img-load {
+    opacity: 0;
+    transition:
+      opacity 0.6s ease,
+      transform 0.9s var(--ease-out-soft);
+  }
+  .img-load[data-loaded] {
+    opacity: 1;
   }
 }
 
@@ -119,6 +231,13 @@ body {
   display: none;
 }
 
+/* ---------- Animations ---------- */
+
+@keyframes shimmer {
+  to {
+    background-position: -150% 0;
+  }
+}
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -126,10 +245,178 @@ body {
   }
 }
 .fade-in {
-  animation: fade-in 0.6s ease both;
+  animation: fade-in 0.6s var(--ease-out-soft) both;
+}
+
+/* Entrée de page à chaque navigation (template.tsx) */
+/* Opacité seulement : une transformation casserait les barres fixées en bas (fiche produit). */
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+.page-in {
+  animation: page-in 0.45s ease backwards;
+}
+
+/* Apparition au défilement : [data-reveal] reçoit data-shown quand il entre à l'écran (Motion.tsx).
+   --i décale les éléments d'une même rangée. */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.9s var(--ease-out-soft);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+[data-reveal="left"] {
+  transform: translateX(-26px);
+}
+[data-reveal="zoom"] {
+  transform: scale(0.96);
+}
+[data-reveal][data-shown] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Bannière d'accueil : la photo avance lentement, le texte entre en cascade */
+@keyframes kenburns {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.kenburns {
+  animation: kenburns 7s ease-out both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+.rise {
+  animation: rise 0.8s var(--ease-out-soft) both;
+  animation-delay: calc(var(--i, 0) * 110ms + 150ms);
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.grow {
+  transform-origin: left;
+  animation: grow linear both;
+}
+.paused .grow {
+  animation-play-state: paused;
+}
+
+/* La photo de la bannière descend moins vite que la page (parallaxe), là où le navigateur le permet */
+@supports (animation-timeline: scroll()) {
+  @keyframes parallax {
+    to {
+      transform: translateY(140px);
+    }
+  }
+  .parallax {
+    animation: parallax linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 600px;
+  }
+  /* Fine barre orange de lecture en haut des fiches produit */
+  @keyframes progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  .read-progress {
+    transform-origin: left;
+    animation: progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+}
+.toast-in {
+  animation: toast-in 0.55s var(--ease-out-soft) both;
+}
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.pop {
+  animation: pop 0.45s var(--ease-out-soft);
+}
+@keyframes ping {
+  75%,
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+/* En-tête : se resserre et prend une ombre une fois la page défilée */
+.site-header {
+  transition: box-shadow 0.3s ease;
+}
+.site-header[data-scrolled] {
+  box-shadow: 0 10px 30px -12px rgb(15 26 60 / 0.45);
+}
+.site-header .cat-strip {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.4s var(--ease-out-soft);
+}
+.site-header .cat-strip > * {
+  overflow: hidden;
+}
+@media (min-width: 768px) {
+  .site-header[data-scrolled][data-down] .cat-strip {
+    grid-template-rows: 0fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fade-in {
-    animation: none;
+  /* La barre de la bannière sert aussi de minuteur : elle garde sa durée. */
+  .grow {
+    animation-duration: 6s !important;
   }
 }

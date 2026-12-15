@@ -1,5 +1,6 @@
 "use client";
 
+import { rv } from "@/lib/motion";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -9,6 +10,7 @@ import { actions, followersOf, useStore } from "@/lib/store";
 import { DiscountTag, Price, ProductCard, ProductImage, ShopLogo } from "@/components/ProductCard";
 import { FollowButton } from "@/components/FollowButton";
 import { WhatsAppIcon } from "@/components/icons";
+import { Carousel } from "@/components/Carousel";
 import type { Product, Vendor } from "@/lib/types";
 
 export default function ProductPage() {
@@ -47,6 +49,7 @@ function ProductView() {
 
   return (
     <div className="mx-auto max-w-7xl px-3 pb-28 pt-3 sm:px-4 sm:pb-6">
+      <div className="read-progress fixed inset-x-0 top-0 z-50 h-[3px] bg-madd" />
       <nav className="flex items-center gap-1 py-1 text-xs text-ink-soft">
         <Link href="/" className="hover:underline">
           Accueil
@@ -59,14 +62,14 @@ function ProductView() {
         <span className="truncate text-ink">{p.name}</span>
       </nav>
 
-      <div className="box mt-2 grid gap-6 p-3 sm:p-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_300px]">
+      <div className="box mt-2 grid gap-6 p-3 sm:p-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_300px] lg:items-start">
         <Gallery product={p} live={live} />
 
-        <div className="min-w-0">
-          <Link href={`/v/${v.slug}`} className="text-sm font-semibold text-madd-dark hover:underline">
+        <div className="rise min-w-0" style={{ "--i": 1 } as React.CSSProperties}>
+          <Link href={`/v/${v.slug}`} className="link-draw text-sm font-semibold text-madd-dark">
             {v.shopName}
           </Link>
-          <h1 className="mt-1 text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{p.name}</h1>
+          <h1 className="mt-1 text-2xl font-bold leading-tight sm:text-3xl">{p.name}</h1>
           {p.orders >= 5 && <p className="mt-2 text-sm text-ink-soft">{p.orders} commandes cette semaine</p>}
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -122,9 +125,10 @@ function ProductView() {
 function Gallery({ product, live }: { product: Product; live: boolean }) {
   const all = [product.image, ...(product.gallery ?? [])].filter(Boolean) as string[];
   const [i, setI] = useState(0);
+  const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
   const cur = all[i] ?? product.image;
   return (
-    <div className="flex flex-col-reverse gap-3 sm:flex-row">
+    <div className="rise flex flex-col-reverse gap-3 sm:flex-row">
       {all.length > 1 && (
         <div className="flex gap-2 sm:flex-col">
           {all.map((src, k) => (
@@ -132,7 +136,9 @@ function Gallery({ product, live }: { product: Product; live: boolean }) {
               key={src}
               onMouseEnter={() => setI(k)}
               onClick={() => setI(k)}
-              className={`overflow-hidden rounded-lg ring-2 ${k === i ? "ring-madd" : "ring-transparent hover:ring-line"}`}
+              className={`overflow-hidden rounded-lg ring-2 ring-offset-2 transition duration-300 ${
+                k === i ? "ring-madd" : "opacity-70 ring-transparent hover:opacity-100 hover:ring-line"
+              }`}
               aria-label={`Photo ${k + 1}`}
             >
               <ProductImage product={product} src={src} className="h-16 w-16" />
@@ -140,12 +146,33 @@ function Gallery({ product, live }: { product: Product; live: boolean }) {
           ))}
         </div>
       )}
-      <ProductImage
-        key={cur}
-        product={product}
-        src={cur}
-        className={`fade-in aspect-square w-full flex-1 rounded-xl sm:w-auto sm:self-start ${live ? "" : "[&_img]:grayscale"}`}
-      />
+      {/* Loupe : au survol, la photo grossit là où se trouve la souris */}
+      <div
+        className="relative aspect-square w-full flex-1 cursor-zoom-in overflow-hidden rounded-xl sm:w-auto sm:self-start"
+        onMouseMove={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
+        }}
+        onMouseLeave={() => setZoom(null)}
+      >
+        <ProductImage
+          key={cur}
+          product={product}
+          src={cur}
+          eager
+          className={`fade-in h-full w-full ${live ? "" : "[&_img]:grayscale"}`}
+        />
+        <div
+          className="pointer-events-none absolute inset-0 hidden bg-no-repeat transition-opacity duration-300 sm:block"
+          style={{
+            backgroundImage: cur ? `url(${cur})` : undefined,
+            backgroundSize: "220%",
+            backgroundPosition: zoom ? `${zoom.x}% ${zoom.y}%` : "50% 50%",
+            opacity: zoom ? 1 : 0,
+            filter: live ? undefined : "grayscale(1)",
+          }}
+        />
+      </div>
     </div>
   );
 }
@@ -155,7 +182,7 @@ function BuyBox({ product: p, vendor: v, live }: { product: Product; vendor: Ven
   const alerted = s.alerts.includes(p.id);
   const [copied, setCopied] = useState(false);
   return (
-    <aside className="h-fit rounded-xl border border-line p-4">
+    <aside className="rise h-fit rounded-xl border border-line p-4 lg:sticky lg:top-32" style={{ "--i": 2 } as React.CSSProperties}>
       <Price value={p.price} className="text-2xl" />
       <p className="mt-2 text-sm">
         {live ? (
@@ -184,14 +211,14 @@ function BuyBox({ product: p, vendor: v, live }: { product: Product; vendor: Ven
         }}
         className="btn btn-ghost mt-2 w-full"
       >
-        <Share2 size={17} /> {copied ? "Lien copié" : "Partager"}
+        <Share2 size={17} /> <span key={String(copied)} className="fade-in">{copied ? "Lien copié" : "Partager"}</span>
       </button>
 
       <hr className="my-4 border-line" />
-      <Link href={`/v/${v.slug}`} className="flex items-center gap-3">
+      <Link href={`/v/${v.slug}`} className="group flex items-center gap-3 rounded-xl transition-colors">
         <ShopLogo vendor={v} size={42} />
         <span className="min-w-0">
-          <span className="block truncate font-semibold">{v.shopName}</span>
+          <span className="block truncate font-semibold transition-colors group-hover:text-madd-dark">{v.shopName}</span>
           <span className="block text-xs text-ink-soft">
             {followersOf(s, v)} abonnés · {v.selling ? "ouvert" : "fermé aujourd'hui"}
           </span>
@@ -224,7 +251,7 @@ function MainAction({ product: p, vendor: v, live, short = false }: { product: P
 /** Téléphone : prix + bouton toujours visibles en bas. */
 function MobileBar(props: { product: Product; vendor: Vendor; live: boolean }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-line bg-white px-3 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-line bg-white/90 px-3 backdrop-blur-lg py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:hidden">
       <Price value={props.product.price} className="shrink-0 text-lg" />
       <div className="flex-1">
         <MainAction {...props} short />
@@ -235,8 +262,8 @@ function MobileBar(props: { product: Product; vendor: Vendor; live: boolean }) {
 
 function Step({ icon, text }: { icon: React.ReactNode; text: string }) {
   return (
-    <div className="flex flex-col items-center gap-1.5 rounded-xl bg-page px-2 py-3">
-      <span className="text-navy">{icon}</span>
+    <div className="group flex flex-col items-center gap-1.5 rounded-xl bg-page px-2 py-3 transition duration-300 hover:-translate-y-0.5 hover:bg-madd-soft">
+      <span className="text-navy transition-transform duration-500 group-hover:scale-110 group-hover:text-madd-dark">{icon}</span>
       {text}
     </div>
   );
@@ -245,13 +272,17 @@ function Step({ icon, text }: { icon: React.ReactNode; text: string }) {
 function Strip({ title, items }: { title: string; items: Product[] }) {
   if (!items.length) return null;
   return (
-    <section className="mt-8">
-      <h2 className="mb-3 text-xl font-semibold tracking-tight">{title}</h2>
-      <div className="no-scrollbar grid auto-cols-[46%] grid-flow-col gap-3 overflow-x-auto sm:auto-cols-[calc((100%-3.75rem)/6)]">
-        {items.slice(0, 12).map((x) => (
-          <ProductCard key={x.id} product={x} />
+    <section className="mt-10">
+      <h2 {...rv()} className="mb-3 text-xl font-bold">
+        {title}
+      </h2>
+      <Carousel className="grid auto-cols-[46%] grid-flow-col gap-3 pb-3 pt-1 sm:auto-cols-[calc((100%-3.75rem)/6)]">
+        {items.slice(0, 12).map((x, k) => (
+          <div key={x.id} {...rv(Math.min(k, 6))} className="grid snap-start">
+            <ProductCard product={x} />
+          </div>
         ))}
-      </div>
+      </Carousel>
     </section>
   );
 }

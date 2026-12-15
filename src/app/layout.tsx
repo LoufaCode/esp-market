@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Suspense } from "react";
 import { BackInStock, BottomNav, Footer, Header, HeaderShell } from "@/components/Chrome";
+import { Motion } from "@/components/Motion";
 
 export const metadata: Metadata = {
   title: "ESP Market — le campus a son marché",
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Suspense>
         <main className="flex-1">{children}</main>
         <Footer />
+        <Motion />
         <Suspense>
           <BottomNav />
           <BackInStock />
