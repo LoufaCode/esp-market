@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ESP Market — le campus a son marché
 
-## Getting Started
+Le pont entre ceux qui vendent et ceux qui achètent à l'ESP : tu tapes ce que tu veux, tu vois qui le vend,
+tu commandes sur WhatsApp en un clic. Pas de paiement en ligne, pas de livraison : le rendez-vous et le
+paiement se font entre l'acheteur et le vendeur, main à main.
 
-First, run the development server:
+Direction artistique, logo et prompt pour ChatGPT : [DESIGN.md](DESIGN.md).
+Dossier de candidature PolyHack 2026 : https://claude.ai/artifact/7Gv7JnjjmHLoHwSrPCUwKs
 
-```bash
+## Lancer
+
+```
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Ce que fait le prototype
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Côté acheteur :
+- Accueil : recherche, catégories, « Dispo maintenant », top de la semaine, tout le campus.
+- Recherche, avec « Je cherche… » quand personne ne vend le produit (les vendeurs voient ces demandes).
+- Fiche produit : « Commander » ouvre WhatsApp avec le message déjà écrit ; « Me prévenir » si ce n'est pas dispo.
+- Vitrine de chaque vendeur, à partager dans les groupes.
+- Mes suivis : boutiques suivies, produits attendus, « C'est revenu ! ».
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Côté vendeur (`/vendeur`) :
+- Ouvrir sa boutique en 2 minutes (ou entrer dans une boutique de démo).
+- Grand interrupteur « Je vends aujourd'hui » (pause de toute la boutique) et dispo produit par produit.
+- Chiffres : demandes WhatsApp, vues, abonnés, personnes en attente.
+- Ajouter / modifier un produit : photo ou illustration, prix, promo, « dispo jusqu'à », quantité restante.
+- « Le campus cherche… », lien de boutique à partager, encart « Bientôt : passe dans le Top ».
 
-## Learn More
+## Limites du prototype
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Les données vivent dans le navigateur (`localStorage`, `src/lib/store.ts`) : chaque appareil a sa propre copie
+et les alertes ne marchent que sur l'appareil qui les a demandées. Pour un vrai lancement : brancher Supabase
+(mêmes tables : vendeurs, produits, suivis, alertes, demandes), la connexion des vendeurs et de vraies
+notifications. « Remettre la démo à zéro » en bas de page recharge les données de départ.

@@ -1,26 +1,135 @@
 @import "tailwindcss";
+@import "@fontsource-variable/fredoka";
+@import "@fontsource-variable/dm-sans";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ESP Market — tokens. Mise en page de boutique en ligne : en-tête bleu nuit, orange pour l'action, cartes blanches. */
+@theme {
+  --color-madd: #ff6b1a;
+  --color-madd-dark: #e0520a;
+  --color-madd-soft: #fff1e8;
+  --color-navy: #0f1a3c;
+  --color-navy-2: #1b2a57;
+  --color-ink: #161a2b;
+  --color-ink-soft: #636a7e;
+  --color-page: #eef0f4;
+  --color-paper: #ffffff;
+  --color-line: #e3e6ec;
+  --color-ok: #0f8a4a;
+  --color-bad: #d6293e;
+  --color-wa: #1fbd5a;
+  --color-wa-dark: #179c49;
+
+  --font-sans: "DM Sans Variable", system-ui, sans-serif;
+  --font-logo: "Fredoka Variable", ui-rounded, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html,
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer components {
+  .box {
+    background: var(--color-paper);
+    border-radius: 12px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 0.7rem 1.2rem;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  .btn-madd {
+    background: var(--color-madd);
+    color: white;
+  }
+  .btn-madd:hover {
+    background: var(--color-madd-dark);
+  }
+  .btn-wa {
+    background: var(--color-wa);
+    color: white;
+  }
+  .btn-wa:hover {
+    background: var(--color-wa-dark);
+  }
+  .btn-navy {
+    background: var(--color-navy);
+    color: white;
+  }
+  .btn-navy:hover {
+    background: var(--color-navy-2);
+  }
+  .btn-ghost {
+    background: white;
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1.5px var(--color-line);
+  }
+  .btn-ghost:hover {
+    box-shadow: inset 0 0 0 1.5px var(--color-ink-soft);
+  }
+  .btn-plain {
+    background: var(--color-page);
+    color: var(--color-ink);
+  }
+  .btn-plain:hover {
+    background: var(--color-line);
+  }
+
+  .field {
+    width: 100%;
+    border-radius: 10px;
+    background: white;
+    padding: 0.65rem 0.85rem;
+    outline: none;
+    border: 1.5px solid var(--color-line);
+  }
+  .field:focus {
+    border-color: var(--color-madd);
+  }
+
+  .clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+.fade-in {
+  animation: fade-in 0.6s ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fade-in {
+    animation: none;
+  }
 }

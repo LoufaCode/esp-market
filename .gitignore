@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+outputs/
+journal_generations.csv
+
+.vercel
+.claude/
