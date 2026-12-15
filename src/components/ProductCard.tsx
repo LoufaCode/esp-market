@@ -44,7 +44,22 @@ export function ProductImage({
   );
 }
 
-export function ShopLogo({ vendor, size = 40 }: { vendor: Pick<Vendor, "shopName" | "color">; size?: number }) {
+/** Logos dessinés pour les boutiques de démo ; une nouvelle boutique garde ses initiales. */
+const SHOP_LOGOS = new Set(["madd-and-co", "chez-mame", "print-express", "fatou-style", "tech-campus", "khady-cours", "cafe-touba-cheikh"]);
+
+export function ShopLogo({ vendor, size = 40 }: { vendor: Pick<Vendor, "shopName" | "color"> & { slug?: string }; size?: number }) {
+  if (vendor.slug && SHOP_LOGOS.has(vendor.slug))
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={`/boutiques/${vendor.slug}.svg`}
+        alt=""
+        width={size}
+        height={size}
+        className="shrink-0 rounded-xl shadow-[0_2px_6px_rgb(15_26_60/0.15)]"
+        style={{ width: size, height: size }}
+      />
+    );
   return (
     <span
       className="grid shrink-0 place-items-center rounded-xl font-bold text-white"
