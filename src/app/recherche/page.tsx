@@ -38,7 +38,7 @@ function parse(sp: Raw): SearchParams & { badCat: boolean } {
 
 export default function SearchPage({ searchParams }: PageProps<"/recherche">) {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-10 text-ink-soft" aria-busy="true">Chargement…</div>}>
+    <Suspense fallback={<SearchSkeleton />}>
       <Results searchParams={searchParams} />
     </Suspense>
   );
@@ -201,5 +201,20 @@ function ResultRow({ product: p, vendor: v, now, alerted }: { product: Product; 
         </div>
       </div>
     </li>
+  );
+}
+
+function SearchSkeleton() {
+  return (
+    <div className="mx-auto max-w-7xl px-3 py-4 sm:px-4" aria-busy="true">
+      <span className="sr-only">Chargement des résultats…</span>
+      <div className="skeleton h-8 w-2/3 rounded-lg" />
+      <div className="skeleton mt-4 h-12 rounded-xl" />
+      <div className="mt-4 grid gap-3">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="skeleton h-36 rounded-2xl sm:h-52" />
+        ))}
+      </div>
+    </div>
   );
 }

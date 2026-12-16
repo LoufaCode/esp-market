@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Suspense } from "react";
-import { BottomNav, DemoBanner, Footer, Header, HeaderShell } from "@/components/Chrome";
+import { BottomNav, DemoBanner, Footer, Header } from "@/components/Chrome";
 import { Toaster } from "@/components/Toast";
 import { Offline } from "@/components/Offline";
 import { SITE_URL } from "@/lib/env";
@@ -28,11 +28,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Aller au contenu
         </a>
         <Offline />
-        <Suspense fallback={<HeaderShell />}>
-          <Header />
-        </Suspense>
+        <Header />
         <DemoBanner />
-        <main id="contenu" className="flex-1" tabIndex={-1}>
+        <main id="contenu" className="min-h-[100svh] flex-1" tabIndex={-1}>
           {children}
         </main>
         <Footer />

@@ -277,3 +277,8 @@ h3 {
 .skip-link:focus {
   top: 0.75rem;
 }
+
+/* Le bandeau des catégories n'a pas de sens dans l'espace vendeur ni dans l'administration. */
+body:has([data-no-catstrip]) .cat-strip {
+  display: none;
+}

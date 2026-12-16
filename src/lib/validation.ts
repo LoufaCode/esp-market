@@ -1,6 +1,12 @@
 import { z } from "zod";
 import { parsePhoneNumberFromString } from "libphonenumber-js/min";
 import { SHOP_COLORS } from "./catalog";
+import { PRICE_CONFIRM, PRICE_MAX, PRICE_MIN, REPORT_REASONS } from "./rules";
+
+export { PRICE_CONFIRM, PRICE_MAX, PRICE_MIN, REPORT_REASONS };
+
+// La sonde JIT de Zod (new Function) est bloquée par la CSP : on la désactive.
+z.config({ jitless: true });
 
 /**
  * Numéro WhatsApp → format international sans « + ». Un numéro sans indicatif est lu comme sénégalais.
@@ -51,11 +57,6 @@ export const shopSchema = z.object({
 });
 export type ShopInput = z.infer<typeof shopSchema>;
 
-export const PRICE_MIN = 5;
-export const PRICE_MAX = 1_000_000;
-/** Au-delà, on demande une confirmation (faute de frappe probable sur le campus). */
-export const PRICE_CONFIRM = 100_000;
-
 const money = (label: string) =>
   z.coerce
     .number({ message: `${label} : nombre attendu` })
@@ -93,15 +94,6 @@ export const productSchema = z
     }
   });
 export type ProductInput = z.infer<typeof productSchema>;
-
-export const REPORT_REASONS = {
-  arnaque: "Arnaque ou annonce trompeuse",
-  interdit: "Produit interdit ou dangereux",
-  faux_profil: "Faux profil ou usurpation",
-  harcelement: "Harcèlement ou propos déplacés",
-  prix_trompeur: "Prix ou promo trompeurs",
-  autre: "Autre",
-} as const;
 
 export const reportSchema = z
   .object({

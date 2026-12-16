@@ -18,19 +18,26 @@ export function HeaderScroll() {
   return null;
 }
 
+/** Bandeau des catégories (masqué en CSS dans l'espace vendeur et l'administration, voir .cat-strip). */
 export function CatStrip() {
   const path = usePathname();
   const q = useSearchParams();
-  if (path.startsWith("/vendeur") || path.startsWith("/admin")) return null;
   const onSearch = path.startsWith("/recherche");
-  const cat = onSearch ? q.get("cat") : null;
-  const dispo = onSearch && q.get("dispo") === "1";
+  return <CatStripLinks cat={onSearch ? q.get("cat") : null} dispo={onSearch && q.get("dispo") === "1"} all={onSearch && !q.get("cat") && q.get("dispo") !== "1"} />;
+}
+
+/** Même bandeau, sans catégorie active, affiché pendant le chargement (même hauteur). */
+export function CatStripShell() {
+  return <CatStripLinks cat={null} dispo={false} all={false} />;
+}
+
+function CatStripLinks({ cat, dispo, all }: { cat: string | null; dispo: boolean; all: boolean }) {
   const chip = (on: boolean) =>
     `relative inline-flex min-h-9 shrink-0 items-center rounded-md px-2.5 hover:bg-white/10 hover:text-white ${on ? "font-semibold text-white underline decoration-madd decoration-2 underline-offset-[6px]" : ""}`;
   return (
-    <div className="bg-navy-2 text-sm text-white/80">
+    <div className="cat-strip bg-navy-2 text-sm text-white/80">
       <nav aria-label="Catégories" className="no-scrollbar relative mx-auto flex max-w-7xl gap-1 overflow-x-auto px-2.5 py-1">
-        <Link href="/recherche" className={chip(onSearch && !cat && !dispo)} aria-current={onSearch && !cat && !dispo ? "page" : undefined}>
+        <Link href="/recherche" className={chip(all)} aria-current={all ? "page" : undefined}>
           Tout
         </Link>
         <Link href="/recherche?dispo=1" className={chip(dispo)} aria-current={dispo ? "page" : undefined}>

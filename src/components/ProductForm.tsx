@@ -6,7 +6,7 @@ import { ImagePlus, RefreshCw, Trash2, X } from "lucide-react";
 import { CATEGORIES, formatPrice } from "@/lib/catalog";
 import { createClient } from "@/lib/supabase/client";
 import { timeFromUntil } from "@/lib/time";
-import { PRICE_CONFIRM } from "@/lib/validation";
+import { PRICE_CONFIRM } from "@/lib/rules";
 import { deleteProduct, saveProduct, type ProductDraft } from "@/app/actions/product";
 import type { Product } from "@/lib/types";
 import { Price, ProductImage } from "./ProductCard";

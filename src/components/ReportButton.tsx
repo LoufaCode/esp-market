@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { Flag } from "lucide-react";
 import { createReport } from "@/app/actions/social";
-import { REPORT_REASONS } from "@/lib/validation";
+import { REPORT_REASONS } from "@/lib/rules";
 import { toast } from "./Toast";
 import { loginHref } from "./LoginHint";
 import { useRouter } from "next/navigation";

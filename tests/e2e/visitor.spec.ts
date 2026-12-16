@@ -31,10 +31,12 @@ test.describe("visiteur sans compte", () => {
     await expect(page.getByRole("button", { name: /Signaler/i }).first()).toBeVisible();
   });
 
-  test("lien de partage : balises Open Graph rendues côté serveur (AN-014, AN-015)", async ({ request }) => {
-    const html = await (await request.get("/p/00000000-0000-4000-9000-000000000001")).text();
-    expect(html).toMatch(/<meta property="og:title" content="[^"]+"/);
-    expect(html).toMatch(/<meta property="og:image" content="[^"]+"/);
+  test("lien de partage : aperçu WhatsApp complet dans le <head> (AN-014)", async ({ request }) => {
+    const res = await request.get("/p/00000000-0000-4000-9000-000000000003", { headers: { "user-agent": "WhatsApp/2.23.20.0 A" } });
+    const head = (await res.text()).split("</head>")[0];
+    expect(head).toMatch(/<meta property="og:title" content="Jus de bissap[^"]*"/);
+    expect(head).toMatch(/<meta property="og:image" content="[^"]+"/);
+    expect(head).toMatch(/<meta name="description" content="[^"]+"/);
   });
 
   test("produit inexistant : page introuvable, non indexée", async ({ page }) => {

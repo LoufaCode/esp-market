@@ -11,7 +11,7 @@ export function SearchBar() {
   return <SearchForm key={current} initial={current} />;
 }
 
-function SearchForm({ initial }: { initial: string }) {
+export function SearchForm({ initial }: { initial: string }) {
   const [q, setQ] = useState(initial);
   const router = useRouter();
   return (

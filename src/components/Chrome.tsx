@@ -1,15 +1,14 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { Heart, Shield, Store, UserRound } from "lucide-react";
 import { getUnreadCount, getViewer } from "@/lib/data";
 import { DEMO_BANNER } from "@/lib/env";
 import { Logo } from "./Logo";
-import { SearchBar } from "./SearchBar";
-import { BottomNavLinks, CatStrip, HeaderScroll } from "./ChromeClient";
+import { SearchBar, SearchForm } from "./SearchBar";
+import { BottomNavLinks, CatStrip, CatStripShell, HeaderScroll } from "./ChromeClient";
 
-/** En-tête : lit la session côté serveur (badge de notifications réelles). */
-export async function Header() {
-  const viewer = await getViewer();
-  const unread = await getUnreadCount(viewer);
+/** En-tête : la structure s'affiche tout de suite ; seuls les liens du compte attendent la session. */
+export function Header() {
   return (
     <header className="site-header sticky top-0 z-40">
       <HeaderScroll />
@@ -20,49 +19,58 @@ export async function Header() {
             <span className="sr-only">, accueil</span>
           </Link>
           <div className="order-last w-full md:order-none md:w-auto md:flex-1">
-            <SearchBar />
+            <Suspense fallback={<SearchForm initial="" />}>
+              <SearchBar />
+            </Suspense>
           </div>
           <nav aria-label="Compte" className="ml-auto flex items-center gap-1 text-sm md:ml-0">
-            {viewer?.role === "admin" && (
-              <Link href="/admin" className="flex min-h-11 items-center gap-2 rounded-lg px-3 hover:bg-white/10">
-                <Shield size={20} aria-hidden="true" />
-                <span className="sr-only sm:not-sr-only">Admin</span>
-              </Link>
-            )}
-            <Link href="/suivis" className="relative flex min-h-11 items-center gap-2 rounded-lg px-3 hover:bg-white/10">
-              <Heart size={20} aria-hidden="true" />
-              <span className="sr-only sm:not-sr-only">Mes suivis</span>
-              {unread > 0 && (
-                <span className="absolute left-6 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-madd-strong px-1 text-[10px] font-bold">
-                  {unread}
-                  <span className="sr-only"> notifications non lues</span>
-                </span>
-              )}
-            </Link>
-            <Link href="/vendeur" className="flex min-h-11 items-center gap-2 rounded-lg px-3 hover:bg-white/10">
-              <Store size={20} aria-hidden="true" />
-              <span className="sr-only sm:not-sr-only">Vendre</span>
-            </Link>
-            <Link href={viewer ? "/compte" : "/connexion"} className="flex min-h-11 items-center gap-2 rounded-lg px-3 hover:bg-white/10">
-              <UserRound size={20} aria-hidden="true" />
-              <span className="sr-only sm:not-sr-only">{viewer ? "Mon compte" : "Connexion"}</span>
-            </Link>
+            <Suspense fallback={<AccountLinks admin={false} signedIn={false} unread={0} />}>
+              <AccountNav />
+            </Suspense>
           </nav>
         </div>
       </div>
-      <CatStrip />
+      <Suspense fallback={<CatStripShell />}>
+        <CatStrip />
+      </Suspense>
     </header>
   );
 }
 
-export function HeaderShell() {
+async function AccountNav() {
+  const viewer = await getViewer();
+  const unread = await getUnreadCount(viewer);
+  return <AccountLinks admin={viewer?.role === "admin"} signedIn={!!viewer} unread={unread} />;
+}
+
+function AccountLinks({ admin, signedIn, unread }: { admin: boolean; signedIn: boolean; unread: number }) {
   return (
-    <header className="sticky top-0 z-40 bg-navy">
-      <div className="mx-auto flex h-[68px] max-w-7xl items-center px-4">
-        <Logo size={32} light />
-      </div>
-      <div className="h-[38px] bg-navy-2" />
-    </header>
+    <>
+      {admin && (
+        <Link href="/admin" className="flex min-h-11 items-center gap-2 rounded-lg px-3 hover:bg-white/10">
+          <Shield size={20} aria-hidden="true" />
+          <span className="sr-only sm:not-sr-only">Admin</span>
+        </Link>
+      )}
+      <Link href="/suivis" className="relative flex min-h-11 items-center gap-2 rounded-lg px-3 hover:bg-white/10">
+        <Heart size={20} aria-hidden="true" />
+        <span className="sr-only sm:not-sr-only">Mes suivis</span>
+        {unread > 0 && (
+          <span className="absolute left-6 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-madd-strong px-1 text-[10px] font-bold">
+            {unread}
+            <span className="sr-only"> notifications non lues</span>
+          </span>
+        )}
+      </Link>
+      <Link href="/vendeur" className="flex min-h-11 items-center gap-2 rounded-lg px-3 hover:bg-white/10">
+        <Store size={20} aria-hidden="true" />
+        <span className="sr-only sm:not-sr-only">Vendre</span>
+      </Link>
+      <Link href={signedIn ? "/compte" : "/connexion"} className="flex min-h-11 items-center gap-2 rounded-lg px-3 hover:bg-white/10">
+        <UserRound size={20} aria-hidden="true" />
+        <span className="sr-only sm:not-sr-only">{signedIn ? "Mon compte" : "Connexion"}</span>
+      </Link>
+    </>
   );
 }
 

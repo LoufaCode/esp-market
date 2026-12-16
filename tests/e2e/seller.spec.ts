@@ -45,7 +45,7 @@ test("le vendeur publie un produit avec photo ; un prix aberrant est refusé", a
   const page = await as(browser, "vendeur", "/vendeur/produit/nouveau");
   await page.locator('input[type="file"]').first().setInputFiles(path.join(process.cwd(), "public/demo/thiakry.webp"));
   await page.getByLabel("Nom", { exact: true }).fill(productName);
-  await page.getByText("Manger", { exact: true }).first().click();
+  await page.getByRole("radio", { name: "Manger" }).check();
   await page.getByLabel("Prix (FCFA)").fill("2");
   await page.getByRole("button", { name: "Mettre en vente" }).click();
   await expect(page.getByText(/au moins 5 FCFA/)).toBeVisible();
