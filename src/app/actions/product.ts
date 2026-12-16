@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { catalogChanged } from "./cache";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer, UUID } from "@/lib/data";
 import { untilFromTime } from "@/lib/time";
@@ -62,13 +62,13 @@ export async function saveProduct(draft: ProductDraft): Promise<ActionResult<{ i
     const kept = new Set([d.imagePath, ...d.gallery]);
     const removed = [before.image_path as string | null, ...((before.gallery as string[]) ?? [])].filter(ownFile(viewer.id)).filter((p) => !kept.has(p));
     if (removed.length) await supabase.storage.from("products").remove(removed as string[]);
-    revalidatePath("/", "layout");
+    catalogChanged();
     return { ok: true, data: { id: draft.id }, message: "Produit enregistré." };
   }
 
   const { data, error } = await supabase.from("products").insert({ ...row, vendor_id: shop.id }).select("id").single();
   if (error) return { ok: false, error: friendly(error) };
-  revalidatePath("/", "layout");
+  catalogChanged();
   return { ok: true, data: { id: data.id }, message: "Produit en vente." };
 }
 
@@ -81,7 +81,7 @@ export async function deleteProduct(id: string): Promise<ActionResult> {
   if (!data.length) return { ok: false, error: "Ce produit n'est pas dans ta boutique." };
   const files = [data[0].image_path as string | null, ...((data[0].gallery as string[]) ?? [])].filter(ownFile(viewer.id));
   if (files.length) await supabase.storage.from("products").remove(files as string[]);
-  revalidatePath("/", "layout");
+  catalogChanged();
   return { ok: true, message: "Produit supprimé." };
 }
 
@@ -94,7 +94,7 @@ export async function setAvailable(id: string, available: boolean): Promise<Acti
   const { data, error } = await supabase.from("products").update(patch).eq("id", id).select("id, stock");
   if (error) return { ok: false, error: friendly(error) };
   if (!data.length) return { ok: false, error: "Ce produit n'est pas dans ta boutique." };
-  revalidatePath("/", "layout");
+  catalogChanged();
   return { ok: true, message: available ? "Remis en vente. Les personnes en attente sont prévenues." : "Marqué indisponible." };
 }
 
@@ -105,6 +105,6 @@ export async function soldOne(id: string): Promise<ActionResult<{ stock: number 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("sold_one", { p_product: id });
   if (error) return { ok: false, error: friendly(error) };
-  revalidatePath("/", "layout");
+  catalogChanged();
   return { ok: true, data: { stock: Number(data) }, message: Number(data) === 0 ? "Dernier vendu : produit coupé." : "Stock mis à jour." };
 }

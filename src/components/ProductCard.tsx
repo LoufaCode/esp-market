@@ -72,7 +72,7 @@ export function ProductCard({ product, vendor, now }: { product: Product; vendor
   return (
     <Link href={`/p/${product.id}`} className="lift group flex snap-start flex-col overflow-hidden rounded-[14px] bg-white shadow-[var(--shadow-card)]">
       <div className="relative">
-        <ProductImage path={product.imagePath} name={product.name} dim={!live} className="zoom aspect-square" />
+        <ProductImage path={product.imagePath} name="" dim={!live} className="zoom aspect-square" />
         <div className="absolute left-2 top-2">
           <DiscountTag product={product} />
         </div>

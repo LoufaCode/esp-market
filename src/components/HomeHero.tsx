@@ -47,7 +47,7 @@ export function HomeHero({ liveCount, open }: { liveCount: number; open: Vendor[
                 />
               </div>
             </div>
-            <div className="relative z-10 flex items-center gap-3 rounded-[22px] bg-navy px-4 py-4 text-white sm:flex-col sm:justify-center sm:rounded-t-[28px] sm:rounded-b-none sm:px-5 sm:pb-6 sm:pt-5 sm:text-center md:min-h-[150px] md:rounded-t-none md:pb-5">
+            <div className="relative z-10 flex flex-wrap items-center gap-3 rounded-[22px] bg-navy px-4 py-4 text-white sm:flex-nowrap sm:flex-col sm:justify-center sm:rounded-t-[28px] sm:rounded-b-none sm:px-5 sm:pb-6 sm:pt-5 sm:text-center md:min-h-[150px] md:rounded-t-none md:pb-5">
               <Image src="/mascotte/telephone.webp" alt="" width={372} height={889} sizes="48px" className="w-12 shrink-0 sm:hidden" />
               <div className="min-w-0 flex-1 sm:flex-none">
                 <p className="text-base font-semibold leading-tight sm:text-2xl">
@@ -61,7 +61,7 @@ export function HomeHero({ liveCount, open }: { liveCount: number; open: Vendor[
               </div>
               <Link
                 href="/recherche?dispo=1"
-                className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-madd-strong py-1.5 pl-4 pr-1.5 text-sm font-semibold text-white hover:bg-madd-dark sm:mt-5 sm:gap-3 sm:pl-6 sm:text-base"
+                className="group inline-flex w-full shrink-0 items-center justify-between gap-2 rounded-full bg-madd-strong py-1.5 pl-4 pr-1.5 text-sm font-semibold sm:w-auto sm:justify-start text-white hover:bg-madd-dark sm:mt-5 sm:gap-3 sm:pl-6 sm:text-base"
               >
                 Voir ce qui est dispo
                 <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-madd-dark sm:h-10 sm:w-10" aria-hidden="true">

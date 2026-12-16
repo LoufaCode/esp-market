@@ -3,6 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { catalogChanged } from "./cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getViewer } from "@/lib/data";
@@ -45,7 +46,7 @@ export async function createShop(_: ActionResult | null, form: FormData): Promis
     const slug = attempt === 0 ? base : `${base}-${randomBytes(2).toString("hex")}`;
     const { error } = await supabase.from("vendors").insert({ ...toRow(parsed.data), slug, consent_at: new Date().toISOString() });
     if (!error) {
-      revalidatePath("/", "layout");
+      catalogChanged();
       return { ok: true, message: "Ta boutique est créée." };
     }
     if (error.code === "23505" && /owner_id/.test(error.message)) return { ok: false, error: "Tu as déjà une boutique." };
@@ -63,7 +64,7 @@ export async function updateShop(_: ActionResult | null, form: FormData): Promis
   const { data, error } = await supabase.from("vendors").update(toRow(parsed.data)).eq("owner_id", viewer.id).select("id");
   if (error) return { ok: false, error: friendly(error) };
   if (!data.length) return { ok: false, error: "Boutique introuvable ou suspendue." };
-  revalidatePath("/", "layout");
+  catalogChanged();
   return { ok: true, message: "Modifications enregistrées." };
 }
 
@@ -73,7 +74,7 @@ export async function setSelling(on: boolean): Promise<ActionResult> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("vendors").update({ selling: on }).eq("owner_id", viewer.id).select("id");
   if (error || !data.length) return { ok: false, error: friendly(error, "Boutique introuvable ou suspendue.") };
-  revalidatePath("/", "layout");
+  catalogChanged();
   return { ok: true, message: on ? "Boutique ouverte : tes clients en attente sont prévenus." : "Boutique en pause." };
 }
 
@@ -99,7 +100,7 @@ export async function closeShop(_: ActionResult | null, form: FormData): Promise
   const supabase = await createClient();
   const { error } = await supabase.rpc("close_my_shop");
   if (error) return { ok: false, error: friendly(error) };
-  revalidatePath("/", "layout");
+  catalogChanged();
   redirect("/vendeur?fermee=1");
 }
 
@@ -117,6 +118,6 @@ export async function deleteAccount(_: ActionResult | null, form: FormData): Pro
   if (error) return { ok: false, error: "La suppression a échoué. Réessaie ou contacte l'équipe." };
   const supabase = await createClient();
   await supabase.auth.signOut();
-  revalidatePath("/", "layout");
+  catalogChanged();
   redirect("/?compte-supprime=1");
 }

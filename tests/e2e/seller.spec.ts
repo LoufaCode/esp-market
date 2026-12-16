@@ -79,6 +79,11 @@ test("l'administration valide la boutique ; le produit devient public", async ({
   await expect(row.getByRole("button", { name: "Valider" })).toHaveCount(0);
   await page.goto(`/recherche?q=${encodeURIComponent(productName)}`);
   await expect(page.getByRole("link", { name: new RegExp(productName) }).first()).toBeVisible();
+  // Le catalogue de l'accueil est en cache : la validation doit l'expirer aussitôt.
+  const visitor = await browser.newPage();
+  await visitor.goto("/");
+  await expect(visitor.getByRole("link", { name: new RegExp(productName) }).first()).toBeVisible();
+  await visitor.close();
 });
 
 test("toutes les pages d'administration se chargent sans erreur", async ({ browser }) => {

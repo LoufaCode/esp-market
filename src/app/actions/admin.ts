@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { catalogChanged } from "./cache";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer, UUID } from "@/lib/data";
 import { friendly, type ActionResult } from "./result";
@@ -18,7 +18,7 @@ async function call(fn: string, args: Record<string, unknown>, message: string):
   const supabase = await createClient();
   const { error } = await supabase.rpc(fn, args);
   if (error) return { ok: false, error: friendly(error) };
-  revalidatePath("/", "layout");
+  catalogChanged();
   return { ok: true, message };
 }
 

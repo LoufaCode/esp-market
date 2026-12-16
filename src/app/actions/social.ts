@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { catalogChanged } from "./cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getViewer, UUID } from "@/lib/data";
@@ -20,7 +21,7 @@ export async function toggleFollow(vendorId: string, on: boolean): Promise<Actio
     ? await supabase.from("follows").upsert({ user_id: viewer.id, vendor_id: vendorId }, { onConflict: "user_id,vendor_id", ignoreDuplicates: true })
     : await supabase.from("follows").delete().eq("user_id", viewer.id).eq("vendor_id", vendorId);
   if (error) return { ok: false, error: friendly(error) };
-  revalidatePath("/", "layout");
+  catalogChanged();
   return { ok: true };
 }
 
@@ -33,7 +34,7 @@ export async function toggleAlert(productId: string, on: boolean): Promise<Actio
     ? await supabase.from("alerts").upsert({ user_id: viewer.id, product_id: productId }, { onConflict: "user_id,product_id", ignoreDuplicates: true })
     : await supabase.from("alerts").delete().eq("user_id", viewer.id).eq("product_id", productId);
   if (error) return { ok: false, error: friendly(error) };
-  revalidatePath("/", "layout");
+  catalogChanged();
   return { ok: true, message: on ? "On te prévient ici dès que c'est de nouveau disponible, sur tous tes appareils." : "Alerte retirée." };
 }
 
@@ -42,7 +43,7 @@ export async function markNotificationsRead(): Promise<ActionResult> {
   if (!viewer) return needLogin;
   const supabase = await createClient();
   await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("user_id", viewer.id).is("read_at", null);
-  revalidatePath("/", "layout");
+  catalogChanged();
   return { ok: true };
 }
 

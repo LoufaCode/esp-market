@@ -1,9 +1,7 @@
-import { requestNow } from "@/lib/server/now";
-import { Suspense } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { categoryOf, isLive } from "@/lib/catalog";
-import { getProducts, getTrending, getVendors } from "@/lib/data";
+import { getCatalog } from "@/lib/data";
 import type { CategoryId, Product, Vendor } from "@/lib/types";
 import { ProductCard, ProductImage, ShopLogo } from "@/components/ProductCard";
 import { Carousel } from "@/components/Carousel";
@@ -18,17 +16,10 @@ const TILES: { title: string; cats: CategoryId[] }[] = [
   { title: "Mode et tech", cats: ["mode", "tech"] },
 ];
 
-export default function Home() {
-  return (
-    <Suspense fallback={<HomeSkeleton />}>
-      <HomeContent />
-    </Suspense>
-  );
-}
-
-async function HomeContent() {
-  const [products, vendors, trending] = await Promise.all([getProducts(), getVendors(), getTrending(12)]);
-  const now = await requestNow();
+/** Accueil : le catalogue est en cache, donc rendu directement dans le HTML (lisible même sans JavaScript). */
+export default async function Home() {
+  // Catalogue public en cache : l'heure de référence est celle de sa dernière mise à jour (≤ 1 min).
+  const { products, vendors, trending, at: now } = await getCatalog();
   const byId = new Map(vendors.map((v) => [v.id, v]));
   const vendorOf = (p: Product) => byId.get(p.vendorId);
   const live = products.filter((p) => isLive(p, vendorOf(p), now));
@@ -150,16 +141,3 @@ function Row({ title, href, items, byId, now, first = false }: { title: string; 
   );
 }
 
-function HomeSkeleton() {
-  return (
-    <div className="mx-auto max-w-7xl px-3 pt-6 sm:px-4" aria-busy="true">
-      <div className="mx-auto h-24 max-w-2xl rounded-2xl bg-white/60 sm:h-56" />
-      <div className="mt-6 grid auto-cols-[46%] grid-flow-col gap-3 overflow-hidden sm:auto-cols-[calc((100%-3.75rem)/6)]">
-        {Array.from({ length: 6 }, (_, i) => (
-          <div key={i} className="skeleton aspect-[3/4] rounded-[14px]" />
-        ))}
-      </div>
-      <p className="sr-only">Chargement des produits…</p>
-    </div>
-  );
-}

@@ -1,7 +1,9 @@
 import "server-only";
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
+import { cacheLife, cacheTag } from "next/cache";
 import { createClient } from "./supabase/server";
+import { createPublicClient } from "./supabase/public";
 import { requestNow } from "./server/now";
 import type { CategoryId, Notification, Product, Vendor, Viewer, Wish } from "./types";
 
@@ -104,6 +106,40 @@ export async function requireAdmin(): Promise<Viewer> {
 }
 
 /* ───────────── Catalogue public ───────────── */
+
+export type Catalog = { products: Product[]; vendors: Vendor[]; trending: { productId: string; contacts: number }[]; at: number };
+
+/**
+ * Catalogue public, mis en cache une minute et rendu dans le HTML (visible même sans JavaScript).
+ * Toute modification par un vendeur ou l'administration l'expire aussitôt (tag « catalog »).
+ */
+export async function getCatalog(): Promise<Catalog> {
+  "use cache";
+  cacheTag("catalog");
+  cacheLife("minutes");
+  const supabase = createPublicClient();
+  const at = Date.now();
+  const [v, p, t] = await Promise.all([
+    supabase.from("vendors").select(VENDOR_COLS).eq("status", "approved").order("created_at"),
+    supabase
+      .from("products")
+      .select(`${PRODUCT_COLS}, vendors!inner(status)`)
+      .eq("hidden", false)
+      .eq("vendors.status", "approved")
+      .order("created_at", { ascending: false })
+      .limit(200),
+    supabase.rpc("trending", { p_limit: 12 }),
+  ]);
+  if (v.error) fail("les boutiques", v.error);
+  if (p.error) fail("les produits", p.error);
+  if (t.error) fail("les tendances", t.error);
+  return {
+    vendors: v.data.map(toVendor),
+    products: p.data.map((r) => toProduct(r, at)),
+    trending: (t.data as Row[]).map((r) => ({ productId: r.product_id as string, contacts: Number(r.contacts) })),
+    at,
+  };
+}
 
 export const getVendors = cache(async (): Promise<Vendor[]> => {
   const supabase = await createClient();

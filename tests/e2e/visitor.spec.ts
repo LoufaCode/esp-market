@@ -9,6 +9,15 @@ test.describe("visiteur sans compte", () => {
     await expect(page.locator("body")).not.toContainText(/commandes? (passées|confirmées)/i);
   });
 
+  test("accueil lisible sans JavaScript (AN-016)", async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: /Disponible maintenant/i }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /Jus de bissap/i }).first()).toBeVisible();
+    await ctx.close();
+  });
+
   test("recherche tolérante : « bouye » trouve le jus de bouye", async ({ page }) => {
     await page.goto("/recherche?q=bouye");
     await expect(page.getByRole("link", { name: /Jus de bouye/i }).first()).toBeVisible();
