@@ -1,32 +1,27 @@
-"use client";
-
 import { Suspense } from "react";
-import { useParams } from "next/navigation";
-import { useStore } from "@/lib/store";
+import { notFound } from "next/navigation";
+import { getMyShop, requireViewer } from "@/lib/data";
 import { ProductForm } from "@/components/ProductForm";
-import { SellerGate } from "@/components/SellerGate";
+import { SellerFrame } from "../../SellerFrame";
 
-export default function EditProductPage() {
+export const metadata = { title: "Modifier le produit", robots: { index: false } };
+
+export default function EditProductPage({ params }: PageProps<"/vendeur/produit/[id]">) {
   return (
-    <Suspense>
-      <EditProductView />
-    </Suspense>
+    <SellerFrame title="Modifier le produit">
+      <Suspense fallback={<div className="skeleton h-96 rounded-2xl" aria-busy="true" />}>
+        <Body params={params} />
+      </Suspense>
+    </SellerFrame>
   );
 }
 
-function EditProductView() {
-  const { id } = useParams<{ id: string }>();
-  const s = useStore();
-  return (
-    <SellerGate title="Modifier le produit">
-      {(me) => {
-        const p = s.products.find((x) => x.id === id && x.vendorId === me.id);
-        return p ? (
-          <ProductForm key={p.id} vendorId={me.id} product={p} />
-        ) : (
-          <p className="rounded-2xl bg-white p-5">Ce produit n&apos;est pas dans ta boutique.</p>
-        );
-      }}
-    </SellerGate>
-  );
+async function Body({ params }: { params: PageProps<"/vendeur/produit/[id]">["params"] }) {
+  const { id } = await params;
+  const viewer = await requireViewer(`/vendeur/produit/${id}`);
+  const shop = await getMyShop(viewer);
+  // Seulement les produits de SA boutique (la base refuserait de toute façon la modification).
+  const product = shop?.products.find((p) => p.id === id);
+  if (!product) notFound();
+  return <ProductForm key={product.id} product={product} ownerId={viewer.id} />;
 }

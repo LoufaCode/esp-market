@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 /** Rangée qui défile à l'horizontale, avec flèches au survol sur ordinateur. */
-export function Carousel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+export function Carousel({ children, className = "", label }: { children: React.ReactNode; className?: string; label?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState({ start: true, end: false });
 
@@ -27,19 +27,19 @@ export function Carousel({ children, className = "" }: { children: React.ReactNo
 
   return (
     <div className="group/row relative">
-      <div ref={ref} className={`no-scrollbar snap-x snap-mandatory scroll-px-3 overflow-x-auto ${className}`}>
+      <div ref={ref} role="region" aria-label={label} tabIndex={0} className={`no-scrollbar snap-x snap-mandatory scroll-px-3 overflow-x-auto ${className}`}>
         {children}
       </div>
       <button
         onClick={() => go(-1)}
-        aria-label="Précédent"
+        aria-label="Défiler vers la gauche" tabIndex={-1}
         className={`${arrow} -left-4 ${edge.start ? "pointer-events-none opacity-0" : "opacity-0 group-hover/row:opacity-100"}`}
       >
         <ChevronLeft size={22} />
       </button>
       <button
         onClick={() => go(1)}
-        aria-label="Suivant"
+        aria-label="Défiler vers la droite" tabIndex={-1}
         className={`${arrow} -right-4 ${edge.end ? "pointer-events-none opacity-0" : "opacity-0 group-hover/row:opacity-100"}`}
       >
         <ChevronRight size={22} />
