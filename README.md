@@ -1,38 +1,53 @@
-# ESP Market — le campus a son marché
+# ESP Market — tout le campus dans une poche
 
-Le pont entre ceux qui vendent et ceux qui achètent à l'ESP : tu tapes ce que tu veux, tu vois qui le vend,
-tu commandes sur WhatsApp en un clic. Pas de paiement en ligne, pas de livraison : le rendez-vous et le
-paiement se font entre l'acheteur et le vendeur, main à main.
+Le pont entre ceux qui vendent et ceux qui achètent sur le campus : tu tapes ce que tu veux, tu vois qui le
+vend, tu le contactes sur WhatsApp en un clic. Pas de paiement en ligne, pas de livraison : le rendez-vous et
+le paiement se font entre l'acheteur et le vendeur, en main propre.
 
-Direction artistique, logo et prompt pour ChatGPT : [DESIGN.md](DESIGN.md).
-Dossier de candidature PolyHack 2026 : https://claude.ai/artifact/7Gv7JnjjmHLoHwSrPCUwKs
+Projet étudiant né au hackathon PolyHack. Ce n'est pas un service officiel de l'École Supérieure Polytechnique
+(l'autorisation d'utiliser le nom est à obtenir, voir `docs/EXPLOITATION.md`).
 
-## Lancer
+- Direction artistique et règles d'honnêteté des chiffres : [DESIGN.md](DESIGN.md)
+- Installation, mise en ligne, administration au quotidien : [docs/EXPLOITATION.md](docs/EXPLOITATION.md)
+- Suivi des 47 anomalies de l'audit : [docs/REMEDIATION.md](docs/REMEDIATION.md)
 
-```
+## Lancer en local
+
+```bash
 npm install
-npm run dev
+npm run db:start                 # Supabase local (Docker requis)
+cp .env.example .env.local       # puis coller les clés de `npx supabase status -o env`
+npm run dev                      # http://localhost:3000 ; codes de connexion sur http://127.0.0.1:54324
 ```
 
-## Ce que fait le prototype
+## Ce que fait ESP Market
 
-Côté acheteur :
-- Accueil : recherche, catégories, « Dispo maintenant », top de la semaine, tout le campus.
-- Recherche, avec « Je cherche… » quand personne ne vend le produit (les vendeurs voient ces demandes).
-- Fiche produit : « Commander » ouvre WhatsApp avec le message déjà écrit ; « Me prévenir » si ce n'est pas dispo.
-- Vitrine de chaque vendeur, à partager dans les groupes.
-- Mes suivis : boutiques suivies, produits attendus, « C'est revenu ! ».
+**Sans compte** : accueil avec « Disponible maintenant », recherche tolérante (accents, pluriels, fautes de
+frappe, mots wolof : *bouye*, *thiakry*…), filtres et tri, fiches produit avec bouton « Contacter » qui ouvre
+WhatsApp avec le message déjà écrit, vitrines des boutiques, partage avec aperçu WhatsApp, et « Je cherche… »
+quand personne ne vend le produit (les vendeurs le voient dans « Le campus cherche »).
 
-Côté vendeur (`/vendeur`) :
-- Ouvrir sa boutique en 2 minutes (ou entrer dans une boutique de démo).
-- Grand interrupteur « Je vends aujourd'hui » (pause de toute la boutique) et dispo produit par produit.
-- Chiffres : demandes WhatsApp, vues, abonnés, personnes en attente.
-- Ajouter / modifier un produit : photo ou illustration, prix, promo, « dispo jusqu'à », quantité restante.
-- « Le campus cherche… », lien de boutique à partager, encart « Bientôt : passe dans le Top ».
+**Avec un compte** (e-mail + code à 6 chiffres, sans mot de passe) :
+- « Me prévenir » quand un produit revient, suivre une boutique, notifications sur tous ses appareils ;
+- signaler une annonce ou une boutique.
 
-## Limites du prototype
+**Vendeurs** (`/vendeur`) : ouvrir sa boutique (validée par l'administration, ou tout de suite avec une
+adresse e-mail de l'école si ce domaine est configuré), interrupteur « Je vends aujourd'hui », produits avec
+photos, prix, promo, « dispo jusqu'à 14 h », quantité, bouton « 1 vendu », chiffres des 7 derniers jours
+(contacts WhatsApp = clics, pas des ventes), fermeture de la boutique et suppression du compte.
 
-Les données vivent dans le navigateur (`localStorage`, `src/lib/store.ts`) : chaque appareil a sa propre copie
-et les alertes ne marchent que sur l'appareil qui les a demandées. Pour un vrai lancement : brancher Supabase
-(mêmes tables : vendeurs, produits, suivis, alertes, demandes), la connexion des vendeurs et de vraies
-notifications. « Remettre la démo à zéro » en bas de page recharge les données de départ.
+**Administration** (`/admin`) : validation des boutiques, signalements, comptes (vérification ESP,
+suspension), annonces et demandes masquables, journal de toutes les actions, réglages.
+
+## Technique
+
+Next.js 16 (App Router, Cache Components), React 19, Tailwind 4, Supabase (Postgres avec RLS, Auth, Storage),
+Zod, Vitest, Playwright. La sécurité est appliquée par la base : voir `supabase/migrations/` et
+`tests/db/permissions.test.ts`.
+
+| Commande | Rôle |
+| --- | --- |
+| `npm run lint` / `npm run typecheck` | Qualité du code |
+| `npm test` | Tests unitaires |
+| `npm run test:db` | Permissions vérifiées directement dans la base locale |
+| `npm run build && npm run test:e2e` | Parcours complets, accessibilité, mobile 320 px, hors connexion |
