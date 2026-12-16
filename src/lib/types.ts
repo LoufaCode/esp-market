@@ -1,11 +1,6 @@
-export type CategoryId =
-  | "manger"
-  | "boissons"
-  | "impression"
-  | "fournitures"
-  | "mode"
-  | "tech"
-  | "services";
+export type CategoryId = "manger" | "boissons" | "impression" | "fournitures" | "mode" | "tech" | "services";
+
+export type ShopStatus = "pending" | "approved" | "suspended" | "closed";
 
 export type Vendor = {
   id: string;
@@ -17,13 +12,15 @@ export type Vendor = {
   bio: string;
   /** Numéro WhatsApp au format international sans « + » (ex. 221771234567). */
   whatsapp: string;
-  /** Couleur du logo de la boutique. */
   color: string;
-  /** Pause générale : le vendeur ne vend pas aujourd'hui. */
+  /** Logo dessiné (boutiques de démonstration seulement). */
+  logo: string | null;
+  /** « Je vends aujourd'hui » : pause générale de la boutique. */
   selling: boolean;
-  /** Abonnés venus d'autres appareils (démo). */
-  baseFollowers: number;
-  createdAt: number;
+  status: ShopStatus;
+  isDemo: boolean;
+  /** Abonnés réels (comptés par la base). */
+  followers: number;
 };
 
 export type Product = {
@@ -32,41 +29,48 @@ export type Product = {
   name: string;
   price: number;
   /** Prix barré : seulement pour une vraie promo. */
-  oldPrice?: number;
-  /** Ce que le prix couvre (« la page », « l'heure »…). */
-  unit?: string;
+  oldPrice: number | null;
+  /** Ce que le prix couvre (« / page », « / heure »…). */
+  unit: string;
   category: CategoryId;
-  /** Photo : adresse web ou photo envoyée par le vendeur (data URL). */
-  image?: string;
-  /** Autres photos du produit. */
-  gallery?: string[];
+  /** Chemin enregistré en base (stockage ou /demo/…). */
+  imagePath: string | null;
+  gallery: string[];
   description: string;
   available: boolean;
-  /** « 14:00 » : dispo jusqu'à cette heure aujourd'hui. */
-  until?: string;
-  /** Quantité restante, seulement si le vendeur la donne. */
-  stock?: number;
-  /** Clics sur « Commander » ces 7 derniers jours. */
-  orders: number;
+  /** Fin de disponibilité (ISO), null = sans limite. */
+  until: string | null;
+  stock: number | null;
+  /** Stock mis à jour il y a moins de 24 h (sinon on n'affiche pas « plus que N »). */
+  stockFresh: boolean;
+  hidden: boolean;
+  isDemo: boolean;
+  /** Visiteurs distincts par jour (dédupliqués côté serveur). */
   views: number;
+  /** Clics distincts sur « Contacter sur WhatsApp » : ce n'est pas une vente confirmée. */
+  contacts: number;
   /** Personnes qui attendent le retour du produit. */
   waiting: number;
-  createdAt: number;
+  createdAt: string;
 };
 
-export type Wish = {
+export type Wish = { id: string; text: string; count: number };
+
+export type Viewer = {
   id: string;
-  text: string;
-  count: number;
-  createdAt: number;
+  email: string;
+  role: "user" | "admin";
+  status: "active" | "suspended";
+  espVerified: boolean;
+  verificationRequested: boolean;
+  suspendedReason: string | null;
 };
 
-export type State = {
-  vendors: Vendor[];
-  products: Product[];
-  follows: string[];
-  alerts: string[];
-  inbox: string[];
-  wishes: Wish[];
-  me: string | null;
+export type Notification = {
+  id: number;
+  productId: string | null;
+  kind: string;
+  message: string;
+  createdAt: string;
+  read: boolean;
 };
