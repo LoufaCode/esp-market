@@ -192,6 +192,8 @@ describe("administration (contrôle vertical)", () => {
     expect(pub).toEqual([]);
     const { data: own } = await a.client.from("products").select("hidden").eq("id", productA.id).single();
     expect(own?.hidden).toBe(true);
+    const { data: notes } = await a.client.from("notifications").select("kind, message").eq("kind", "product_hidden");
+    expect(notes?.[0]?.message).toContain("test");
     await admin.client.rpc("admin_set_product_hidden", { p_product: productA.id, p_hidden: false });
   });
 
@@ -244,6 +246,9 @@ describe("suspension", () => {
     expect(rep.error).not.toBeNull();
     const { data: v } = await service().from("vendors").select("status").eq("id", s.data!.id).single();
     expect(v?.status).toBe("suspended");
+    // La personne voit le motif (recours possible).
+    const { data: notes } = await victim.client.from("notifications").select("kind, message").eq("kind", "account_status");
+    expect(notes?.[0]?.message).toMatch(/suspendu : test/);
   });
 });
 
@@ -256,5 +261,35 @@ describe("fermeture de boutique (AN-031)", () => {
     expect(error).toBeNull();
     const { data } = await anon().from("vendors").select("id").eq("id", s.data!.id);
     expect(data).toEqual([]);
+  });
+});
+
+describe("compteurs honnêtes (AN-008)", () => {
+  it("un contact compte une fois par personne et par jour, jamais pour le vendeur lui-même", async () => {
+    const before = (await service().from("products").select("contact_count").eq("id", productA.id).single()).data!.contact_count;
+    for (let i = 0; i < 3; i++) await service().rpc("record_event", { p_product: productA.id, p_kind: "contact", p_viewer: "visiteur-0000000001" });
+    await service().rpc("record_event", { p_product: productA.id, p_kind: "contact", p_viewer: "visiteur-0000000002" });
+    await service().rpc("record_event", { p_product: productA.id, p_kind: "contact", p_viewer: "vendeur-000000000001", p_user: a.id });
+    const after = (await service().from("products").select("contact_count").eq("id", productA.id).single()).data!.contact_count;
+    expect(after - before).toBe(2);
+  });
+});
+
+describe("« Me prévenir » sur un autre appareil (AN-009)", () => {
+  it("l'acheteur est notifié côté serveur quand le vendeur remet le produit", async () => {
+    await a.client.from("products").update({ available: false }).eq("id", productA.id);
+    const al = await buyer.client.from("alerts").insert({ user_id: buyer.id, product_id: productA.id });
+    expect(al.error).toBeNull();
+    await a.client.from("products").update({ available: true }).eq("id", productA.id);
+    const { data } = await buyer.client.from("notifications").select("kind, product_id").eq("kind", "back_in_stock");
+    expect(data?.some((n) => n.product_id === productA.id)).toBe(true);
+    // L'alerte est consommée : pas de doublon au prochain retour.
+    const { data: left } = await buyer.client.from("alerts").select("product_id").eq("product_id", productA.id);
+    expect(left).toEqual([]);
+  });
+
+  it("personne ne peut créer une alerte au nom d'un autre", async () => {
+    const { error } = await buyer.client.from("alerts").insert({ user_id: b.id, product_id: productA.id });
+    expect(error).not.toBeNull();
   });
 });

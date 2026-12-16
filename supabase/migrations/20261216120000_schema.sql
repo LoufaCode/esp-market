@@ -428,7 +428,7 @@ create table public.notifications (
   id bigint generated always as identity primary key,
   user_id uuid not null references public.profiles (id) on delete cascade,
   product_id uuid references public.products (id) on delete cascade,
-  kind text not null check (kind in ('back_in_stock', 'shop_approved', 'shop_status', 'report_handled')),
+  kind text not null check (kind in ('back_in_stock', 'shop_approved', 'shop_status', 'report_handled', 'product_hidden', 'account_status')),
   message text not null default '' check (char_length(message) <= 300),
   created_at timestamptz not null default now(),
   read_at timestamptz
@@ -700,6 +700,14 @@ returns void language plpgsql security definer set search_path = '' as $$
 begin
   perform public.admin_guard();
   update public.products set hidden = p_hidden, hidden_reason = case when p_hidden then p_reason end where id = p_product;
+  -- Le vendeur est prévenu, avec le motif, et peut contester.
+  insert into public.notifications (user_id, product_id, kind, message)
+  select v.owner_id, p.id, 'product_hidden',
+    left(case when p_hidden
+      then 'Ton annonce « ' || p.name || ' » a été masquée' || coalesce(' : ' || p_reason, '.') || ' Tu peux contester en répondant à l''équipe.'
+      else 'Ton annonce « ' || p.name || ' » est de nouveau visible.' end, 300)
+  from public.products p join public.vendors v on v.id = p.vendor_id
+  where p.id = p_product and v.owner_id is not null;
   perform public.log_admin(case when p_hidden then 'product_hide' else 'product_show' end, 'product', p_product::text,
     jsonb_build_object('reason', p_reason));
 end $$;
@@ -728,6 +736,15 @@ begin
     perform set_config('app.bypass_guard', 'on', true);
     update public.vendors set status = 'approved' where owner_id = p_user and status = 'pending';
     perform set_config('app.bypass_guard', 'off', true);
+  end if;
+  if p_status is not null or p_verified is not null then
+    insert into public.notifications (user_id, kind, message) values (p_user, 'account_status', left(
+      case
+        when p_status = 'suspended' then 'Ton compte est suspendu' || coalesce(' : ' || p_reason, '.') || ' Tu peux contester en répondant à l''équipe.'
+        when p_status = 'active' then 'Ton compte est de nouveau actif.'
+        when p_verified then 'Ton appartenance à l''ESP est vérifiée.'
+        else 'Ton statut « vérifié ESP » a été retiré.'
+      end, 300));
   end if;
   perform public.log_admin('user_update', 'user', p_user::text,
     jsonb_strip_nulls(jsonb_build_object('status', p_status, 'verified', p_verified, 'role', p_role, 'reason', p_reason)));

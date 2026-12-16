@@ -30,6 +30,28 @@ test.describe("visiteur sans compte", () => {
     await expect(page.getByRole("link", { name: /Chargeur/i }).first()).toBeVisible();
   });
 
+  test("catégorie inconnue : signalée, tous les produits affichés (AN-029)", async ({ page }) => {
+    await page.goto("/recherche?cat=xyz");
+    await expect(page.getByText("Cette catégorie n'existe pas")).toBeVisible();
+    await expect(page.locator('a[href^="/p/"]').first()).toBeVisible();
+  });
+
+  test("hors connexion : une page déjà vue reste consultable (AN-025)", async ({ page, context }) => {
+    await page.goto("/p/00000000-0000-4000-9000-000000000003");
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    // Seconde visite : la page est servie par le réseau et enregistrée par le service worker.
+    await page.reload({ waitUntil: "networkidle" });
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.getByRole("heading", { name: /Jus de bissap/i })).toBeVisible();
+    // Une page jamais vue affiche la page « Pas de connexion ».
+    await page.goto("/v/print-express").catch(() => {});
+    await expect(page.getByRole("heading", { name: /Pas de connexion/i })).toBeVisible();
+    await context.setOffline(false);
+  });
+
   test("fiche produit : contact WhatsApp et conseils de sécurité", async ({ page }) => {
     // Produit de démo sans heure limite : toujours « disponible ».
     await page.goto("/p/00000000-0000-4000-9000-000000000003");
