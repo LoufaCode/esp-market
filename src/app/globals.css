@@ -4,20 +4,23 @@
 
 /* ESP Market — tokens. Mise en page de boutique en ligne : en-tête bleu nuit, orange pour l'action, cartes blanches. */
 @theme {
+  /* Orange madd : surfaces, logo, accents. Les textes et boutons utilisent les variantes foncées (contraste AA). */
   --color-madd: #ff6b1a;
-  --color-madd-dark: #e0520a;
+  --color-madd-strong: #c2410c;
+  --color-madd-dark: #b93f0a;
   --color-madd-soft: #fff1e8;
   --color-navy: #0f1a3c;
   --color-navy-2: #1b2a57;
   --color-ink: #161a2b;
-  --color-ink-soft: #636a7e;
+  --color-ink-soft: #5a6175;
   --color-page: #eef0f4;
   --color-paper: #ffffff;
   --color-line: #e3e6ec;
-  --color-ok: #0f8a4a;
+  --color-ok: #0f7a42;
   --color-bad: #d6293e;
-  --color-wa: #1fbd5a;
-  --color-wa-dark: #179c49;
+  /* Vert WhatsApp assombri pour un texte blanc lisible (5,4:1). */
+  --color-wa: #0b7a3b;
+  --color-wa-dark: #096631;
 
   --font-sans: "DM Sans Variable", system-ui, sans-serif;
   --font-logo: "Fredoka Variable", ui-rounded, sans-serif;
@@ -30,6 +33,18 @@
 
 html {
   scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 html,
 body {
@@ -98,9 +113,8 @@ h3 {
 
   .btn {
     position: relative;
-    isolation: isolate;
-    overflow: hidden;
     display: inline-flex;
+    min-height: 44px;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
@@ -113,23 +127,9 @@ h3 {
       box-shadow 0.3s var(--ease-out-soft),
       transform 0.3s var(--ease-out-soft);
   }
-  /* Reflet qui traverse le bouton au survol */
-  .btn::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
-    transform: translateX(-110%);
-    transition: transform 0.7s var(--ease-out-soft);
-    pointer-events: none;
-  }
   @media (hover: hover) {
     .btn:hover {
       transform: translateY(-1px);
-    }
-    .btn:hover::after {
-      transform: translateX(110%);
     }
   }
   .btn:active {
@@ -141,22 +141,18 @@ h3 {
     pointer-events: none;
   }
   .btn-madd {
-    background: var(--color-madd);
+    background: var(--color-madd-strong);
     color: white;
-    box-shadow: 0 6px 16px -6px rgb(255 107 26 / 0.6);
   }
   .btn-madd:hover {
     background: var(--color-madd-dark);
-    box-shadow: 0 10px 24px -8px rgb(255 107 26 / 0.7);
   }
   .btn-wa {
     background: var(--color-wa);
     color: white;
-    box-shadow: 0 6px 16px -6px rgb(31 189 90 / 0.6);
   }
   .btn-wa:hover {
     background: var(--color-wa-dark);
-    box-shadow: 0 10px 24px -8px rgb(31 189 90 / 0.7);
   }
   .btn-navy {
     background: var(--color-navy);
@@ -169,10 +165,6 @@ h3 {
     background: white;
     color: var(--color-ink);
     box-shadow: inset 0 0 0 1.5px var(--color-line);
-  }
-  .btn-ghost::after,
-  .btn-plain::after {
-    background: linear-gradient(110deg, transparent 30%, rgb(15 26 60 / 0.06) 50%, transparent 70%);
   }
   .btn-ghost:hover {
     box-shadow: inset 0 0 0 1.5px var(--color-ink-soft);
@@ -213,14 +205,12 @@ h3 {
     background: linear-gradient(100deg, #eceef3 40%, #f7f8fa 50%, #eceef3 60%) 0 0 / 300% 100%;
     animation: shimmer 1.6s linear infinite;
   }
-  .img-load {
-    opacity: 0;
-    transition:
-      opacity 0.6s ease,
-      transform 0.9s var(--ease-out-soft);
+  .field[aria-invalid="true"] {
+    border-color: var(--color-bad);
   }
-  .img-load[data-loaded] {
-    opacity: 1;
+  .field-error {
+    font-size: 0.85rem;
+    color: var(--color-bad);
   }
 }
 
@@ -231,227 +221,64 @@ h3 {
   display: none;
 }
 
-/* ---------- Animations ---------- */
+/* ---------- Animations ----------
+   Volontairement peu nombreuses (signatures : la mascotte Jaay et les toasts).
+   Aucun contenu n'est masqué en attendant le JavaScript. */
 
 @keyframes shimmer {
   to {
     background-position: -150% 0;
   }
 }
-@keyframes fade-in {
-  from {
-    opacity: 0;
-    transform: scale(1.03);
-  }
-}
-.fade-in {
-  animation: fade-in 0.6s var(--ease-out-soft) both;
-}
-
-/* Entrée de page à chaque navigation (template.tsx) */
-/* Opacité seulement : une transformation casserait les barres fixées en bas (fiche produit). */
-@keyframes page-in {
-  from {
-    opacity: 0;
-  }
-}
-.page-in {
-  animation: page-in 0.45s ease backwards;
-}
-
-/* Apparition au défilement : [data-reveal] reçoit data-shown quand il entre à l'écran (Motion.tsx).
-   --i décale les éléments d'une même rangée. */
-[data-reveal] {
-  opacity: 0;
-  transform: translateY(26px);
-  transition:
-    opacity 0.7s ease,
-    transform 0.9s var(--ease-out-soft);
-  transition-delay: calc(var(--i, 0) * 70ms);
-}
-[data-reveal="left"] {
-  transform: translateX(-26px);
-}
-[data-reveal="zoom"] {
-  transform: scale(0.96);
-}
-[data-reveal][data-shown] {
-  opacity: 1;
-  transform: none;
-}
-
-/* Bannière d'accueil : la photo avance lentement, le texte entre en cascade */
-@keyframes kenburns {
-  from {
-    transform: scale(1.12);
-  }
-  to {
-    transform: scale(1);
-  }
-}
-.kenburns {
-  animation: kenburns 7s ease-out both;
-}
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(12px);
   }
 }
-.rise {
-  animation: rise 0.8s var(--ease-out-soft) both;
-  animation-delay: calc(var(--i, 0) * 110ms + 150ms);
+/* Entrée de la mascotte uniquement (pas de texte masqué). */
+.jaay-in {
+  animation: rise 0.7s var(--ease-out-soft) both;
 }
-@keyframes grow {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-.grow {
-  transform-origin: left;
-  animation: grow linear both;
-}
-.paused .grow {
-  animation-play-state: paused;
-}
-
-/* La photo de la bannière descend moins vite que la page (parallaxe), là où le navigateur le permet */
-@supports (animation-timeline: scroll()) {
-  @keyframes parallax {
-    to {
-      transform: translateY(140px);
-    }
-  }
-  .parallax {
-    animation: parallax linear both;
-    animation-timeline: scroll(root);
-    animation-range: 0 600px;
-  }
-  /* Fine barre orange de lecture en haut des fiches produit */
-  @keyframes progress {
-    from {
-      transform: scaleX(0);
-    }
-    to {
-      transform: scaleX(1);
-    }
-  }
-  .read-progress {
-    transform-origin: left;
-    animation: progress linear both;
-    animation-timeline: scroll(root);
-  }
-}
-
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(24px) scale(0.96);
+    transform: translateY(16px);
   }
 }
 .toast-in {
-  animation: toast-in 0.55s var(--ease-out-soft) both;
+  animation: toast-in 0.35s var(--ease-out-soft) both;
 }
 @keyframes pop {
-  0% {
-    transform: scale(1);
-  }
   40% {
-    transform: scale(1.25);
-  }
-  100% {
-    transform: scale(1);
+    transform: scale(1.2);
   }
 }
 .pop {
-  animation: pop 0.45s var(--ease-out-soft);
-}
-@keyframes ping {
-  75%,
-  100% {
-    transform: scale(2.2);
-    opacity: 0;
-  }
+  animation: pop 0.4s var(--ease-out-soft);
 }
 
-/* En-tête : se resserre et prend une ombre une fois la page défilée */
-.site-header {
-  transition: box-shadow 0.3s ease;
-}
 .site-header[data-scrolled] {
   box-shadow: 0 10px 30px -12px rgb(15 26 60 / 0.45);
 }
-.site-header .cat-strip {
-  display: grid;
-  grid-template-rows: 1fr;
-  transition: grid-template-rows 0.4s var(--ease-out-soft);
+
+/* Lien d'évitement : visible seulement au clavier. */
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -100px;
+  z-index: 100;
+  border-radius: 10px;
+  background: white;
+  padding: 0.6rem 1rem;
+  font-weight: 600;
+  color: var(--color-ink);
 }
-.site-header .cat-strip > * {
-  overflow: hidden;
-}
-@media (min-width: 768px) {
-  .site-header[data-scrolled][data-down] .cat-strip {
-    grid-template-rows: 0fr;
-  }
+.skip-link:focus {
+  top: 0.75rem;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-  [data-reveal] {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  /* La barre de la bannière sert aussi de minuteur : elle garde sa durée. */
-  .grow {
-    animation-duration: 6s !important;
-  }
-}
-
-/* ---------- Jaay, la mascotte ---------- */
-/* Il sort de derrière la carte bleu nuit, puis respire doucement. */
-@keyframes jaay-in {
-  from {
-    transform: translateY(45%);
-  }
-}
-.jaay-in {
-  animation: jaay-in 1.1s var(--ease-out-soft) 0.35s both;
-}
-@keyframes jaay-breathe {
-  50% {
-    transform: scaleY(1.012) translateY(-1px);
-  }
-}
-.jaay-breathe {
-  transform-origin: 50% 100%;
-  animation: jaay-breathe 4s ease-in-out 1.5s infinite;
-}
-/* Cartes produits de l'en-tête : elles flottent, se décalent l'une de l'autre */
-@keyframes hero-float {
-  50% {
-    transform: translateY(-10px);
-  }
-}
-.hero-float {
-  animation:
-    rise 0.9s var(--ease-out-soft) both,
-    hero-float 6s ease-in-out infinite;
-  animation-delay: calc(var(--i, 0) * 110ms + 150ms), var(--float-delay, 0s);
-}
-.hero-float:hover {
-  animation-play-state: running, paused;
+/* Le bandeau des catégories n'a pas de sens dans l'espace vendeur ni dans l'administration. */
+body:has([data-no-catstrip]) .cat-strip {
+  display: none;
 }

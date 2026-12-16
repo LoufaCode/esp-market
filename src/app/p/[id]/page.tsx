@@ -1,77 +1,99 @@
-"use client";
-
-import { Jaay } from "@/components/Jaay";
-import { rv } from "@/lib/motion";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { Bell, BellRing, ChevronRight, Clock, Handshake, MessageCircle, Share2 } from "lucide-react";
-import { categoryOf, formatPrice, formatUntil, isLive, waLink } from "@/lib/catalog";
-import { actions, followersOf, useStore } from "@/lib/store";
-import { DiscountTag, Price, ProductCard, ProductImage, ShopLogo } from "@/components/ProductCard";
+import { notFound } from "next/navigation";
+import { ChevronRight, Clock, Handshake, MessageCircle } from "lucide-react";
+import { categoryOf, formatPrice, isLive, lowStock, PUBLIC_COUNT_MIN, waLink } from "@/lib/catalog";
+import { getMyFollowsAndAlerts, getProduct, getProducts, getVendors, getViewer } from "@/lib/data";
+import { imageUrl } from "@/lib/images";
+import { formatUntil } from "@/lib/time";
+import { requestNow } from "@/lib/server/now";
+import type { Product, Vendor } from "@/lib/types";
+import { DiscountTag, Price, ProductCard, ShopLogo } from "@/components/ProductCard";
 import { FollowButton } from "@/components/FollowButton";
+import { AlertButton } from "@/components/AlertButton";
+import { ShareButton } from "@/components/ShareButton";
+import { ReportButton } from "@/components/ReportButton";
+import { ContactLink, TrackView } from "@/components/Track";
 import { WhatsAppIcon } from "@/components/icons";
 import { Carousel } from "@/components/Carousel";
-import type { Product, Vendor } from "@/lib/types";
+import { Gallery } from "@/components/Gallery";
+import { Jaay } from "@/components/Jaay";
 
-export default function ProductPage() {
+export async function generateMetadata({ params }: PageProps<"/p/[id]">): Promise<Metadata> {
+  const { id } = await params;
+  const found = await getProduct(id);
+  if (!found) return { title: "Produit introuvable", robots: { index: false } };
+  const { product: p, vendor: v } = found;
+  const title = `${p.name} — ${formatPrice(p.price)}`;
+  const description = `${p.description || p.name} · Chez ${v.shopName}. Contacte sur WhatsApp, paie en main propre.`.slice(0, 200);
+  const img = imageUrl(p.imagePath);
+  return {
+    title,
+    description,
+    alternates: { canonical: `/p/${p.id}` },
+    openGraph: { title, description, url: `/p/${p.id}`, type: "website", images: img ? [{ url: img, alt: p.name }] : undefined },
+    twitter: { card: img ? "summary_large_image" : "summary", title, description },
+    robots: v.isDemo ? { index: false } : undefined,
+  };
+}
+
+export default function ProductPage({ params }: PageProps<"/p/[id]">) {
   return (
-    <Suspense>
-      <ProductView />
+    <Suspense fallback={<ProductSkeleton />}>
+      <ProductView params={params} />
     </Suspense>
   );
 }
 
-function ProductView() {
-  const { id } = useParams<{ id: string }>();
-  const s = useStore();
-  const p = s.products.find((x) => x.id === id);
-  const v = s.vendors.find((x) => x.id === p?.vendorId);
-
-  useEffect(() => {
-    if (id) actions.viewed(id);
-  }, [id]);
-
-  if (!p || !v) {
-    return (
-      <div className="mx-auto max-w-7xl px-4 py-16 text-center">
-        <h1 className="text-xl font-semibold">Ce produit n&apos;existe plus.</h1>
-        <Link href="/" className="btn btn-madd mt-6">
-          Retour à l&apos;accueil
-        </Link>
-      </div>
-    );
-  }
-
-  const live = isLive(p, v);
-  const more = s.products.filter((x) => x.vendorId === v.id && x.id !== p.id);
-  const similar = s.products.filter((x) => x.category === p.category && x.vendorId !== v.id);
+async function ProductView({ params }: { params: PageProps<"/p/[id]">["params"] }) {
+  const { id } = await params;
+  const found = await getProduct(id);
+  if (!found) notFound();
+  const { product: p, vendor: v } = found;
+  const [viewer, all, vendors] = await Promise.all([getViewer(), getProducts(), getVendors()]);
+  const { follows, alerts } = await getMyFollowsAndAlerts(viewer);
+  const now = await requestNow();
+  const live = isLive(p, v, now);
+  const byId = new Map(vendors.map((x) => [x.id, x]));
+  const more = all.filter((x) => x.vendorId === v.id && x.id !== p.id);
+  const similar = all.filter((x) => x.category === p.category && x.vendorId !== v.id);
   const cat = categoryOf(p.category);
+  const unavailable = !p.available ? "Indisponible pour le moment" : !v.selling ? "La boutique est fermée aujourd'hui" : p.until && !live ? "Plus disponible aujourd'hui" : "Indisponible pour le moment";
 
   return (
     <div className="mx-auto max-w-7xl px-3 pb-28 pt-3 sm:px-4 sm:pb-6">
-      <div className="read-progress fixed inset-x-0 top-0 z-50 h-[3px] bg-madd" />
-      <nav className="flex items-center gap-1 py-1 text-xs text-ink-soft">
+      <TrackView product={p.id} />
+      <nav aria-label="Fil d'Ariane" className="flex items-center gap-1 py-1 text-xs text-ink-soft">
         <Link href="/" className="hover:underline">
           Accueil
         </Link>
-        <ChevronRight size={14} />
+        <ChevronRight size={14} aria-hidden="true" />
         <Link href={`/recherche?cat=${cat.id}`} className="hover:underline">
           {cat.label}
         </Link>
-        <ChevronRight size={14} />
-        <span className="truncate text-ink">{p.name}</span>
+        <ChevronRight size={14} aria-hidden="true" />
+        <span className="truncate text-ink" aria-current="page">
+          {p.name}
+        </span>
       </nav>
 
-      <div className="box mt-2 grid gap-6 p-3 sm:p-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_300px] lg:items-start">
-        <Gallery product={p} live={live} />
+      {(v.status !== "approved" || p.hidden) && (
+        <p className="mt-2 rounded-xl bg-[#fff4d6] px-4 py-2 text-sm text-[#5c3d00]">
+          Aperçu : cette annonce n&apos;est pas visible par le public ({p.hidden ? "masquée par la modération" : "boutique en attente de validation"}).
+        </p>
+      )}
 
-        <div className="rise min-w-0" style={{ "--i": 1 } as React.CSSProperties}>
+      <div className="box mt-2 grid gap-6 p-3 sm:p-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_300px] lg:items-start">
+        <Gallery paths={[p.imagePath, ...p.gallery].filter((x): x is string => Boolean(x))} name={p.name} dim={!live} />
+
+        <div className="min-w-0">
           <Link href={`/v/${v.slug}`} className="link-draw text-sm font-semibold text-madd-dark">
             {v.shopName}
           </Link>
+          {v.isDemo && <span className="ml-2 rounded bg-[#fff4d6] px-1.5 py-0.5 text-xs font-semibold text-[#5c3d00]">Démo</span>}
           <h1 className="mt-1 text-2xl font-bold leading-tight sm:text-3xl">{p.name}</h1>
-          {p.orders >= 5 && <p className="mt-2 text-sm text-ink-soft">{p.orders} commandes cette semaine</p>}
+          {p.contacts >= PUBLIC_COUNT_MIN && <p className="mt-2 text-sm text-ink-soft">{p.contacts} personnes l&apos;ont demandé sur WhatsApp</p>}
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Price value={p.price} className="text-3xl" />
@@ -80,22 +102,20 @@ function ProductView() {
           </div>
           {p.oldPrice && p.oldPrice > p.price && (
             <p className="text-sm text-ink-soft">
-              Prix habituel : <span className="line-through">{formatPrice(p.oldPrice)}</span>
+              Prix habituel : <s>{formatPrice(p.oldPrice)}</s>
             </p>
           )}
 
           <hr className="my-5 border-line" />
           <h2 className="font-semibold">À propos</h2>
-          <p className="mt-1 leading-relaxed text-ink-soft">{p.description}</p>
+          <p className="mt-1 whitespace-pre-line leading-relaxed text-ink-soft">{p.description || "Le vendeur n'a pas encore ajouté de description."}</p>
 
           <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
             <dt className="text-ink-soft">Catégorie</dt>
             <dd>{cat.label}</dd>
             <dt className="text-ink-soft">Vendu par</dt>
-            <dd>
-              {v.firstName}, {v.promo}
-            </dd>
-            {p.until && (
+            <dd>{[v.firstName, v.promo].filter(Boolean).join(", ")}</dd>
+            {live && p.until && (
               <>
                 <dt className="text-ink-soft">Disponible</dt>
                 <dd>aujourd&apos;hui jusqu&apos;à {formatUntil(p.until)}</dd>
@@ -107,186 +127,120 @@ function ProductView() {
 
           <div className="mt-6 flex items-end gap-3">
             <Jaay pose="telephone" className="hidden w-16 shrink-0 sm:block" alt="" />
-          <div className="grid flex-1 grid-cols-3 gap-2 text-center text-xs text-ink-soft">
-            <Step icon={<MessageCircle size={20} />} text="Tu commandes sur WhatsApp" />
-            <Step icon={<Clock size={20} />} text="Vous fixez l'heure ensemble" />
-            <Step icon={<Handshake size={20} />} text="Tu paies à la remise" />
+            <ol className="grid flex-1 grid-cols-3 gap-2 text-center text-xs text-ink-soft">
+              <Step icon={<MessageCircle size={20} />} text="Tu écris au vendeur sur WhatsApp" />
+              <Step icon={<Clock size={20} />} text="Vous fixez un lieu sur le campus" />
+              <Step icon={<Handshake size={20} />} text="Tu vérifies, puis tu paies à la remise" />
+            </ol>
           </div>
-          </div>
+          <p className="mt-4 text-xs text-ink-soft">
+            Conseil : retrouvez-vous dans un lieu fréquenté du campus, en journée. Ne paie jamais à l&apos;avance.{" "}
+            <Link href="/conditions#securite" className="underline">
+              Nos conseils de sécurité
+            </Link>
+          </p>
         </div>
 
-        <BuyBox product={p} vendor={v} live={live} />
+        <aside className="h-fit rounded-xl border border-line p-4 lg:sticky lg:top-32" aria-label="Contacter le vendeur">
+          <Price value={p.price} className="text-2xl" />
+          <p className="mt-2 text-sm">
+            {live ? <span className="font-semibold text-ok">Disponible maintenant</span> : <span className="font-semibold text-bad">{unavailable}</span>}
+            {live && lowStock(p) && <span className="text-bad"> · plus que {p.stock}</span>}
+          </p>
+          {!live && p.waiting > 0 && (
+            <p className="mt-1 text-sm text-ink-soft">
+              {p.waiting} personne{p.waiting > 1 ? "s attendent" : " attend"} son retour
+            </p>
+          )}
+          <div className="mt-4 hidden sm:block">
+            <MainAction product={p} vendor={v} live={live} alerted={alerts.has(p.id)} />
+          </div>
+          <div className="mt-2">
+            <ShareButton url={`/p/${p.id}`} title={`${p.name} sur ESP Market`} />
+          </div>
+          <hr className="my-4 border-line" />
+          <Link href={`/v/${v.slug}`} className="group flex items-center gap-3 rounded-xl">
+            <ShopLogo vendor={v} size={42} />
+            <span className="min-w-0">
+              <span className="block truncate font-semibold group-hover:text-madd-dark">{v.shopName}</span>
+              <span className="block text-xs text-ink-soft">
+                {v.followers} abonné{v.followers > 1 ? "s" : ""} · {v.selling ? "ouvert" : "fermé aujourd'hui"}
+              </span>
+            </span>
+          </Link>
+          <div className="mt-3">
+            <FollowButton vendorId={v.id} following={follows.has(v.id)} />
+          </div>
+          <div className="mt-2 text-center">
+            <ReportButton productId={p.id} label="Signaler cette annonce" />
+          </div>
+        </aside>
       </div>
 
-      <Strip title={`Aussi chez ${v.shopName}`} items={more} />
-      <Strip title="Tu pourrais aimer" items={similar} />
+      <Strip title={`Aussi chez ${v.shopName}`} items={more} byId={byId} now={now} />
+      <Strip title="Dans la même catégorie" items={similar} byId={byId} now={now} />
 
-      <MobileBar product={p} vendor={v} live={live} />
-    </div>
-  );
-}
-
-function Gallery({ product, live }: { product: Product; live: boolean }) {
-  const all = [product.image, ...(product.gallery ?? [])].filter(Boolean) as string[];
-  const [i, setI] = useState(0);
-  const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
-  const cur = all[i] ?? product.image;
-  return (
-    <div className="rise flex flex-col-reverse gap-3 sm:flex-row">
-      {all.length > 1 && (
-        <div className="flex gap-2 sm:flex-col">
-          {all.map((src, k) => (
-            <button
-              key={src}
-              onMouseEnter={() => setI(k)}
-              onClick={() => setI(k)}
-              className={`overflow-hidden rounded-lg ring-2 ring-offset-2 transition duration-300 ${
-                k === i ? "ring-madd" : "opacity-70 ring-transparent hover:opacity-100 hover:ring-line"
-              }`}
-              aria-label={`Photo ${k + 1}`}
-            >
-              <ProductImage product={product} src={src} className="h-16 w-16" />
-            </button>
-          ))}
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-line bg-white px-3 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:hidden">
+        <Price value={p.price} className="shrink-0 text-lg" />
+        <div className="flex-1">
+          <MainAction product={p} vendor={v} live={live} alerted={alerts.has(p.id)} short />
         </div>
-      )}
-      {/* Loupe : au survol, la photo grossit là où se trouve la souris */}
-      <div
-        className="relative aspect-square w-full flex-1 cursor-zoom-in overflow-hidden rounded-xl sm:w-auto sm:self-start"
-        onMouseMove={(e) => {
-          const r = e.currentTarget.getBoundingClientRect();
-          setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
-        }}
-        onMouseLeave={() => setZoom(null)}
-      >
-        <ProductImage
-          key={cur}
-          product={product}
-          src={cur}
-          eager
-          className={`fade-in h-full w-full ${live ? "" : "[&_img]:grayscale"}`}
-        />
-        <div
-          className="pointer-events-none absolute inset-0 hidden bg-no-repeat transition-opacity duration-300 sm:block"
-          style={{
-            backgroundImage: cur ? `url(${cur})` : undefined,
-            backgroundSize: "220%",
-            backgroundPosition: zoom ? `${zoom.x}% ${zoom.y}%` : "50% 50%",
-            opacity: zoom ? 1 : 0,
-            filter: live ? undefined : "grayscale(1)",
-          }}
-        />
       </div>
     </div>
   );
 }
 
-function BuyBox({ product: p, vendor: v, live }: { product: Product; vendor: Vendor; live: boolean }) {
-  const s = useStore();
-  const alerted = s.alerts.includes(p.id);
-  const [copied, setCopied] = useState(false);
-  return (
-    <aside className="rise h-fit rounded-xl border border-line p-4 lg:sticky lg:top-32" style={{ "--i": 2 } as React.CSSProperties}>
-      <Price value={p.price} className="text-2xl" />
-      <p className="mt-2 text-sm">
-        {live ? (
-          <span className="font-semibold text-ok">En stock</span>
-        ) : (
-          <span className="font-semibold text-bad">Indisponible pour le moment</span>
-        )}
-        {live && p.stock !== undefined && p.stock <= 5 && <span className="text-bad"> · plus que {p.stock}</span>}
-      </p>
-      {!live && p.waiting > 0 && (
-        <p className="mt-1 text-sm text-ink-soft">
-          {p.waiting} personne{p.waiting > 1 ? "s attendent" : " attend"} son retour
-        </p>
-      )}
-
-      <div className="mt-4 hidden sm:block">
-        <MainAction product={p} vendor={v} live={live} />
-      </div>
-      {!live && alerted && <p className="mt-2 text-xs text-ink-soft">On te prévient dès que c&apos;est de nouveau disponible.</p>}
-
-      <button
-        onClick={() => {
-          navigator.clipboard?.writeText(window.location.href);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 2000);
-        }}
-        className="btn btn-ghost mt-2 w-full"
-      >
-        <Share2 size={17} /> <span key={String(copied)} className="fade-in">{copied ? "Lien copié" : "Partager"}</span>
-      </button>
-
-      <hr className="my-4 border-line" />
-      <Link href={`/v/${v.slug}`} className="group flex items-center gap-3 rounded-xl transition-colors">
-        <ShopLogo vendor={v} size={42} />
-        <span className="min-w-0">
-          <span className="block truncate font-semibold transition-colors group-hover:text-madd-dark">{v.shopName}</span>
-          <span className="block text-xs text-ink-soft">
-            {followersOf(s, v)} abonnés · {v.selling ? "ouvert" : "fermé aujourd'hui"}
-          </span>
-        </span>
-      </Link>
-      <div className="mt-3">
-        <FollowButton vendorId={v.id} />
-      </div>
-    </aside>
-  );
-}
-
-function MainAction({ product: p, vendor: v, live, short = false }: { product: Product; vendor: Vendor; live: boolean; short?: boolean }) {
-  const s = useStore();
-  const alerted = s.alerts.includes(p.id);
+function MainAction({ product: p, vendor: v, live, alerted, short = false }: { product: Product; vendor: Vendor; live: boolean; alerted: boolean; short?: boolean }) {
   if (live)
     return (
-      <a href={waLink(v, p)} target="_blank" rel="noreferrer" onClick={() => actions.ordered(p.id)} className="btn btn-wa w-full py-3.5">
-        <WhatsAppIcon size={20} /> {short ? "Commander" : "Commander sur WhatsApp"}
-      </a>
+      <ContactLink product={p.id} href={waLink(v, p)} className="btn btn-wa w-full py-3.5">
+        <WhatsAppIcon size={20} /> {short ? "Contacter" : "Contacter sur WhatsApp"}
+      </ContactLink>
     );
-  return (
-    <button onClick={() => actions.toggleAlert(p.id)} className={`btn w-full py-3.5 ${alerted ? "btn-ghost" : "btn-madd"}`}>
-      {alerted ? <BellRing size={19} /> : <Bell size={19} />}
-      {alerted ? "Alerte activée" : "Me prévenir"}
-    </button>
-  );
-}
-
-/** Téléphone : prix + bouton toujours visibles en bas. */
-function MobileBar(props: { product: Product; vendor: Vendor; live: boolean }) {
-  return (
-    <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-line bg-white/90 px-3 backdrop-blur-lg py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:hidden">
-      <Price value={props.product.price} className="shrink-0 text-lg" />
-      <div className="flex-1">
-        <MainAction {...props} short />
-      </div>
-    </div>
-  );
+  return <AlertButton productId={p.id} active={alerted} className="w-full py-3.5" />;
 }
 
 function Step({ icon, text }: { icon: React.ReactNode; text: string }) {
   return (
-    <div className="group flex flex-col items-center gap-1.5 rounded-xl bg-page px-2 py-3 transition duration-300 hover:-translate-y-0.5 hover:bg-madd-soft">
-      <span className="text-navy transition-transform duration-500 group-hover:scale-110 group-hover:text-madd-dark">{icon}</span>
+    <li className="flex flex-col items-center gap-1.5 rounded-xl bg-page px-2 py-3">
+      <span className="text-navy" aria-hidden="true">
+        {icon}
+      </span>
       {text}
-    </div>
+    </li>
   );
 }
 
-function Strip({ title, items }: { title: string; items: Product[] }) {
+function Strip({ title, items, byId, now }: { title: string; items: Product[]; byId: Map<string, Vendor>; now: number }) {
   if (!items.length) return null;
   return (
-    <section className="mt-10">
-      <h2 {...rv()} className="mb-3 text-xl font-bold">
-        {title}
-      </h2>
-      <Carousel className="grid auto-cols-[46%] grid-flow-col gap-3 pb-3 pt-1 sm:auto-cols-[calc((100%-3.75rem)/6)]">
-        {items.slice(0, 12).map((x, k) => (
-          <div key={x.id} {...rv(Math.min(k, 6))} className="grid snap-start">
-            <ProductCard product={x} />
+    <section className="mt-10" aria-label={title}>
+      <h2 className="mb-3 text-xl font-bold">{title}</h2>
+      <Carousel label={title} className="grid auto-cols-[46%] grid-flow-col gap-3 pb-3 pt-1 sm:auto-cols-[calc((100%-3.75rem)/6)]">
+        {items.slice(0, 12).map((x) => (
+          <div key={x.id} className="grid snap-start">
+            <ProductCard product={x} vendor={byId.get(x.vendorId)} now={now} />
           </div>
         ))}
       </Carousel>
     </section>
+  );
+}
+
+function ProductSkeleton() {
+  return (
+    <div className="mx-auto max-w-7xl px-3 pb-28 pt-3 sm:px-4" aria-busy="true">
+      <div className="h-4 w-48 rounded bg-white/70" />
+      <div className="box mt-2 grid gap-6 p-3 sm:p-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_300px]">
+        <div className="skeleton aspect-square rounded-xl" />
+        <div className="grid content-start gap-3">
+          <div className="h-8 w-3/4 rounded bg-page" />
+          <div className="h-10 w-40 rounded bg-page" />
+          <div className="h-24 rounded bg-page" />
+        </div>
+        <div className="h-64 rounded-xl bg-page" />
+      </div>
+      <p className="sr-only">Chargement du produit…</p>
+    </div>
   );
 }

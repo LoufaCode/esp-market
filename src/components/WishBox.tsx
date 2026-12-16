@@ -1,32 +1,39 @@
 "use client";
 
-import { useState } from "react";
-import { actions } from "@/lib/store";
+import { useActionState, useState } from "react";
+import { addWish } from "@/app/actions/social";
 
-/** Ce que les gens cherchent et que personne ne vend encore. */
+/** « Je cherche… » : ce que personne ne vend encore. Sans compte, 5 demandes par jour. */
 export function WishBox({ initial = "" }: { initial?: string }) {
   const [text, setText] = useState(initial);
-  const [sent, setSent] = useState(false);
-  if (sent) return <p className="text-sm text-ok">C&apos;est noté. Les vendeurs le verront.</p>;
+  const [state, action, pending] = useActionState(addWish, null);
+  if (state?.ok) return <p role="status" className="text-sm font-medium text-ok">{state.message}</p>;
   return (
-    <form
-      className="flex gap-2"
-      onSubmit={(e) => {
-        e.preventDefault();
-        actions.wish(text);
-        setSent(true);
-      }}
-    >
-      <input
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder="Ce que tu cherches"
-        className="field min-w-0 flex-1"
-        aria-label="Ce que tu cherches"
-      />
-      <button className="btn btn-madd" disabled={!text.trim()}>
-        Envoyer
-      </button>
+    <form action={action} className="grid gap-1.5">
+      <div className="flex gap-2">
+        <label htmlFor="wish-text" className="sr-only">
+          Ce que tu cherches
+        </label>
+        <input
+          id="wish-text"
+          name="text"
+          value={text}
+          maxLength={80}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Ce que tu cherches"
+          className="field min-w-0 flex-1"
+          aria-invalid={state && !state.ok ? true : undefined}
+          aria-describedby={state && !state.ok ? "wish-error" : undefined}
+        />
+        <button className="btn btn-madd" disabled={pending || text.trim().length < 2}>
+          {pending ? "Envoi…" : "Envoyer"}
+        </button>
+      </div>
+      {state && !state.ok && (
+        <p id="wish-error" role="alert" className="field-error">
+          {state.error}
+        </p>
+      )}
     </form>
   );
 }

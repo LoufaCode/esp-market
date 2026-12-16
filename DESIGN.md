@@ -46,69 +46,61 @@ It must stay readable at 32 px and work in one single color (black on white). Ce
 Also show the icon alone on an orange rounded-square app tile.
 ```
 
-## Couleurs
+## Référence actuelle (à jour au 16/12/2026)
 
-| Rôle | Couleur | Pourquoi |
+Cette section fait foi. Les versions précédentes sont résumées en bas de page, pour l'histoire.
+
+### Couleurs (`src/app/globals.css`)
+
+| Rôle | Jeton | Valeur | Règle |
+| --- | --- | --- | --- |
+| Marque (logo, accents, focus) | `madd` | `#FF6B1A` | Orange madd. Jamais pour du texte blanc dessus : contraste trop faible. |
+| Boutons principaux, texte orange | `madd-strong` / `madd-dark` | `#C2410C` / `#B93F0A` | Version foncée de l'orange : contraste ≥ 4,5:1 avec le blanc. |
+| Fond doux orange | `madd-soft` | `#FFF1E8` | Encarts, chiffres. |
+| En-tête, cartes sombres | `navy` / `navy-2` | `#0F1A3C` / `#1B2A57` | Bleu nuit. |
+| Texte | `ink` / `ink-soft` | `#161A2B` / `#5A6175` | `ink-soft` passe le contraste AA sur blanc et sur `page`. |
+| Fond de page, bordures | `page` / `line` | `#EEF0F4` / `#E3E6EC` | |
+| Disponible, succès | `ok` | `#0F7A42` | Vert lisible sur blanc. |
+| Contacter sur WhatsApp | `wa` / `wa-dark` | `#0B7A3B` / `#096631` | Vert WhatsApp foncé : texte blanc lisible. |
+| Erreur | `bad` | `#D6293E` | |
+
+Couleur d'une boutique (sans logo) : choisie dans `SHOP_COLORS`, le texte de la pastille passe
+automatiquement en blanc ou en bleu nuit selon le contraste (`readableOn`).
+
+### Typographie
+
+- **Fredoka** : le logo « espmarket » uniquement.
+- **DM Sans** : tout le reste (titres et texte). Fichiers locaux via `@fontsource-variable`, aucun appel à Google Fonts.
+
+### Formes, mouvements, accessibilité
+
+- Cartes et boutons arrondis 10 à 14 px, ombres légères. Zones tactiles de 44 px minimum pour les boutons, 24 px pour les liens.
+- Animations limitées à l'apparition de la mascotte et des notifications ; aucune avec `prefers-reduced-motion`.
+- Aucun contenu caché en attendant le JavaScript ; l'accueil est lisible sans JavaScript.
+- Tutoiement partout, phrases courtes, une action principale par page.
+
+### Mascotte et images
+
+- **Jaay** (kangourou, « vendre » en wolof) : `public/mascotte/*.webp`, composant `Jaay`. Prompts dans `design/mascotte-flow.md`.
+- Photos de démonstration hébergées localement (`public/demo/*.webp`, WebP 900 px), crédits sur `/credits`.
+- Photos des vendeurs : réduites dans le navigateur (WebP 1 200 px max) puis stockées dans Supabase Storage.
+
+### Honnêteté des chiffres (règle absolue)
+
+| Chiffre affiché | D'où il vient | Garde-fou |
 | --- | --- | --- |
-| Marque, boutons principaux | Orange madd `#FF6B1A` | La couleur de la pulpe du madd : chaude, appétissante, joyeuse |
-| Texte, contrastes | Encre `#1F1A2E` | Plus doux qu'un noir pur |
-| Fond | Crème `#FFF6EC` | Chaleureux, moins froid que le blanc |
-| « Dispo maintenant » | Citron vert `#D7F25C` | Se voit tout de suite, sans faire « alerte » |
-| Commander (WhatsApp) | Vert WhatsApp `#25D366` | L'acheteur sait d'avance que ça ouvre WhatsApp |
-| Top, coups de cœur | Rose `#FF5C8A` | Touche fun pour les classements |
+| « N personnes l'ont demandé sur WhatsApp » (fiche), « Les plus contactés cette semaine » (accueil), « Contacts WhatsApp » (vendeur) | Clics sur « Contacter » : un par personne et par jour, le vendeur exclu | Jamais appelé « commande » ou « vente » ; sur la fiche, affiché seulement à partir de 5 |
+| « N produits dispo », « N boutiques ouvertes » | Comptage réel du catalogue | Boutiques de démonstration marquées « Démo » |
+| « Plus que N » | Quantité saisie par le vendeur | Affiché seulement si mise à jour depuis moins de 24 h |
+| « Dispo jusqu'à 14 h » | Heure saisie par le vendeur | Le produit passe tout seul en indisponible après l'heure |
+| Prix barré | Ancien prix saisi | Refusé s'il n'est pas plus élevé que le prix |
 
-## Typographie
+Aucun faux avis, aucune fausse urgence, aucune statistique inventée. Un clic WhatsApp n'est jamais présenté comme une transaction.
 
-- Titres : **Fredoka** (arrondie, amicale).
-- Texte : **Plus Jakarta Sans** (lisible, moderne).
+## Historique des versions
 
-## Formes et ambiance
-
-- Cartes très arrondies (24 px), ombres douces, boutons en pilule.
-- Produits présentés sur des tuiles pastel avec une grande illustration ou un emoji : tout le campus n'a pas de belles photos, ça reste joli quand même.
-- Inspiré de Dribbble : gros titre, cartes en éventail avec des bulles « @vendeur », bandeau défilant coloré.
-
-## Ce qu'on reprend d'Amazon (en version honnête)
-
-| Biais | Sur Amazon | Chez nous |
-| --- | --- | --- |
-| Preuve sociale | Étoiles, « 10K+ achetés le mois dernier » | « 🔥 23 demandes cette semaine » = vrais clics sur Commander, abonnés d'une boutique |
-| Rareté / urgence | « Plus que 2 en stock » | Seulement si le vendeur l'indique : « Dispo jusqu'à 14 h », « Plus que 5 » |
-| Ancrage | Prix barré | Prix barré seulement si le vendeur fait une vraie promo |
-| Friction minimale | Achat en 1 clic | 1 clic → WhatsApp avec le message déjà écrit, pas de compte pour acheter |
-| Aversion à la perte | Liste d'envies, alertes | « Me prévenir quand c'est dispo », « Suivre la boutique » |
-| Visages humains | Avis avec photos | Le prénom et l'avatar du vendeur partout : on achète à quelqu'un, pas à un site |
-
-Règle : **aucun faux compteur, aucune fausse rareté**. Tous les chiffres viennent de vraies actions.
-
----
-
-## V2 (15/12/2026) : style « vraie boutique », pas « IA »
-
-Loufa a jugé la V1 « trop IA ». On copie la mise en page de Jumia / Amazon, qui a fait ses preuves, avec notre logo et notre orange.
-
-**Ce qu'on fait**
-- Fond gris clair (#f1f1f2), blocs blancs, coins de 4 px, ombre très légère.
-- En-tête : bandeau orange fin, logo + grande barre de recherche + 2 liens, puis la liste des catégories.
-- Accueil : catégories à gauche, bannière photo au centre, 2 encarts à droite ; tuiles de catégories en photo ; rangées de produits avec un bandeau de couleur et « Voir plus ».
-- Recherche : filtres à gauche, résultats en liste (grande photo, prix, « En stock · jusqu'à 14 h », bouton Commander).
-- Fiche produit : fil d'Ariane, photo, prix en gros, UN bouton (Commander sur WhatsApp ou Me prévenir), le vendeur à droite.
-- Vraies photos (Wikimedia Commons, libres, crédits sur `/credits`) ; les vendeurs mettent leurs propres photos.
-- Police Roboto pour le texte ; Fredoka seulement dans le logo.
-
-**Ce qu'on ne fait plus** (signes d'un site « fait par IA »)
-- Emojis à la place d'images ou d'icônes, pastilles arrondies partout, bulles « @pseudo » flottantes, cartes en éventail, bandeau défilant, gros titres à effet, phrases d'explication sous chaque bouton, compteurs « 🔥 », fonds en dégradé décoratifs.
-- Règle : une page = une action principale. Le texte se limite à ce que le client doit savoir pour acheter.
-
-## V3 (15/12/2026) : plus beau, plus moderne
-- En-tête bleu nuit (#0f1a3c) + orange : même duo que l'en-tête d'Amazon, sérieux comme une grande école. Barre des catégories en dessous.
-- Accueil façon Amazon : grande photo en haut, 4 cartes de catégories (4 photos chacune) posées dessus, puis rangées de produits.
-- Fiche produit : galerie de photos, description et détails, encadré « Commander » à droite ; sur téléphone, prix + bouton toujours visibles en bas.
-- Cartes et boutons arrondis (10-12 px), police DM Sans.
-- Photos de démonstration : Pexels (qualité studio). Pour les vrais vendeurs : photos soignées (fond propre, lumière), comme leurs statuts WhatsApp.
-
-## V4 (16/12/2026) : Jaay, la mascotte
-- **Jaay** (« vendre » en wolof) : kangourou roux photoréaliste, bandana orange + badge « ESP », sourire brodé sur la poche (rappel du logo), produits du campus qui dépassent de la poche. Généré sur Google Flow (Nano Banana 3), prompts dans `design/mascotte-flow.md`, originaux dans `design/mascotte/`.
-- Images détourées dans `public/mascotte/*.webp` (composant `Jaay`) : `hero` (accueil), `cherche` (recherche vide), `dodo` (suivis vides), `coucou` (ouvrir sa boutique), `bravo` (premier produit), `telephone` (fiche produit).
-- Accueil (`HomeHero`) façon CozyPaws : gros titre, Jaay qui sort de derrière la carte bleu nuit « Voir ce qui est dispo », deux chiffres réels de chaque côté, deux produits qui flottent (grand écran).
-- Logos des boutiques de démo : `public/boutiques/<slug>.svg`.
+- **V1** : pastel, emojis, cartes en éventail ; jugée « trop IA ».
+- **V2** : mise en page de boutique classique (fond gris, blocs blancs).
+- **V3** : en-tête bleu nuit et orange, DM Sans, photos.
+- **V4** : Jaay, la mascotte ; accueil « Tout le campus dans une poche ».
+- **Remédiation post-audit** : couleurs foncées pour le contraste, animations réduites, typographie unifiée (Fredoka + DM Sans), chiffres réels.
