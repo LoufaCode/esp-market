@@ -46,3 +46,7 @@ journal_generations.csv
 
 .vercel
 .claude/
+
+# tests
+/test-results
+/playwright-report
