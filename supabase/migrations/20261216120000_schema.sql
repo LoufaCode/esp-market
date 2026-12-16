@@ -881,9 +881,14 @@ values ('products', 'products', true, 3145728, array['image/webp', 'image/jpeg',
 on conflict (id) do update set public = true, file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
 
+-- Limite de dépôts par jour, appelée par la règle de stockage avec les droits du propriétaire.
+create or replace function public.upload_ok() returns boolean
+language sql volatile security definer set search_path = '' as $$
+  select public.is_active() and public.rate_ok('upload:' || auth.uid(), 60, interval '1 day')
+$$;
+
 create policy products_upload on storage.objects for insert to authenticated
-  with check (bucket_id = 'products' and (storage.foldername(name))[1] = auth.uid()::text and public.is_active()
-    and public.rate_ok('upload:' || auth.uid(), 60, interval '1 day'));
+  with check (bucket_id = 'products' and (storage.foldername(name))[1] = auth.uid()::text and public.upload_ok());
 create policy products_owner_delete on storage.objects for delete to authenticated
   using (bucket_id = 'products' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy products_owner_read on storage.objects for select to authenticated
@@ -907,7 +912,7 @@ grant execute on function public.product_is_live(public.products) to anon, authe
 grant execute on function public.trending(int) to anon, authenticated;
 grant execute on function public.norm(text), public.is_trusted() to anon, authenticated;
 grant execute on function public.is_admin(), public.is_active(), public.owns_vendor(uuid) to anon, authenticated;
-grant execute on function public.my_stats(), public.sold_one(uuid), public.close_my_shop(),
+grant execute on function public.my_stats(), public.sold_one(uuid), public.close_my_shop(), public.upload_ok(),
   public.request_verification(text), public.admin_set_vendor_status(uuid, text, text),
   public.admin_set_product_hidden(uuid, boolean, text), public.admin_set_user(uuid, text, boolean, text, text),
   public.admin_resolve_report(uuid, text, text), public.admin_set_wish_hidden(uuid, boolean),
