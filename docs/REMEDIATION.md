@@ -50,7 +50,7 @@ Fichiers de tests : `tests/unit/` (U), `tests/db/permissions.test.ts` (DB), `tes
 | AN-035 | P4 | Identifiants générés côté client | Corrigé — code | UUID générés par la base ; slug unique vérifié côté serveur, stable au renommage | `src/app/actions/shop.ts` |
 | AN-036 | P4 | Documentation de design contradictoire | Corrigé — code | `DESIGN.md` : une référence à jour (couleurs, polices, règles), historique résumé | `DESIGN.md` |
 | AN-037 | P3 | Licence absente, crédits approximatifs | Partiel | Crédits par photo avec licence et lien source | Bloqué : choix de la licence (porteur) ; noms des photographes Pexels non récupérables automatiquement (site inaccessible au robot) |
-| AN-038 | P2 | Aucun test ni CI | Corrigé — test | 45 tests unitaires, 32 tests de permissions, 62 tests E2E (31 scénarios × mobile et ordinateur pour une partie), CI GitHub Actions | `.github/workflows/ci.yml` |
+| AN-038 | P2 | Aucun test ni CI | Corrigé — test | 45 tests unitaires, 32 tests de permissions, 62 tests E2E (téléphone et ordinateur), CI GitHub Actions | `.github/workflows/ci.yml` |
 | AN-039 | P2 | Nom « ESP » sans autorisation | Bloqué | Mention « pas un service officiel de l'ESP » dans le pied de page et les mentions légales | Décision de la direction de l'ESP |
 | AN-040 | P2 | « Dispo jusqu'à 14 h » n'expire pas | Corrigé — test | Heure limite stockée en date/heure (Dakar) et appliquée partout | U « disponible maintenant », « heures de Dakar » |
 | AN-041 | P3 | Stock jamais décrémenté | Corrigé — test | Bouton « 1 vendu », stock à 0 = indisponible, « Plus que N » seulement si mis à jour depuis moins de 24 h | U « stock bas » ; DB « stock à zéro » |
