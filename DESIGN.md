@@ -106,3 +106,9 @@ Loufa a jugé la V1 « trop IA ». On copie la mise en page de Jumia / Amazon, q
 - Fiche produit : galerie de photos, description et détails, encadré « Commander » à droite ; sur téléphone, prix + bouton toujours visibles en bas.
 - Cartes et boutons arrondis (10-12 px), police DM Sans.
 - Photos de démonstration : Pexels (qualité studio). Pour les vrais vendeurs : photos soignées (fond propre, lumière), comme leurs statuts WhatsApp.
+
+## V4 (16/12/2026) : Jaay, la mascotte
+- **Jaay** (« vendre » en wolof) : kangourou roux photoréaliste, bandana orange + badge « ESP », sourire brodé sur la poche (rappel du logo), produits du campus qui dépassent de la poche. Généré sur Google Flow (Nano Banana 3), prompts dans `design/mascotte-flow.md`, originaux dans `design/mascotte/`.
+- Images détourées dans `public/mascotte/*.webp` (composant `Jaay`) : `hero` (accueil), `cherche` (recherche vide), `dodo` (suivis vides), `coucou` (ouvrir sa boutique), `bravo` (premier produit), `telephone` (fiche produit).
+- Accueil (`HomeHero`) façon CozyPaws : gros titre, Jaay qui sort de derrière la carte bleu nuit « Voir ce qui est dispo », deux chiffres réels de chaque côté, deux produits qui flottent (grand écran).
+- Logos des boutiques de démo : `public/boutiques/<slug>.svg`.

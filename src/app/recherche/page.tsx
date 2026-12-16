@@ -1,5 +1,6 @@
 "use client";
 
+import { Jaay } from "@/components/Jaay";
 import { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -101,11 +102,14 @@ function Results() {
             ))}
           </ul>
         ) : (
-          <div className="p-6">
-            <p className="text-lg font-semibold">Personne ne vend ça pour l&apos;instant.</p>
-            <p className="mt-1 text-sm text-ink-soft">Dis-le aux vendeurs du campus :</p>
-            <div className="mt-4 max-w-lg">
-              <WishBox key={q} initial={q} />
+          <div className="flex flex-col items-center gap-6 p-6 text-center sm:flex-row sm:items-center sm:p-10 sm:text-left">
+            <Jaay pose="cherche" className="rise w-32 shrink-0 sm:w-40" alt="Jaay cherche à la loupe" />
+            <div className="rise min-w-0 flex-1" style={{ "--i": 1 } as React.CSSProperties}>
+              <p className="text-xl font-bold">Personne ne vend ça pour l&apos;instant.</p>
+              <p className="mt-1 text-sm text-ink-soft">Dis-le aux vendeurs du campus :</p>
+              <div className="mx-auto mt-4 max-w-lg sm:mx-0">
+                <WishBox key={q} initial={q} />
+              </div>
             </div>
           </div>
         )}

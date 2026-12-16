@@ -1,5 +1,6 @@
 "use client";
 
+import { Jaay } from "@/components/Jaay";
 import Link from "next/link";
 import { useStore, actions } from "@/lib/store";
 import { ProductCard, ShopLogo } from "@/components/ProductCard";
@@ -64,5 +65,10 @@ function Grid({ title, items, empty, onOpen }: { title: string; items: Product[]
 }
 
 function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="px-4 py-6 text-sm text-ink-soft">{children}</p>;
+  return (
+    <div className="flex items-center gap-4 px-4 py-5">
+      <Jaay pose="dodo" className="w-24 shrink-0 opacity-90" />
+      <p className="text-sm text-ink-soft">{children}</p>
+    </div>
+  );
 }

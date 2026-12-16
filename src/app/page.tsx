@@ -1,22 +1,16 @@
 "use client";
 
 import { rv } from "@/lib/motion";
-import { useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { isLive, photo } from "@/lib/catalog";
 import type { PhotoId } from "@/lib/photos";
 import { useStore } from "@/lib/store";
 import { ProductCard, ShopLogo } from "@/components/ProductCard";
 import { Carousel } from "@/components/Carousel";
+import { HomeHero } from "@/components/HomeHero";
 import { Img } from "@/components/Img";
 import type { Product } from "@/lib/types";
-
-const SLIDES: { img: PhotoId; kicker: string; title: string; href: string; cta: string }[] = [
-  { img: "etudiants", kicker: "Le marché de l'ESP", title: "Tout ce que le campus vend, au même endroit.", href: "/recherche", cta: "Découvrir" },
-  { img: "jus-madd", kicker: "Madd & Co", title: "Jus de madd frais, tous les midis.", href: "/p/p-2", cta: "Commander" },
-  { img: "casio", kicker: "Tech Campus", title: "Casio fx-991 à 6 000 FCFA au lieu de 9 000.", href: "/p/p-14", cta: "Voir l'offre" },
-];
 
 const TILES: { title: string; href: string; items: { label: string; img: PhotoId; href: string }[] }[] = [
   {
@@ -71,9 +65,9 @@ export default function Home() {
 
   return (
     <div>
-      <Hero />
+      <HomeHero />
 
-      <div className="relative z-10 mx-auto -mt-24 max-w-7xl px-3 sm:-mt-40 sm:px-4 lg:-mt-56">
+      <div className="relative z-10 mx-auto mt-8 max-w-7xl px-3 sm:mt-12 sm:px-4">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {TILES.map((t, k) => (
             <div key={t.title} {...rv(k)} className="box lift flex flex-col p-3 sm:p-4">
@@ -150,75 +144,6 @@ export default function Home() {
           </div>
         </section>
       </div>
-    </div>
-  );
-}
-
-function Hero() {
-  const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const DURATION = 6000;
-  const go = (d: number) => setI((x) => (x + d + SLIDES.length) % SLIDES.length);
-  return (
-    <div
-      className={`relative h-[320px] overflow-hidden bg-navy sm:h-[440px] lg:h-[540px] ${paused ? "paused" : ""}`}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-    >
-      {SLIDES.map((sl, k) => (
-        <div
-          key={k}
-          aria-hidden={k !== i}
-          className={`absolute inset-0 transition-opacity duration-1000 ${k === i ? "opacity-100" : "pointer-events-none opacity-0"}`}
-        >
-          <div className="parallax absolute inset-0">
-            {/* key : la photo rejoue son lent zoom à chaque passage */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img key={k === i ? `on-${i}` : "off"} src={photo(sl.img)} alt="" className={`h-full w-full object-cover ${k === i ? "kenburns" : ""}`} />
-          </div>
-          <div className="absolute inset-0 bg-gradient-to-r from-navy/90 via-navy/45 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-page via-page/60 to-transparent" />
-          {k === i && (
-            <div key={i} className="absolute inset-x-0 top-12 mx-auto max-w-7xl px-5 sm:top-20 sm:px-8">
-              <p className="rise text-sm font-semibold uppercase tracking-[0.14em] text-madd" style={{ "--i": 0 } as React.CSSProperties}>
-                {sl.kicker}
-              </p>
-              <p className="rise mt-2 max-w-lg text-[26px] font-bold leading-[1.1] tracking-tight text-white sm:text-5xl" style={{ "--i": 1 } as React.CSSProperties}>
-                {sl.title}
-              </p>
-              <Link href={sl.href} className="rise btn btn-madd mt-6 hidden px-6 py-3 sm:inline-flex" style={{ "--i": 2 } as React.CSSProperties}>
-                {sl.cta} <ChevronRight size={18} />
-              </Link>
-            </div>
-          )}
-        </div>
-      ))}
-
-      {/* Barres de progression : une par diapo, cliquables */}
-      <div className="absolute inset-x-0 top-4 mx-auto flex max-w-7xl gap-2 px-5 sm:top-8 sm:px-8">
-        {SLIDES.map((sl, k) => (
-          <button key={k} onClick={() => setI(k)} aria-label={`Diapo ${k + 1}`} className="group/dot py-2">
-            <span className="block h-1 w-10 overflow-hidden rounded-full bg-white/30 transition-colors group-hover/dot:bg-white/50 sm:w-14">
-              {k === i && (
-                <span
-                  key={i}
-                  className="grow block h-full rounded-full bg-white"
-                  style={{ animationDuration: `${DURATION}ms` }}
-                  onAnimationEnd={() => go(1)}
-                />
-              )}
-              {k < i && <span className="block h-full bg-white/80" />}
-            </span>
-          </button>
-        ))}
-      </div>
-
-      <button onClick={() => go(-1)} aria-label="Précédent" className="absolute left-3 top-28 hidden h-12 w-12 place-items-center rounded-full bg-white/10 text-white backdrop-blur transition duration-300 hover:scale-110 hover:bg-white/25 sm:grid">
-        <ChevronLeft size={26} />
-      </button>
-      <button onClick={() => go(1)} aria-label="Suivant" className="absolute right-3 top-28 hidden h-12 w-12 place-items-center rounded-full bg-white/10 text-white backdrop-blur transition duration-300 hover:scale-110 hover:bg-white/25 sm:grid">
-        <ChevronRight size={26} />
-      </button>
     </div>
   );
 }

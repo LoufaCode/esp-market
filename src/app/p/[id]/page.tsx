@@ -1,5 +1,6 @@
 "use client";
 
+import { Jaay } from "@/components/Jaay";
 import { rv } from "@/lib/motion";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
@@ -104,10 +105,13 @@ function ProductView() {
             <dd>en main propre, à la remise</dd>
           </dl>
 
-          <div className="mt-6 grid grid-cols-3 gap-2 text-center text-xs text-ink-soft">
+          <div className="mt-6 flex items-end gap-3">
+            <Jaay pose="telephone" className="hidden w-16 shrink-0 sm:block" alt="" />
+          <div className="grid flex-1 grid-cols-3 gap-2 text-center text-xs text-ink-soft">
             <Step icon={<MessageCircle size={20} />} text="Tu commandes sur WhatsApp" />
             <Step icon={<Clock size={20} />} text="Vous fixez l'heure ensemble" />
             <Step icon={<Handshake size={20} />} text="Tu paies à la remise" />
+          </div>
           </div>
         </div>
 

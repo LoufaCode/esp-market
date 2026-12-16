@@ -1,5 +1,6 @@
 "use client";
 
+import { Jaay } from "@/components/Jaay";
 import { rv } from "@/lib/motion";
 import { useState } from "react";
 import { CountUp } from "@/components/CountUp";
@@ -44,8 +45,13 @@ function Onboarding() {
         </div>
 
         <div className="rise p-5 sm:p-10" style={{ "--i": 3 } as React.CSSProperties}>
-          <h2 className="text-2xl font-bold">Ouvre ta boutique</h2>
-          <p className="mt-1 text-ink-soft">Gratuit, en 2 minutes.</p>
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 className="text-2xl font-bold">Ouvre ta boutique</h2>
+              <p className="mt-1 text-ink-soft">Gratuit, en 2 minutes.</p>
+            </div>
+            <Jaay pose="coucou" className="-mb-2 w-20 shrink-0 origin-bottom transition-transform duration-500 hover:-rotate-3 sm:w-24" alt="Jaay te dit bonjour" />
+          </div>
           <div className="mt-6">
             <ShopForm submit="Ouvrir ma boutique" onSubmit={(d) => actions.createShop(d)} />
           </div>
@@ -165,7 +171,7 @@ function Dashboard({ vendor: v }: { vendor: Vendor }) {
                 href="/vendeur/produit/nouveau"
                 className="mt-4 flex flex-col items-center rounded-xl border-2 border-dashed border-line p-10 text-center transition-colors hover:border-madd hover:bg-madd-soft/40"
               >
-                <Plus size={28} className="text-madd" />
+                <Jaay pose="bravo" className="w-28 transition-transform duration-500 hover:-translate-y-2" />
                 <span className="mt-2 font-semibold">Ajoute ton premier produit</span>
                 <span className="text-sm text-ink-soft">Une photo et un prix suffisent.</span>
               </Link>
