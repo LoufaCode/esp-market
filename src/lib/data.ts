@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "./supabase/server";
-import { requestNow } from "./time";
+import { requestNow } from "./server/now";
 import type { CategoryId, Notification, Product, Vendor, Viewer, Wish } from "./types";
 
 /* Couche d'accès aux données : toutes les lectures passent par ici, côté serveur, avec la session
@@ -34,7 +34,7 @@ export function toVendor(r: Row): Vendor {
   };
 }
 
-export function toProduct(r: Row, now = Date.now()): Product {
+export function toProduct(r: Row, now: number): Product {
   const stockAt = r.stock_updated_at ? new Date(r.stock_updated_at as string).getTime() : 0;
   return {
     id: r.id as string,
@@ -139,7 +139,7 @@ export async function getProduct(id: string): Promise<{ product: Product; vendor
   const { data, error } = await supabase.from("products").select(`${PRODUCT_COLS}, vendors(${VENDOR_COLS})`).eq("id", id).maybeSingle();
   if (error) fail("le produit", error);
   if (!data || !data.vendors) return null;
-  return { product: toProduct(data), vendor: toVendor(data.vendors as unknown as Row) };
+  return { product: toProduct(data, await requestNow()), vendor: toVendor(data.vendors as unknown as Row) };
 }
 
 export async function getVendorBySlug(slug: string): Promise<{ vendor: Vendor; products: Product[] } | null> {

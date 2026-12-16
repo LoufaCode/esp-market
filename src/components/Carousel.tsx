@@ -26,8 +26,8 @@ export function Carousel({ children, className = "", label }: { children: React.
     "absolute top-[38%] z-10 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white text-ink shadow-[0_8px_24px_rgb(15_26_60/0.2)] transition duration-300 hover:scale-110 sm:grid";
 
   return (
-    <div className="group/row relative">
-      <div ref={ref} role="region" aria-label={label} tabIndex={0} className={`no-scrollbar snap-x snap-mandatory scroll-px-3 overflow-x-auto ${className}`}>
+    <div className="group/row relative min-w-0 max-w-full">
+      <div ref={ref} role="region" aria-label={label} tabIndex={0} className={`no-scrollbar relative snap-x snap-mandatory scroll-px-3 overflow-x-auto ${className}`}>
         {children}
       </div>
       <button

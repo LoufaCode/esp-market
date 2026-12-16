@@ -1,4 +1,4 @@
-import { requestNow } from "@/lib/time";
+import { requestNow } from "@/lib/server/now";
 import { Suspense } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";

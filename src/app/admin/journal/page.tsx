@@ -31,7 +31,7 @@ async function Body() {
   if (error) throw new Error("Impossible de charger le journal.");
   if (!data.length) return <p className="box p-5 text-sm text-ink-soft">Aucune décision pour l&apos;instant.</p>;
   return (
-    <div className="box overflow-x-auto">
+    <div className="box relative overflow-x-auto">
       <table className="w-full min-w-[640px] text-left text-sm">
         <thead className="border-b border-line text-ink-soft">
           <tr>

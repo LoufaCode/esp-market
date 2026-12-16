@@ -15,8 +15,9 @@ export async function Header() {
       <HeaderScroll />
       <div className="relative z-10 bg-navy text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
-          <Link href="/" aria-label="ESP Market, accueil" className="shrink-0">
+          <Link href="/" className="shrink-0">
             <Logo size={32} light />
+            <span className="sr-only">, accueil</span>
           </Link>
           <div className="order-last w-full md:order-none md:w-auto md:flex-1">
             <SearchBar />

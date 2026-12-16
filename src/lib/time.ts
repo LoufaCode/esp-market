@@ -1,4 +1,3 @@
-import { io } from "next/cache";
 /** Dakar vit à UTC+0 toute l'année (pas d'heure d'été). On garde le calcul explicite. */
 export const TZ = "Africa/Dakar";
 
@@ -26,8 +25,3 @@ export function formatUntil(iso: string): string {
   return m === "00" ? `${Number(h)} h` : `${Number(h)} h ${m}`;
 }
 
-/** Heure de la requête côté serveur : `io()` la garde hors du rendu statique. */
-export async function requestNow(): Promise<number> {
-  await io();
-  return Date.now();
-}

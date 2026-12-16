@@ -23,7 +23,7 @@ async function Body({ searchParams }: { searchParams: PageProps<"/admin/boutique
   const supabase = await createClient();
   let q = supabase
     .from("vendors")
-    .select("id, slug, shop_name, first_name, promo, status, status_reason, is_demo, created_at, profiles(email, esp_verified, verification_note)")
+    .select("id, slug, shop_name, first_name, promo, status, status_reason, is_demo, created_at, profiles!vendors_owner_id_fkey(email, esp_verified, verification_note)")
     .order("created_at", { ascending: false })
     .limit(200);
   if (f in LABEL) q = q.eq("status", f);

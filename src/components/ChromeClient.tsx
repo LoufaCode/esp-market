@@ -29,7 +29,7 @@ export function CatStrip() {
     `relative inline-flex min-h-9 shrink-0 items-center rounded-md px-2.5 hover:bg-white/10 hover:text-white ${on ? "font-semibold text-white underline decoration-madd decoration-2 underline-offset-[6px]" : ""}`;
   return (
     <div className="bg-navy-2 text-sm text-white/80">
-      <nav aria-label="Catégories" className="no-scrollbar mx-auto flex max-w-7xl gap-1 overflow-x-auto px-2.5 py-1">
+      <nav aria-label="Catégories" className="no-scrollbar relative mx-auto flex max-w-7xl gap-1 overflow-x-auto px-2.5 py-1">
         <Link href="/recherche" className={chip(onSearch && !cat && !dispo)} aria-current={onSearch && !cat && !dispo ? "page" : undefined}>
           Tout
         </Link>

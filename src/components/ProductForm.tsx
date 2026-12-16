@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ImagePlus, RefreshCw, Trash2, X } from "lucide-react";
-import { CATEGORIES } from "@/lib/catalog";
+import { CATEGORIES, formatPrice } from "@/lib/catalog";
 import { createClient } from "@/lib/supabase/client";
 import { timeFromUntil } from "@/lib/time";
 import { PRICE_CONFIRM } from "@/lib/validation";
@@ -157,7 +157,7 @@ export function ProductForm({ product, ownerId }: { product?: Product; ownerId: 
             <div className="min-w-0">
               <p className="truncate text-sm">{d.name || "Nom du produit"}</p>
               <Price value={price} className="text-lg" />
-              {old > price && <p className="text-xs text-ink-soft line-through">{old.toLocaleString("fr-FR")} FCFA</p>}
+              {old > price && <p className="text-xs text-ink-soft line-through">{formatPrice(old)}</p>}
               <p className={`text-xs font-medium ${d.available ? "text-ok" : "text-ink-soft"}`}>
                 {d.available ? (d.until ? `Dispo jusqu'à ${d.until.replace(":", " h ")}` : "Disponible") : "Indisponible"}
               </p>
@@ -205,7 +205,7 @@ export function ProductForm({ product, ownerId }: { product?: Product; ownerId: 
           {needsConfirm && (
             <label className="flex items-start gap-2.5 rounded-xl bg-[#fff4d6] p-3 text-sm text-[#5c3d00]">
               <input type="checkbox" checked={Boolean(d.priceConfirmed)} onChange={(e) => up({ priceConfirmed: e.target.checked })} className="mt-0.5 h-5 w-5 shrink-0" />
-              Je confirme le prix de {price.toLocaleString("fr-FR")} FCFA (pas de zéro en trop).
+              Je confirme le prix de {formatPrice(price)} (pas de zéro en trop).
             </label>
           )}
         </section>

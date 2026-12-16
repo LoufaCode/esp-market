@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CATEGORIES, formatPrice, isCategory, isLive, lowStock, waLink } from "@/lib/catalog";
 import { getMyFollowsAndAlerts, getVendorsByIds, getViewer, searchProducts, type SearchParams } from "@/lib/data";
-import { formatUntil , requestNow } from "@/lib/time";
+import { formatUntil  } from "@/lib/time";
+import { requestNow } from "@/lib/server/now";
 import type { Product, Vendor } from "@/lib/types";
 import { DiscountTag, Price, ProductImage } from "@/components/ProductCard";
 import { WishBox } from "@/components/WishBox";
@@ -164,11 +165,11 @@ function ResultRow({ product: p, vendor: v, now, alerted }: { product: Product; 
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
         <h2 className="text-base font-normal leading-snug sm:text-lg">
-          <Link href={`/p/${p.id}`} className="hover:text-madd-dark">
+          <Link href={`/p/${p.id}`} className="inline-block min-h-6 py-0.5 hover:text-madd-dark">
             {p.name}
           </Link>
         </h2>
-        <Link href={`/v/${v.slug}`} className="w-fit text-sm text-ink-soft hover:underline">
+        <Link href={`/v/${v.slug}`} className="inline-flex min-h-6 w-fit items-center text-sm text-ink-soft hover:underline">
           {v.shopName}
           {v.isDemo ? " (démo)" : ""}
         </Link>

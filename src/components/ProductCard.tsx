@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ImageOff } from "lucide-react";
-import { discount, initials, isLive, lowStock } from "@/lib/catalog";
+import { discount, formatPrice, initials, isLive, lowStock, readableOn } from "@/lib/catalog";
 import { imageUrl } from "@/lib/images";
 import { formatUntil } from "@/lib/time";
 import type { Product, Vendor } from "@/lib/types";
@@ -41,8 +41,8 @@ export function ShopLogo({ vendor, size = 40 }: { vendor: Pick<Vendor, "shopName
     );
   return (
     <span
-      className="grid shrink-0 place-items-center rounded-xl font-bold text-white"
-      style={{ width: size, height: size, background: vendor.color, fontSize: size * 0.36 }}
+      className="grid shrink-0 place-items-center rounded-xl font-bold"
+      style={{ width: size, height: size, background: vendor.color, color: readableOn(vendor.color), fontSize: size * 0.36 }}
       aria-hidden="true"
     >
       {initials(vendor.shopName)}
@@ -54,7 +54,7 @@ export function ShopLogo({ vendor, size = 40 }: { vendor: Pick<Vendor, "shopName
 export function Price({ value, className = "" }: { value: number; className?: string }) {
   return (
     <span className={`font-bold tracking-tight ${className}`}>
-      {value.toLocaleString("fr-FR").replace(/[  ]/g, " ")}
+      {value.toLocaleString("fr-FR").replace(/[\u00a0\u202f]/g, " ")}
       <span className="ml-1 text-[0.6em] font-semibold">FCFA</span>
     </span>
   );
@@ -89,7 +89,7 @@ export function ProductCard({ product, vendor, now }: { product: Product; vendor
         {product.oldPrice && product.oldPrice > product.price && (
           <p className="text-xs text-ink-soft">
             <span className="sr-only">Ancien prix : </span>
-            <s>{product.oldPrice.toLocaleString("fr-FR")} FCFA</s>
+            <s>{formatPrice(product.oldPrice)}</s>
           </p>
         )}
         <p className="mt-auto pt-2 text-xs">
