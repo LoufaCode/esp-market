@@ -2,7 +2,7 @@
    - Fichiers statiques (JS, CSS, photos de démo, mascotte) : cache d'abord.
    - Pages publiques : réseau d'abord, dernière version gardée pour la consultation hors connexion.
    - Pages privées (vendeur, compte, admin, suivis, connexion) et API : jamais mises en cache. */
-const VERSION = "espm-v1";
+const VERSION = "espm-v2";
 const STATIC = `${VERSION}-static`;
 const PAGES = `${VERSION}-pages`;
 const PRIVATE = /^\/(vendeur|compte|admin|suivis|connexion|api)(\/|$)/;
@@ -29,7 +29,11 @@ self.addEventListener("fetch", (e) => {
         (hit) =>
           hit ||
           fetch(req).then((res) => {
-            if (res.ok) caches.open(STATIC).then((c) => c.put(req, res.clone()));
+            // Copier tout de suite : une fois la réponse lue par la page, il serait trop tard.
+            if (res.ok) {
+              const copy = res.clone();
+              caches.open(STATIC).then((c) => c.put(req, copy));
+            }
             return res;
           }),
       ),
@@ -41,7 +45,10 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(
       fetch(req)
         .then((res) => {
-          if (res.ok) caches.open(PAGES).then((c) => c.put(req, res.clone()));
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(PAGES).then((c) => c.put(req, copy));
+          }
           return res;
         })
         .catch(() => caches.match(req).then((hit) => hit || caches.match("/hors-ligne"))),
