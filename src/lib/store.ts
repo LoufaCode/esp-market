@@ -1,192 +1,222 @@
 "use client";
 
-/**
- * Données du prototype : gardées dans le navigateur (localStorage).
- * Même forme que la future base Supabase, pour pouvoir brancher le vrai serveur ensuite.
- */
-import { useSyncExternalStore } from "react";
-import { SEED_PRODUCTS, SEED_VENDORS, SEED_WISHES, normalize, slugify } from "./catalog";
-import type { Product, State, Vendor } from "./types";
+/** État du site côté navigateur : le catalogue public, et « mes » données quand on est connecté. */
+import { createContext, useContext, useSyncExternalStore } from "react";
+import { MODE, UserError, onAuth, rpc } from "./backend";
+import { normalize } from "./catalog";
+import type { Catalog, Mine, Product } from "./types";
 
-const KEY = "esp-market:v3";
+export type Toast = { id: number; text: string; bad?: boolean };
+export type State = Catalog &
+  Omit<Mine, "user"> & {
+    user: Mine["user"] | null;
+    /** On sait si la personne est connectée. */
+    ready: boolean;
+    toast: Toast | null;
+    /** Produit dont la feuille de commande est ouverte. */
+    ordering: Ordering | null;
+    /** Derniers produits regardés sur cet appareil. */
+    seen: string[];
+  };
+export type Ordering = { productId: string; qty?: Record<string, number>; pickup?: string; note?: string };
 
-const seed = (): State => ({
-  vendors: SEED_VENDORS,
-  products: SEED_PRODUCTS,
-  follows: [],
-  alerts: [],
-  inbox: [],
-  wishes: SEED_WISHES,
-  me: null,
+const NOBODY = { user: null, follows: [], alerts: [], notices: [], orders: [], shop: null, shopProducts: [], shopOrders: [] };
+
+/** Dakar est à l'heure UTC toute l'année. */
+const clock = (at: number) => new Date(at).toISOString().slice(11, 16);
+const withClock = (list: Product[], at: number) => list.map((p) => ({ ...p, expired: !!p.until && p.until <= clock(at) }));
+
+export const initialState = (c: Catalog): State => ({
+  ...c,
+  products: withClock(c.products, c.at),
+  ...NOBODY,
+  ready: false,
+  toast: null,
+  ordering: null,
+  seen: [],
 });
 
-const SERVER_STATE = seed();
-let state: State = SERVER_STATE;
-let loaded = false;
+export const InitialState = createContext<State>(initialState({ vendors: [], products: [], wishes: [], at: 0 }));
+
+let state: State | null = null;
 const listeners = new Set<() => void>();
-
-function load() {
-  if (loaded || typeof window === "undefined") return;
-  loaded = true;
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) state = { ...seed(), ...JSON.parse(raw) };
-  } catch {
-    state = seed();
-  }
-}
-
-function set(next: (s: State) => State) {
-  state = next(state);
-  try {
-    localStorage.setItem(KEY, JSON.stringify(state));
-  } catch {
-    // stockage plein (photos trop lourdes) : on garde l'état en mémoire
-  }
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => void listeners.delete(l);
+};
+function set(patch: Partial<State>) {
+  if (!state) return;
+  state = { ...state, ...patch };
   listeners.forEach((l) => l());
 }
 
-function subscribe(l: () => void) {
-  load();
-  listeners.add(l);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === KEY && e.newValue) {
-      state = JSON.parse(e.newValue);
-      listeners.forEach((x) => x());
-    }
-  };
-  window.addEventListener("storage", onStorage);
-  return () => {
-    listeners.delete(l);
-    window.removeEventListener("storage", onStorage);
-  };
-}
-
 export function useStore(): State {
+  const seed = useContext(InitialState);
   return useSyncExternalStore(
     subscribe,
-    () => {
-      load();
-      return state;
-    },
-    () => SERVER_STATE,
+    () => state ?? seed,
+    () => seed,
   );
 }
 
-const uid = (p: string) => `${p}-${Math.random().toString(36).slice(2, 9)}`;
+/** Recharge tout. Les appels simultanés se regroupent. */
+let running: Promise<void> | null = null;
+let again = false;
+export function refresh(): Promise<void> {
+  if (running) {
+    again = true;
+    return running;
+  }
+  running = (async () => {
+    do {
+      again = false;
+      const [c, mine] = await Promise.all([rpc<Omit<Catalog, "at">>("catalog"), MODE === "absent" ? null : loadMine()]);
+      const at = Date.now();
+      set({
+        ...c,
+        ...NOBODY,
+        ...mine,
+        at,
+        products: withClock(c.products, at),
+        shopProducts: withClock(mine?.shopProducts ?? [], at),
+        ready: true,
+      });
+    } while (again);
+  })()
+    .catch(() => set({ ready: true }))
+    .finally(() => {
+      running = null;
+    });
+  return running;
+}
+
+/** Un visiteur n'a pas le droit d'appeler my_state : ce refus veut dire « pas connecté ». */
+async function loadMine(): Promise<Mine | null> {
+  try {
+    return await rpc<Mine | null>("my_state");
+  } catch (e) {
+    if (/permission denied/.test((e as Error).message)) return null;
+    throw e;
+  }
+}
+
+let started = false;
+export function start(seed: State) {
+  if (started) return;
+  started = true;
+  state = { ...seed, seen: readSeen() };
+  void refresh();
+  onAuth(() => void refresh());
+  // L'heure avance et les commandes arrivent : on relit, seulement si l'onglet est visible.
+  setInterval(() => {
+    if (document.visibilityState === "visible" && state?.user) void refresh();
+    else if (state) set({ at: Date.now(), products: withClock(state.products, Date.now()) });
+  }, 30_000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") void refresh();
+  });
+}
+
+let n = 0;
+export function toast(text: string, bad = false) {
+  const id = ++n;
+  set({ toast: { id, text, bad } });
+  setTimeout(() => {
+    if (state?.toast?.id === id) set({ toast: null });
+  }, 4500);
+}
+
+export function askLogin(next = window.location.pathname + window.location.search) {
+  // Appelé hors des composants : pas de routeur ici.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  window.location.assign(`/connexion?next=${encodeURIComponent(next)}`);
+}
+
+/** Appelle la base, recharge, et affiche l'erreur s'il y en a une. Renvoie undefined en cas d'échec. */
+export async function act<T = void>(fn: string, args: Record<string, unknown> = {}, done?: string): Promise<{ data: T } | undefined> {
+  try {
+    const data = await rpc<T>(fn, args);
+    await refresh();
+    if (done) toast(done);
+    return { data };
+  } catch (e) {
+    toast(e instanceof UserError ? e.message : "Ça n'a pas marché. Vérifie ta connexion et réessaie.", true);
+    void refresh();
+  }
+}
+
+/** Connecté ? Sur une connexion lente, on attend la réponse avant d'envoyer quelqu'un se connecter. */
+export async function logged(): Promise<boolean> {
+  if (!state?.ready) await refresh();
+  if (state?.user) return true;
+  askLogin();
+  return false;
+}
+
+const flip = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
 
 export const actions = {
-  /** Clic sur « Commander » : compte une demande pour le vendeur. */
-  ordered(productId: string) {
-    set((s) => ({ ...s, products: s.products.map((p) => (p.id === productId ? { ...p, orders: p.orders + 1 } : p)) }));
+  order(o: Ordering) {
+    set({ ordering: o });
   },
-  viewed(productId: string) {
-    set((s) => ({ ...s, products: s.products.map((p) => (p.id === productId ? { ...p, views: p.views + 1 } : p)) }));
+  closeOrder() {
+    set({ ordering: null });
   },
-  toggleFollow(vendorId: string) {
-    set((s) => ({
-      ...s,
-      follows: s.follows.includes(vendorId) ? s.follows.filter((x) => x !== vendorId) : [...s.follows, vendorId],
-    }));
+  async follow(id: string) {
+    if (!(await logged()) || !state) return;
+    set({ follows: flip(state.follows, id) });
+    void act("toggle_follow", { p_shop: id });
   },
-  /** « Me prévenir quand c'est dispo ». */
-  toggleAlert(productId: string) {
-    set((s) => {
-      const on = s.alerts.includes(productId);
-      return {
-        ...s,
-        alerts: on ? s.alerts.filter((x) => x !== productId) : [...s.alerts, productId],
-        products: s.products.map((p) =>
-          p.id === productId ? { ...p, waiting: Math.max(0, p.waiting + (on ? -1 : 1)) } : p,
-        ),
-      };
-    });
+  async alert(id: string) {
+    if (!(await logged()) || !state) return;
+    set({ alerts: flip(state.alerts, id) });
+    void act("toggle_alert", { p_product: id });
   },
-  dismissInbox(productId: string) {
-    set((s) => ({ ...s, inbox: s.inbox.filter((x) => x !== productId) }));
+  read(id?: number) {
+    if (!state?.notices.some((x) => !x.read && (id === undefined || x.id === id))) return;
+    set({ notices: state.notices.map((x) => (id === undefined || x.id === id ? { ...x, read: true } : x)) });
+    void rpc("read_notices", { p_id: id ?? null }).catch(() => {});
   },
-  /** « Je cherche… » : une demande du campus que les vendeurs voient. */
-  wish(text: string) {
-    const t = text.trim();
-    if (!t) return;
-    set((s) => {
-      const same = s.wishes.find((w) => normalize(w.text) === normalize(t));
-      if (same) return { ...s, wishes: s.wishes.map((w) => (w === same ? { ...w, count: w.count + 1 } : w)) };
-      return { ...s, wishes: [{ id: uid("w"), text: t, count: 1, createdAt: Date.now() }, ...s.wishes] };
-    });
+  setSelling(on: boolean) {
+    if (state?.shop) set({ shop: { ...state.shop, selling: on } });
+    return act("set_selling", { p_on: on });
   },
-
-  // ---- côté vendeur ----
-  login(vendorId: string | null) {
-    set((s) => ({ ...s, me: vendorId }));
-  },
-  createShop(v: Pick<Vendor, "shopName" | "firstName" | "promo" | "bio" | "whatsapp" | "color">) {
-    const id = uid("v");
-    let slug = slugify(v.shopName) || id;
-    if (state.vendors.some((x) => x.slug === slug)) slug = `${slug}-${id.slice(-3)}`;
-    set((s) => ({
-      ...s,
-      me: id,
-      vendors: [...s.vendors, { ...v, id, slug, selling: true, baseFollowers: 0, createdAt: Date.now() }],
-    }));
-    return slug;
-  },
-  updateShop(id: string, patch: Partial<Vendor>) {
-    set((s) => ({ ...s, vendors: s.vendors.map((v) => (v.id === id ? { ...v, ...patch } : v)) }));
-  },
-  /** Pause générale de la boutique. Le retour en vente prévient les personnes en attente. */
-  setSelling(id: string, selling: boolean) {
-    set((s) => {
-      const back = selling
-        ? s.products.filter((p) => p.vendorId === id && p.available && s.alerts.includes(p.id)).map((p) => p.id)
-        : [];
-      return {
-        ...s,
-        vendors: s.vendors.map((v) => (v.id === id ? { ...v, selling } : v)),
-        inbox: [...new Set([...s.inbox, ...back])],
-        alerts: s.alerts.filter((a) => !back.includes(a)),
-        products: s.products.map((p) => (back.includes(p.id) ? { ...p, waiting: 0 } : p)),
-      };
-    });
-  },
-  setAvailable(productId: string, available: boolean) {
-    set((s) => {
-      const pr = s.products.find((p) => p.id === productId);
-      const v = s.vendors.find((x) => x.id === pr?.vendorId);
-      const notify = available && v?.selling && s.alerts.includes(productId);
-      return {
-        ...s,
-        products: s.products.map((p) => (p.id === productId ? { ...p, available, waiting: available ? 0 : p.waiting } : p)),
-        inbox: notify ? [...new Set([...s.inbox, productId])] : s.inbox,
-        alerts: notify ? s.alerts.filter((a) => a !== productId) : s.alerts,
-      };
-    });
-  },
-  saveProduct(p: Omit<Product, "id" | "orders" | "views" | "waiting" | "createdAt"> & { id?: string }) {
-    if (p.id) {
-      const id = p.id;
-      set((s) => ({ ...s, products: s.products.map((x) => (x.id === id ? { ...x, ...p, id } : x)) }));
-      return id;
-    }
-    const id = uid("p");
-    set((s) => ({ ...s, products: [{ ...p, id, orders: 0, views: 0, waiting: 0, createdAt: Date.now() }, ...s.products] }));
-    return id;
-  },
-  deleteProduct(id: string) {
-    set((s) => ({ ...s, products: s.products.filter((p) => p.id !== id) }));
-  },
-  /** Remet la démo à zéro. */
-  reset() {
-    set(() => seed());
+  setAvailable(id: string, on: boolean) {
+    if (state) set({ shopProducts: state.shopProducts.map((p) => (p.id === id ? { ...p, available: on } : p)) });
+    return act("set_available", { p_product: id, p_on: on });
   },
 };
 
-export function followersOf(s: State, v: Vendor) {
-  return v.baseFollowers + (s.follows.includes(v.id) ? 1 : 0);
+const SEEN = "esp-market:seen";
+function readSeen(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(SEEN) ?? "[]");
+  } catch {
+    return [];
+  }
+}
+
+/** Identifiant au hasard, sans lien avec le compte : sert à compter les visiteurs. */
+export function track(productId?: string) {
+  try {
+    let v = localStorage.getItem("esp-market:visitor");
+    if (!v) localStorage.setItem("esp-market:visitor", (v = crypto.randomUUID()));
+    if (productId) {
+      const seen = [productId, ...readSeen().filter((x) => x !== productId)].slice(0, 12);
+      localStorage.setItem(SEEN, JSON.stringify(seen));
+    }
+    void rpc("track", { p_visitor: v, p_product: productId ?? null }).catch(() => {});
+  } catch {
+    // navigation privée : on ne compte pas
+  }
 }
 
 export function search(s: State, q: string) {
-  const words = normalize(q).split(/\s+/).filter(Boolean);
+  const words = normalize(q)
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    // « chargeurs » trouve « chargeur »
+    .map((w) => (w.length > 3 ? w.replace(/[sx]$/, "") : w));
   if (!words.length) return [];
   return s.products.filter((p) => {
     const v = s.vendors.find((x) => x.id === p.vendorId);

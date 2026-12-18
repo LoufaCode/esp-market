@@ -1,0 +1,171 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { Star } from "lucide-react";
+import { STATUS, ago, formatPrice, isLive, isOpen, orderMessage, wa } from "@/lib/catalog";
+import { act, actions, useStore } from "@/lib/store";
+import { Gate } from "@/components/Gate";
+import { Jaay } from "@/components/Jaay";
+import { ProductImage } from "@/components/ProductCard";
+import { Stars } from "@/components/Reviews";
+import type { Order } from "@/lib/types";
+
+export default function OrdersPage() {
+  return <Gate why="Connecte-toi pour voir tes commandes.">{() => <Orders />}</Gate>;
+}
+
+function Orders() {
+  const s = useStore();
+  const open = s.orders.filter(isOpen);
+  const past = s.orders.filter((o) => !isOpen(o));
+  if (!s.orders.length)
+    return (
+      <div className="wrap flex flex-col items-center py-14 text-center">
+        <Jaay pose="telephone" className="w-28" />
+        <h1 className="mt-6 text-2xl font-bold">Tu n&apos;as pas encore commandé.</h1>
+        <Link href="/recherche?dispo=1" className="btn btn-madd mt-5">
+          Voir ce qui est dispo
+        </Link>
+      </div>
+    );
+  return (
+    <div className="wrap max-w-3xl pt-5">
+      <h1 className="text-2xl font-bold sm:text-3xl">Mes commandes</h1>
+      {open.length > 0 && (
+        <ul className="mt-5 grid gap-4">
+          {open.map((o) => (
+            <OpenOrder key={o.id} order={o} />
+          ))}
+        </ul>
+      )}
+      {past.length > 0 && (
+        <section className="mt-10">
+          <h2 className="text-lg font-bold">Déjà passées</h2>
+          <ul className="mt-2 divide-y divide-line">
+            {past.map((o) => (
+              <PastOrder key={o.id} order={o} />
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
+
+const STEPS = ["sent", "accepted", "ready"] as const;
+
+function OpenOrder({ order: o }: { order: Order }) {
+  const { at } = useStore();
+  const step = STEPS.indexOf(o.status as (typeof STEPS)[number]);
+  return (
+    <li className="panel p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="text-xl font-bold">{STATUS[o.status].buyer}</p>
+          <p className="text-sm text-ink-soft">
+            {o.shopName}, n° {o.code}, {ago(o.createdAt, at)}
+          </p>
+        </div>
+        <p className="shrink-0 text-lg font-bold">{formatPrice(o.total)}</p>
+      </div>
+      <div className="mt-4 grid grid-cols-3 gap-1.5 text-xs" aria-hidden="true">
+        {["Envoyée", "Acceptée", "Prête"].map((l, i) => (
+          <span key={l} className={`border-t-4 pt-1.5 ${i <= step ? "border-madd font-semibold" : "border-line text-ink-soft"}`}>
+            {l}
+          </span>
+        ))}
+      </div>
+      <Items order={o} />
+      {o.pickup && <p className="mt-3 text-sm">Retrait : {o.pickup}</p>}
+      <div className="mt-4 flex flex-wrap gap-2">
+        {o.status !== "sent" && (
+          <button className="btn btn-madd" onClick={() => act("set_order_status", { p_order: o.id, p_status: "done" })}>
+            J&apos;ai récupéré
+          </button>
+        )}
+        <a href={wa(o.phone, o.status === "sent" ? orderMessage(o) : `Salut, c'est pour ma commande n° ${o.code} sur ESP Market.`)} target="_blank" rel="noreferrer" className="btn btn-ghost">
+          Écrire sur WhatsApp
+        </a>
+        {o.status !== "ready" && (
+          <button className="btn text-bad hover:underline" onClick={() => confirm("Annuler cette commande ?") && act("set_order_status", { p_order: o.id, p_status: "cancelled" }, "Commande annulée")}>
+            Annuler
+          </button>
+        )}
+      </div>
+    </li>
+  );
+}
+
+function Items({ order: o }: { order: Order }) {
+  return (
+    <ul className="mt-4 grid gap-2">
+      {o.items.map((i, k) => (
+        <li key={k} className="flex items-center gap-3 text-sm">
+          <ProductImage src={i.image} className="h-11 w-11 shrink-0 rounded-lg" />
+          <span className="flex-1">
+            {i.qty} × {i.name}
+          </span>
+          <span className="text-ink-soft">{formatPrice(i.price * i.qty)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function PastOrder({ order: o }: { order: Order }) {
+  const s = useStore();
+  const again = o.items.filter((i) => {
+    const p = s.products.find((x) => x.id === i.productId);
+    return p && isLive(p, s.vendors.find((v) => v.id === p.vendorId));
+  });
+  return (
+    <li className="py-5">
+      <div className="flex items-baseline justify-between gap-4">
+        <p className="font-semibold">{o.shopName}</p>
+        <p className="text-sm text-ink-soft">
+          {STATUS[o.status].buyer}, {ago(o.createdAt, s.at)}
+        </p>
+      </div>
+      {o.reason && <p className="mt-1 text-sm">Raison : {o.reason}</p>}
+      <Items order={o} />
+      <div className="mt-3 flex flex-wrap items-center gap-4">
+        {again.length > 0 && (
+          <button className="btn btn-ghost btn-sm" onClick={() => actions.order({ productId: again[0].productId!, qty: Object.fromEntries(again.map((i) => [i.productId!, i.qty])) })}>
+            Commander à nouveau
+          </button>
+        )}
+        {o.status === "done" && (o.rating ? <Stars n={o.rating} /> : <ReviewForm order={o} />)}
+      </div>
+    </li>
+  );
+}
+
+function ReviewForm({ order: o }: { order: Order }) {
+  const [n, setN] = useState(0);
+  const [text, setText] = useState("");
+  return (
+    <form
+      className="flex flex-wrap items-center gap-3 text-sm"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void act("add_review", { p_order: o.id, p_rating: n, p_comment: text }, "Merci pour ton avis");
+      }}
+    >
+      <fieldset className="flex items-center">
+        <legend className="sr-only">Ta note</legend>
+        {[1, 2, 3, 4, 5].map((k) => (
+          <button type="button" key={k} onClick={() => setN(k)} aria-label={`${k} sur 5`} aria-pressed={n === k} className="p-1">
+            <Star size={24} className={k <= n ? "fill-madd text-madd" : "text-ink-soft/50"} />
+          </button>
+        ))}
+      </fieldset>
+      {n > 0 && (
+        <>
+          <input className="field w-60 !py-2" maxLength={300} value={text} onChange={(e) => setText(e.target.value)} placeholder="Un mot ? (facultatif)" aria-label="Commentaire" />
+          <button className="btn btn-navy btn-sm">Publier</button>
+        </>
+      )}
+    </form>
+  );
+}

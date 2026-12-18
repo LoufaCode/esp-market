@@ -23,24 +23,24 @@ export function Carousel({ children, className = "" }: { children: React.ReactNo
 
   const go = (d: number) => ref.current?.scrollBy({ left: d * ref.current.clientWidth * 0.85, behavior: "smooth" });
   const arrow =
-    "absolute top-[38%] z-10 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white text-ink shadow-[0_8px_24px_rgb(15_26_60/0.2)] transition duration-300 hover:scale-110 sm:grid";
+    "absolute top-[34%] z-10 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-white text-ink hover:border-ink sm:grid";
 
   return (
-    <div className="group/row relative">
+    <div className="relative">
       <div ref={ref} className={`no-scrollbar snap-x snap-mandatory scroll-px-3 overflow-x-auto ${className}`}>
         {children}
       </div>
       <button
         onClick={() => go(-1)}
         aria-label="Précédent"
-        className={`${arrow} -left-4 ${edge.start ? "pointer-events-none opacity-0" : "opacity-0 group-hover/row:opacity-100"}`}
+        className={`${arrow} -left-4 ${edge.start ? "!hidden" : ""}`}
       >
         <ChevronLeft size={22} />
       </button>
       <button
         onClick={() => go(1)}
         aria-label="Suivant"
-        className={`${arrow} -right-4 ${edge.end ? "pointer-events-none opacity-0" : "opacity-0 group-hover/row:opacity-100"}`}
+        className={`${arrow} -right-4 ${edge.end ? "!hidden" : ""}`}
       >
         <ChevronRight size={22} />
       </button>

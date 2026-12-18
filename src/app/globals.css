@@ -2,38 +2,30 @@
 @import "@fontsource-variable/fredoka";
 @import "@fontsource-variable/dm-sans";
 
-/* ESP Market — tokens. Mise en page de boutique en ligne : en-tête bleu nuit, orange pour l'action, cartes blanches. */
+/* ESP Market. Fond blanc, photos sur gris clair, orange pour agir, bleu nuit pour le texte. Règles : DESIGN.md */
 @theme {
   --color-madd: #ff6b1a;
-  --color-madd-dark: #e0520a;
-  --color-madd-soft: #fff1e8;
+  --color-madd-dark: #b83d00;
+  --color-madd-soft: #fff0e6;
   --color-navy: #0f1a3c;
-  --color-navy-2: #1b2a57;
+  --color-navy-2: #26335f;
   --color-ink: #161a2b;
-  --color-ink-soft: #636a7e;
-  --color-page: #eef0f4;
+  --color-ink-soft: #5c6377;
+  --color-page: #f4f5f7;
   --color-paper: #ffffff;
-  --color-line: #e3e6ec;
-  --color-ok: #0f8a4a;
-  --color-bad: #d6293e;
-  --color-wa: #1fbd5a;
-  --color-wa-dark: #179c49;
+  --color-line: #dfe2e8;
+  --color-ok: #0b7a3f;
+  --color-bad: #c4203a;
+  --color-wa: #0f7f43;
 
   --font-sans: "DM Sans Variable", system-ui, sans-serif;
   --font-logo: "Fredoka Variable", ui-rounded, sans-serif;
-
-  /* Mouvement : une seule courbe partout, rapide au départ, douce à l'arrivée. */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --shadow-card: 0 1px 2px rgb(15 26 60 / 0.04), 0 1px 1px rgb(15 26 60 / 0.03);
-  --shadow-lift: 0 18px 40px -12px rgb(15 26 60 / 0.22), 0 4px 10px -4px rgb(15 26 60 / 0.08);
 }
 
-html {
-  scroll-behavior: smooth;
-}
 html,
 body {
-  background: var(--color-page);
+  background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
@@ -41,122 +33,80 @@ body {
 h1,
 h2,
 h3 {
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
-::selection {
-  background: var(--color-madd);
-  color: white;
-}
 :focus-visible {
-  outline: 2.5px solid var(--color-madd);
+  outline: 2.5px solid var(--color-navy);
   outline-offset: 2px;
-  border-radius: 8px;
 }
 
 @layer components {
-  .box {
-    background: var(--color-paper);
+  .wrap {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 78rem;
+    padding-inline: 1rem;
+  }
+  /* Les grands titres parlent avec la police du logo. */
+  .display {
+    font-family: var(--font-logo);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.02;
+  }
+  .panel {
+    border: 1px solid var(--color-line);
     border-radius: 14px;
-    box-shadow: var(--shadow-card);
+    background: white;
   }
-
-  /* Se soulève au survol (cartes produits, tuiles, boutiques). */
-  .lift {
-    transition:
-      transform 0.45s var(--ease-out-soft),
-      box-shadow 0.45s var(--ease-out-soft);
+  .more {
+    font-size: 0.875rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--color-line);
+    text-decoration-thickness: 1.5px;
   }
-  @media (hover: hover) {
-    .lift:hover {
-      transform: translateY(-5px);
-      box-shadow: var(--shadow-lift);
-    }
-  }
-
-  /* Photo qui s'agrandit doucement dans son cadre au survol du parent .group */
-  .zoom img {
-    transition:
-      transform 0.9s var(--ease-out-soft),
-      opacity 0.5s ease;
-  }
-  @media (hover: hover) {
-    .group:hover .zoom img {
-      transform: scale(1.07);
-    }
-  }
-
-  /* Lien avec soulignement qui se dessine */
-  .link-draw {
-    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
-    transition: background-size 0.35s var(--ease-out-soft);
-    padding-bottom: 1px;
-  }
-  .link-draw:hover {
-    background-size: 100% 1.5px;
+  .more:hover {
+    text-decoration-color: currentColor;
   }
 
   .btn {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 11px;
+    border-radius: 10px;
     font-weight: 600;
     font-size: 0.95rem;
-    padding: 0.7rem 1.2rem;
-    transition:
-      background-color 0.2s ease,
-      box-shadow 0.3s var(--ease-out-soft),
-      transform 0.3s var(--ease-out-soft);
-  }
-  /* Reflet qui traverse le bouton au survol */
-  .btn::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
-    transform: translateX(-110%);
-    transition: transform 0.7s var(--ease-out-soft);
-    pointer-events: none;
-  }
-  @media (hover: hover) {
-    .btn:hover {
-      transform: translateY(-1px);
-    }
-    .btn:hover::after {
-      transform: translateX(110%);
-    }
+    line-height: 1.25;
+    padding: 0.7rem 1.1rem;
+    transition: background-color 0.15s ease;
   }
   .btn:active {
-    transform: translateY(0) scale(0.97);
-    transition-duration: 0.08s;
+    transform: scale(0.98);
   }
   .btn:disabled {
     opacity: 0.45;
     pointer-events: none;
   }
+  .btn-sm {
+    padding: 0.45rem 0.8rem;
+    font-size: 0.875rem;
+  }
   .btn-madd {
     background: var(--color-madd);
-    color: white;
-    box-shadow: 0 6px 16px -6px rgb(255 107 26 / 0.6);
+    color: var(--color-navy);
   }
   .btn-madd:hover {
-    background: var(--color-madd-dark);
-    box-shadow: 0 10px 24px -8px rgb(255 107 26 / 0.7);
+    background: #ff8138;
   }
   .btn-wa {
     background: var(--color-wa);
     color: white;
-    box-shadow: 0 6px 16px -6px rgb(31 189 90 / 0.6);
   }
   .btn-wa:hover {
-    background: var(--color-wa-dark);
-    box-shadow: 0 10px 24px -8px rgb(31 189 90 / 0.7);
+    background: #0b6a37;
   }
   .btn-navy {
     background: var(--color-navy);
@@ -167,22 +117,10 @@ h3 {
   }
   .btn-ghost {
     background: white;
-    color: var(--color-ink);
     box-shadow: inset 0 0 0 1.5px var(--color-line);
   }
-  .btn-ghost::after,
-  .btn-plain::after {
-    background: linear-gradient(110deg, transparent 30%, rgb(15 26 60 / 0.06) 50%, transparent 70%);
-  }
   .btn-ghost:hover {
-    box-shadow: inset 0 0 0 1.5px var(--color-ink-soft);
-  }
-  .btn-plain {
-    background: var(--color-page);
-    color: var(--color-ink);
-  }
-  .btn-plain:hover {
-    background: var(--color-line);
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
   }
 
   .field {
@@ -192,13 +130,10 @@ h3 {
     padding: 0.65rem 0.85rem;
     outline: none;
     border: 1.5px solid var(--color-line);
-    transition:
-      border-color 0.2s ease,
-      box-shadow 0.2s ease;
   }
-  .field:focus {
-    border-color: var(--color-madd);
-    box-shadow: 0 0 0 4px rgb(255 107 26 / 0.14);
+  .field:focus,
+  .field:focus-within {
+    border-color: var(--color-navy);
   }
 
   .clamp-2 {
@@ -206,21 +141,6 @@ h3 {
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-  }
-
-  /* Fond des photos pendant le chargement : un reflet qui passe */
-  .skeleton {
-    background: linear-gradient(100deg, #eceef3 40%, #f7f8fa 50%, #eceef3 60%) 0 0 / 300% 100%;
-    animation: shimmer 1.6s linear infinite;
-  }
-  .img-load {
-    opacity: 0;
-    transition:
-      opacity 0.6s ease,
-      transform 0.9s var(--ease-out-soft);
-  }
-  .img-load[data-loaded] {
-    opacity: 1;
   }
 }
 
@@ -231,227 +151,80 @@ h3 {
   display: none;
 }
 
-/* ---------- Animations ---------- */
+/* ---------- Mouvement : seulement quand il se passe quelque chose ---------- */
 
-@keyframes shimmer {
-  to {
-    background-position: -150% 0;
+/* Jaay arrive d'un bond, une seule fois. */
+@keyframes hop {
+  0% {
+    transform: translateY(var(--hop, 8%));
+  }
+  55% {
+    transform: translateY(-5%) scale(0.985, 1.02);
+  }
+  80% {
+    transform: translateY(1.5%) scale(1.015, 0.985);
+  }
+  100% {
+    transform: none;
   }
 }
-@keyframes fade-in {
-  from {
-    opacity: 0;
-    transform: scale(1.03);
-  }
-}
-.fade-in {
-  animation: fade-in 0.6s var(--ease-out-soft) both;
-}
-
-/* Entrée de page à chaque navigation (template.tsx) */
-/* Opacité seulement : une transformation casserait les barres fixées en bas (fiche produit). */
-@keyframes page-in {
-  from {
-    opacity: 0;
-  }
-}
-.page-in {
-  animation: page-in 0.45s ease backwards;
+.hop {
+  transform-origin: bottom;
+  animation: hop 0.75s var(--ease-out-soft) both;
 }
 
-/* Apparition au défilement : [data-reveal] reçoit data-shown quand il entre à l'écran (Motion.tsx).
-   --i décale les éléments d'une même rangée. */
-[data-reveal] {
-  opacity: 0;
-  transform: translateY(26px);
-  transition:
-    opacity 0.7s ease,
-    transform 0.9s var(--ease-out-soft);
-  transition-delay: calc(var(--i, 0) * 70ms);
-}
-[data-reveal="left"] {
-  transform: translateX(-26px);
-}
-[data-reveal="zoom"] {
-  transform: scale(0.96);
-}
-[data-reveal][data-shown] {
-  opacity: 1;
-  transform: none;
-}
-
-/* Bannière d'accueil : la photo avance lentement, le texte entre en cascade */
-@keyframes kenburns {
+@keyframes sheet-up {
   from {
-    transform: scale(1.12);
-  }
-  to {
-    transform: scale(1);
+    transform: translateY(100%);
   }
 }
-.kenburns {
-  animation: kenburns 7s ease-out both;
-}
-@keyframes rise {
+@keyframes sheet-side {
   from {
-    opacity: 0;
-    transform: translateY(18px);
+    transform: translateX(100%);
   }
 }
-.rise {
-  animation: rise 0.8s var(--ease-out-soft) both;
-  animation-delay: calc(var(--i, 0) * 110ms + 150ms);
+.sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  max-height: 92dvh;
+  overflow-y: auto;
+  border-radius: 18px 18px 0 0;
+  background: white;
+  color: var(--color-ink);
+  animation: sheet-up 0.32s var(--ease-out-soft);
 }
-@keyframes grow {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
+.sheet::backdrop {
+  background: rgb(15 26 60 / 0.5);
 }
-.grow {
-  transform-origin: left;
-  animation: grow linear both;
-}
-.paused .grow {
-  animation-play-state: paused;
-}
-
-/* La photo de la bannière descend moins vite que la page (parallaxe), là où le navigateur le permet */
-@supports (animation-timeline: scroll()) {
-  @keyframes parallax {
-    to {
-      transform: translateY(140px);
-    }
-  }
-  .parallax {
-    animation: parallax linear both;
-    animation-timeline: scroll(root);
-    animation-range: 0 600px;
-  }
-  /* Fine barre orange de lecture en haut des fiches produit */
-  @keyframes progress {
-    from {
-      transform: scaleX(0);
-    }
-    to {
-      transform: scaleX(1);
-    }
-  }
-  .read-progress {
-    transform-origin: left;
-    animation: progress linear both;
-    animation-timeline: scroll(root);
+@media (min-width: 640px) {
+  .sheet {
+    inset: 0 0 0 auto;
+    width: 440px;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+    animation-name: sheet-side;
   }
 }
 
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(24px) scale(0.96);
+    transform: translateY(16px);
   }
 }
 .toast-in {
-  animation: toast-in 0.55s var(--ease-out-soft) both;
-}
-@keyframes pop {
-  0% {
-    transform: scale(1);
-  }
-  40% {
-    transform: scale(1.25);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-.pop {
-  animation: pop 0.45s var(--ease-out-soft);
-}
-@keyframes ping {
-  75%,
-  100% {
-    transform: scale(2.2);
-    opacity: 0;
-  }
-}
-
-/* En-tête : se resserre et prend une ombre une fois la page défilée */
-.site-header {
-  transition: box-shadow 0.3s ease;
-}
-.site-header[data-scrolled] {
-  box-shadow: 0 10px 30px -12px rgb(15 26 60 / 0.45);
-}
-.site-header .cat-strip {
-  display: grid;
-  grid-template-rows: 1fr;
-  transition: grid-template-rows 0.4s var(--ease-out-soft);
-}
-.site-header .cat-strip > * {
-  overflow: hidden;
-}
-@media (min-width: 768px) {
-  .site-header[data-scrolled][data-down] .cat-strip {
-    grid-template-rows: 0fr;
-  }
+  animation: toast-in 0.25s var(--ease-out-soft) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  [data-reveal] {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  /* La barre de la bannière sert aussi de minuteur : elle garde sa durée. */
-  .grow {
-    animation-duration: 6s !important;
-  }
-}
-
-/* ---------- Jaay, la mascotte ---------- */
-/* Il sort de derrière la carte bleu nuit, puis respire doucement. */
-@keyframes jaay-in {
-  from {
-    transform: translateY(45%);
-  }
-}
-.jaay-in {
-  animation: jaay-in 1.1s var(--ease-out-soft) 0.35s both;
-}
-@keyframes jaay-breathe {
-  50% {
-    transform: scaleY(1.012) translateY(-1px);
-  }
-}
-.jaay-breathe {
-  transform-origin: 50% 100%;
-  animation: jaay-breathe 4s ease-in-out 1.5s infinite;
-}
-/* Cartes produits de l'en-tête : elles flottent, se décalent l'une de l'autre */
-@keyframes hero-float {
-  50% {
-    transform: translateY(-10px);
-  }
-}
-.hero-float {
-  animation:
-    rise 0.9s var(--ease-out-soft) both,
-    hero-float 6s ease-in-out infinite;
-  animation-delay: calc(var(--i, 0) * 110ms + 150ms), var(--float-delay, 0s);
-}
-.hero-float:hover {
-  animation-play-state: running, paused;
 }

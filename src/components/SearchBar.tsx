@@ -14,16 +14,16 @@ export function SearchBar({ initial = "" }: { initial?: string }) {
         e.preventDefault();
         if (q.trim()) router.push(`/recherche?q=${encodeURIComponent(q.trim())}`);
       }}
-      className="flex h-11 w-full overflow-hidden rounded-xl bg-white ring-2 ring-transparent focus-within:ring-madd"
+      className="flex h-11 w-full overflow-hidden rounded-[10px] bg-page ring-navy focus-within:ring-2"
     >
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Madd, impression, chargeur…"
+        placeholder="Chercher un produit ou une boutique"
         aria-label="Chercher"
-        className="min-w-0 flex-1 bg-transparent px-4 text-[15px] text-ink outline-none"
+        className="min-w-0 flex-1 bg-transparent px-4 text-[15px] outline-none"
       />
-      <button type="submit" aria-label="Rechercher" className="grid w-14 place-items-center bg-madd text-white hover:bg-madd-dark">
+      <button type="submit" aria-label="Rechercher" className="grid w-13 place-items-center bg-madd text-navy hover:bg-[#ff8138]">
         <Search size={20} strokeWidth={2.5} />
       </button>
     </form>

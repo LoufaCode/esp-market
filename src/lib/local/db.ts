@@ -1,0 +1,61 @@
+/** Base locale de développement : vraies migrations, boutiques d'essai. Perdue à l'arrêt du serveur. */
+import { callRpc, createDb } from "../../../tests/local-db.mjs";
+import { PHOTOS, type PhotoId } from "../photos";
+import { PRODUCTS, SHOPS, WISHES } from "./seed";
+
+type Db = Awaited<ReturnType<typeof createDb>>;
+const g = globalThis as unknown as { espDb?: Promise<Db>; espPhotos?: Map<string, { type: string; data: ArrayBuffer }> };
+export const photos = (g.espPhotos ??= new Map());
+
+const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+export const ACCOUNTS = [
+  { id: uuid(1), name: "Loufa", role: "admin" },
+  { id: uuid(2), name: "Baba", role: "acheteur" },
+  { id: uuid(3), name: "Coumba", role: "nouvelle, sans boutique" },
+  ...SHOPS.map((s, i) => ({ id: uuid(10 + i), name: s.firstName, role: s.shopName })),
+];
+
+export const getDb = () => (g.espDb ??= seed());
+
+async function seed() {
+  const db = await createDb();
+  for (const a of ACCOUNTS) await db.query("insert into auth.users values ($1, $2)", [a.id, JSON.stringify({ given_name: a.name })]);
+  await db.query("update profiles set role = 'admin' where id = $1", [uuid(1)]);
+  for (let i = 0; i < 30; i++) await db.query("insert into auth.users values ($1, $2)", [uuid(100 + i), JSON.stringify({ given_name: ["Awa", "Omar", "Ndeye", "Papa", "Sokhna"][i % 5] })]);
+
+  for (const [i, s] of SHOPS.entries())
+    await db.query(
+      `insert into shops (id, owner_id, slug, shop_name, first_name, promo, bio, color, whatsapp, selling, status, created_at)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'active', now() - interval '30 days' + $11 * interval '1 day')`,
+      [uuid(200 + i), uuid(10 + i), s.slug, s.shopName, s.firstName, s.promo, s.bio, s.color, s.whatsapp, (s as { selling?: boolean }).selling ?? true, i],
+    );
+  const idOf = new Map(SHOPS.map((s, i) => [s.id, uuid(200 + i)]));
+  let k = 0;
+  for (const [i, p] of PRODUCTS.entries()) {
+    const imgs = [p.pic, `${p.pic}-2`, `${p.pic}-3`].filter((x): x is PhotoId => x in PHOTOS).map((x) => PHOTOS[x].src);
+    await db.query(
+      `insert into products (id, shop_id, name, price, old_price, unit, category, images, description, available, until, stock, created_at)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, now() - $13 * interval '1 hour')`,
+      [uuid(300 + i), idOf.get(p.shop), p.name, p.price, p.oldPrice ?? null, p.unit ?? "", p.category, imgs, p.description, p.available, p.until ?? null, p.stock ?? null, 400 - i * 9],
+    );
+    // De vraies commandes d'essai : les chiffres affichés viennent toujours d'elles.
+    for (let j = 0; j < Math.round(p.orders / 3); j++) {
+      const id = uuid(1000 + k), buyer = uuid(100 + (k % 30));
+      await db.query(
+        `insert into orders (id, code, buyer_id, shop_id, buyer_name, buyer_phone, total, status, created_at)
+         values ($1, $2, $3, $4, 'Awa Fall', '221770000099', $5, 'done', now() - $6 * interval '1 hour')`,
+        [id, `T${String(k).padStart(5, "0")}`, buyer, idOf.get(p.shop), p.price, 4 + (k * 7) % 160],
+      );
+      await db.query("insert into order_items values ($1, 1, $2, $3, $4, 1)", [id, uuid(300 + i), p.name, p.price]);
+      if (j % 4 === 0) await db.query("insert into reviews (order_id, shop_id, buyer_id, author, rating, comment) values ($1, $2, $3, $4, $5, $6)", [id, idOf.get(p.shop), buyer, ["Awa", "Omar", "Ndeye"][k % 3], k % 5 === 0 ? 4 : 5, ["Bien servi, à l'heure.", "", "Je reprendrai."][k % 3]]);
+      k++;
+    }
+  }
+  for (const [i, w] of WISHES.entries()) for (let j = 0; j < 4 - i; j++) await callRpc(db, uuid(100 + j), "add_wish", { p_text: w });
+  for (let j = 0; j < 12; j++) await callRpc(db, uuid(100 + j), "toggle_follow", { p_shop: uuid(200 + (j % 4)) });
+  return db;
+}
+
+export async function callLocal(user: string | null, fn: string, args: Record<string, unknown>) {
+  return callRpc(await getDb(), user, fn, args);
+}

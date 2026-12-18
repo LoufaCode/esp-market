@@ -1,32 +1,38 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Suspense } from "react";
-import { BackInStock, BottomNav, Footer, Header, HeaderShell } from "@/components/Chrome";
-import { Motion } from "@/components/Motion";
+import { BottomNav, Footer, Header, HeaderShell } from "@/components/Chrome";
+import { OrderSheet } from "@/components/OrderSheet";
+import { StoreProvider, Track } from "@/components/StoreProvider";
+import { Toasts } from "@/components/Toasts";
+import { getCatalog } from "@/lib/server-catalog";
 
 export const metadata: Metadata = {
-  title: "ESP Market — le campus a son marché",
-  description: "Trouve ce que vendent les étudiants de l'ESP et commande sur WhatsApp en un clic.",
+  metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3100"),
+  title: "ESP Market, le marché des étudiants de l'ESP",
+  description: "Ce que vendent les étudiants de l'ESP : à manger, à boire, impressions, fournitures. Commande en ligne, paie en main propre.",
+  openGraph: { siteName: "ESP Market", locale: "fr_SN", type: "website" },
 };
 
-export const viewport: Viewport = {
-  themeColor: "#FF6B1A",
-};
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className="h-full antialiased">
       <body className="flex min-h-full flex-col">
-        <Suspense fallback={<HeaderShell />}>
-          <Header />
-        </Suspense>
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <Motion />
-        <Suspense>
-          <BottomNav />
-          <BackInStock />
-        </Suspense>
+        <StoreProvider catalog={await getCatalog()}>
+          <Suspense fallback={<HeaderShell />}>
+            <Header />
+          </Suspense>
+          <main className="flex-1">{children}</main>
+          <Footer />
+          <Suspense>
+            <BottomNav />
+            <OrderSheet />
+            <Toasts />
+            <Track />
+          </Suspense>
+        </StoreProvider>
       </body>
     </html>
   );

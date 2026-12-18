@@ -18,7 +18,7 @@ export function Toggle({
       aria-checked={on}
       aria-label={label}
       onClick={() => onChange(!on)}
-      className={`relative shrink-0 rounded-full transition-colors ${on ? "bg-wa" : "bg-[#c7c7cd]"} ${
+      className={`relative shrink-0 rounded-full transition-colors ${on ? "bg-ok" : "bg-[#b9bdc8]"} ${
         big ? "h-9 w-16" : "h-7 w-12"
       }`}
     >

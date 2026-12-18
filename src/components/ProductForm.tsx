@@ -1,202 +1,188 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ImagePlus, RefreshCw, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { ImagePlus, X } from "lucide-react";
+import { UserError, removePhotos, uploadPhoto } from "@/lib/backend";
 import { CATEGORIES } from "@/lib/catalog";
-import { actions } from "@/lib/store";
+import { act, toast, useStore } from "@/lib/store";
 import type { CategoryId, Product } from "@/lib/types";
-import { Price, ProductImage } from "./ProductCard";
+import { ProductImage } from "./ProductCard";
 import { Field } from "./ShopForm";
 import { Toggle } from "./Toggle";
 
-/** Réduit la photo (900 px, JPEG) pour qu'elle reste légère. */
-function shrink(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      const k = Math.min(1, 900 / Math.max(img.width, img.height));
-      const c = document.createElement("canvas");
-      c.width = Math.round(img.width * k);
-      c.height = Math.round(img.height * k);
-      c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(img.src);
-      resolve(c.toDataURL("image/jpeg", 0.82));
-    };
-    img.onerror = reject;
-    img.src = URL.createObjectURL(file);
-  });
+/** Réduit la photo (800 px) pour qu'elle reste légère sur une connexion lente. */
+async function shrink(file: File): Promise<Blob> {
+  const img = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const k = Math.min(1, 800 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(img.width * k);
+  c.height = Math.round(img.height * k);
+  c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+  const as = (type: string) => new Promise<Blob | null>((ok) => c.toBlob(ok, type, 0.78));
+  const webp = await as("image/webp");
+  // Safari ancien ne sait pas écrire le WebP et renvoie autre chose.
+  const out = webp?.type === "image/webp" ? webp : await as("image/jpeg");
+  if (!out) throw new Error("photo illisible");
+  return out;
 }
 
-export function ProductForm({ vendorId, product }: { vendorId: string; product?: Product }) {
+type Pic = { src: string; blob?: Blob };
+
+export function ProductForm({ product }: { product?: Product }) {
   const router = useRouter();
+  const { user } = useStore();
+  const [pics, setPics] = useState<Pic[]>(product?.images.map((src) => ({ src })) ?? []);
+  const [busy, setBusy] = useState(false);
   const [d, setD] = useState({
     name: product?.name ?? "",
     price: product ? String(product.price) : "",
     unit: product?.unit ?? "",
     oldPrice: product?.oldPrice ? String(product.oldPrice) : "",
     category: (product?.category ?? "manger") as CategoryId,
-    image: product?.image,
-    gallery: product?.gallery,
     description: product?.description ?? "",
     available: product?.available ?? true,
     until: product?.until ?? "",
-    stock: product?.stock !== undefined ? String(product.stock) : "",
+    stock: product?.stock != null ? String(product.stock) : "",
   });
   const up = (patch: Partial<typeof d>) => setD((x) => ({ ...x, ...patch }));
   const price = Number(d.price);
   const old = Number(d.oldPrice);
-  const valid = d.name.trim() && price > 0;
+  const badOld = !!d.oldPrice && old <= price;
+  const valid = d.name.trim().length >= 2 && price >= 5 && pics.length > 0 && !badOld;
 
   const pick = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0];
+    const files = Array.from(e.target.files ?? []).slice(0, 4 - pics.length);
     e.target.value = "";
-    if (f) up({ image: await shrink(f), gallery: [] });
+    try {
+      const blobs = await Promise.all(files.map(shrink));
+      setPics((x) => [...x, ...blobs.map((blob) => ({ src: URL.createObjectURL(blob), blob }))].slice(0, 4));
+    } catch {
+      toast("Cette photo n'a pas pu être lue. Essaie avec une autre.", true);
+    }
+  };
+
+  const save = async () => {
+    if (!valid || busy || !user) return;
+    setBusy(true);
+    try {
+      const images: string[] = [];
+      for (const p of pics) images.push(p.blob ? await uploadPhoto(user.id, p.blob) : p.src);
+      setPics(images.map((src) => ({ src })));
+      const ok = await act("save_product", {
+        p: {
+          id: product?.id ?? null,
+          name: d.name,
+          price,
+          oldPrice: old || null,
+          unit: d.unit,
+          category: d.category,
+          images,
+          description: d.description,
+          available: d.available,
+          until: d.until || null,
+          stock: d.stock === "" ? null : Number(d.stock),
+        },
+      }, product ? "Enregistré" : "Produit ajouté");
+      if (ok) {
+        void removePhotos(product?.images.filter((x) => !images.includes(x)) ?? []);
+        return router.push("/vendeur");
+      }
+    } catch (e) {
+      toast(e instanceof UserError ? e.message : "La photo n'est pas partie. Réessaie.", true);
+    }
+    setBusy(false);
   };
 
   return (
     <form
-      className="grid gap-4 lg:grid-cols-[340px_1fr]"
+      className="grid gap-8 md:grid-cols-[300px_1fr]"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!valid) return;
-        const stock = d.stock === "" ? undefined : Math.max(0, Math.round(Number(d.stock)));
-        actions.saveProduct({
-          id: product?.id,
-          vendorId,
-          name: d.name.trim(),
-          price,
-          unit: d.unit.trim() || undefined,
-          oldPrice: old > price ? old : undefined,
-          category: d.category,
-          image: d.image,
-          gallery: d.gallery,
-          description: d.description.trim(),
-          available: d.available,
-          until: d.until || undefined,
-          stock,
-        });
-        router.push("/vendeur");
+        void save();
       }}
     >
-      {/* Photo + aperçu */}
-      <div className="grid content-start gap-4 lg:sticky lg:top-36">
-        <div className="rounded-2xl bg-white p-4">
-          {d.image ? (
-            <div className="relative">
-              <ProductImage product={{ image: d.image, name: d.name }} className="aspect-square rounded-xl" />
-              <label className="btn absolute bottom-3 right-3 cursor-pointer bg-white/95 text-sm shadow-lg">
-                <RefreshCw size={16} /> Changer
-                <input type="file" accept="image/*" className="hidden" onChange={pick} />
-              </label>
+      <div>
+        <div className="grid grid-cols-2 gap-2">
+          {pics.map((p, i) => (
+            <div key={p.src} className={`relative ${i === 0 ? "col-span-2" : ""}`}>
+              <ProductImage src={p.src} className="aspect-square rounded-xl" />
+              <button type="button" aria-label="Retirer la photo" onClick={() => setPics((x) => x.filter((_, k) => k !== i))} className="absolute right-2 top-2 rounded-lg bg-white p-1.5">
+                <X size={16} />
+              </button>
             </div>
-          ) : (
-            <label className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-line bg-page text-center transition hover:border-madd hover:bg-madd-soft">
-              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-white text-madd shadow-sm">
-                <ImagePlus size={26} />
-              </span>
-              <span className="mt-3 font-semibold">Ajoute une photo</span>
-              <span className="mt-1 max-w-[220px] text-sm text-ink-soft">Fond propre et bonne lumière : c&apos;est ce qui fait vendre.</span>
-              <input type="file" accept="image/*" className="hidden" onChange={pick} />
+          ))}
+          {pics.length < 4 && (
+            <label className={`flex aspect-square cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-line p-3 text-center text-sm hover:border-ink ${pics.length ? "" : "col-span-2"}`}>
+              <ImagePlus size={26} />
+              <span className="mt-2 font-semibold">{pics.length ? "Une autre" : "Ajouter une photo"}</span>
+              <input type="file" accept="image/*" multiple className="sr-only" onChange={pick} />
             </label>
           )}
         </div>
-
-        <div className="rounded-2xl bg-white p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-ink-soft">Aperçu</p>
-          <div className="mt-3 flex gap-3">
-            <ProductImage product={{ image: d.image, name: d.name }} className="h-20 w-20 shrink-0 rounded-lg" />
-            <div className="min-w-0">
-              <p className="truncate text-sm">{d.name || "Nom du produit"}</p>
-              <Price value={price || 0} className="text-lg" />
-              {old > price && <p className="text-xs text-ink-soft line-through">{old.toLocaleString("fr-FR")} FCFA</p>}
-              <p className={`text-xs font-medium ${d.available ? "text-ok" : "text-ink-soft"}`}>
-                {d.available ? (d.until ? `Dispo jusqu'à ${d.until.replace(":", " h ")}` : "En stock") : "Bientôt de retour"}
-              </p>
-            </div>
-          </div>
-        </div>
+        <p className="mt-3 text-sm text-ink-soft">Près d&apos;une fenêtre, sur un fond uni : c&apos;est ce qui fait vendre. Quatre photos au plus.</p>
       </div>
 
-      {/* Infos */}
-      <div className="grid content-start gap-4">
-        <section className="grid gap-4 rounded-2xl bg-white p-5">
-          <h2 className="font-semibold">Le produit</h2>
-          <Field label="Nom">
-            <input className="field" value={d.name} onChange={(e) => up({ name: e.target.value })} placeholder="Jus de madd 33 cl" />
+      <div className="grid content-start gap-5">
+        <Field label="Nom du produit">
+          <input className="field" maxLength={80} value={d.name} onChange={(e) => up({ name: e.target.value })} placeholder="Jus de madd 33 cl" />
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Prix">
+            <Money value={d.price} onChange={(price) => up({ price })} />
+          </Field>
+          <Field label="Ancien prix, si tu fais une promo">
+            <Money value={d.oldPrice} onChange={(oldPrice) => up({ oldPrice })} />
+            {badOld && <span className="text-sm text-bad">Il doit être plus haut que le prix.</span>}
           </Field>
           <Field label="Catégorie">
-            <div className="flex flex-wrap gap-2">
+            <select className="field" value={d.category} onChange={(e) => up({ category: e.target.value as CategoryId })}>
               {CATEGORIES.map((c) => (
-                <button
-                  type="button"
-                  key={c.id}
-                  onClick={() => up({ category: c.id })}
-                  className={`rounded-xl border-[1.5px] px-3.5 py-2 text-sm font-medium transition ${
-                    d.category === c.id ? "border-navy bg-navy text-white" : "border-line hover:border-ink-soft"
-                  }`}
-                >
+                <option key={c.id} value={c.id}>
                   {c.label}
-                </button>
+                </option>
               ))}
-            </div>
+            </select>
           </Field>
-          <Field label="Description">
-            <textarea className="field min-h-24" value={d.description} onChange={(e) => up({ description: e.target.value })} placeholder="Taille, goût, options…" />
+          <Field label="Le prix est pour (facultatif)">
+            <input className="field" maxLength={20} value={d.unit} onChange={(e) => up({ unit: e.target.value })} placeholder="/ page" />
           </Field>
-        </section>
+        </div>
+        <Field label="Description">
+          <textarea className="field min-h-24" maxLength={600} value={d.description} onChange={(e) => up({ description: e.target.value })} placeholder="Taille, goût, options…" />
+        </Field>
 
-        <section className="grid gap-4 rounded-2xl bg-white p-5">
-          <h2 className="font-semibold">Prix</h2>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Prix">
-              <Money value={d.price} onChange={(price) => up({ price })} />
-            </Field>
-            <Field label="Unité (facultatif)">
-              <input className="field" value={d.unit} onChange={(e) => up({ unit: e.target.value })} placeholder="/ page" />
-            </Field>
-            <Field label="Ancien prix (promo)">
-              <Money value={d.oldPrice} onChange={(oldPrice) => up({ oldPrice })} />
-            </Field>
+        <div className="grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
+          <div className="flex items-center justify-between sm:col-span-2">
+            <span className="font-medium">En vente</span>
+            <Toggle on={d.available} onChange={(available) => up({ available })} label="En vente" />
           </div>
-        </section>
-
-        <section className="grid gap-4 rounded-2xl bg-white p-5">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="font-semibold">Disponible</h2>
-              <p className="text-sm text-ink-soft">Coupe quand tu n&apos;en as plus : les clients pourront demander à être prévenus.</p>
-            </div>
-            <Toggle big on={d.available} onChange={(available) => up({ available })} label="Disponible" />
-          </div>
-          {d.available && (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Jusqu'à quelle heure (facultatif)">
-                <input type="time" className="field" value={d.until} onChange={(e) => up({ until: e.target.value })} />
-              </Field>
-              <Field label="Quantité restante (facultatif)">
-                <input className="field" inputMode="numeric" value={d.stock} onChange={(e) => up({ stock: e.target.value.replace(/\D/g, "") })} />
-              </Field>
-            </div>
-          )}
-        </section>
+          <Field label="Chaque jour jusqu'à (facultatif)">
+            <input type="time" className="field" value={d.until} onChange={(e) => up({ until: e.target.value })} />
+          </Field>
+          <Field label="Quantité qui reste (facultatif)">
+            <input className="field" inputMode="numeric" maxLength={4} value={d.stock} onChange={(e) => up({ stock: e.target.value.replace(/\D/g, "") })} />
+          </Field>
+          <p className="text-sm text-ink-soft sm:col-span-2">La quantité baisse toute seule à chaque commande.</p>
+        </div>
 
         <div className="flex gap-2">
-          <button className="btn btn-madd flex-1 py-3.5" disabled={!valid}>
-            {product ? "Enregistrer" : "Mettre en vente"}
+          <button className="btn btn-madd flex-1 py-3.5" disabled={!valid || busy}>
+            {busy ? "Envoi…" : product ? "Enregistrer" : "Mettre en vente"}
           </button>
           {product && (
             <button
               type="button"
               className="btn btn-ghost text-bad"
-              onClick={() => {
-                if (confirm(`Supprimer « ${product.name} » ?`)) {
-                  actions.deleteProduct(product.id);
+              onClick={async () => {
+                if (!confirm(`Supprimer « ${product.name} » ?`)) return;
+                if (await act("delete_product", { p_product: product.id }, "Produit supprimé")) {
+                  void removePhotos(product.images);
                   router.push("/vendeur");
                 }
               }}
             >
-              <Trash2 size={17} /> Supprimer
+              Supprimer
             </button>
           )}
         </div>
@@ -207,9 +193,9 @@ export function ProductForm({ vendorId, product }: { vendorId: string; product?:
 
 function Money({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <div className="flex items-center rounded-[10px] border-[1.5px] border-line bg-white focus-within:border-madd">
-      <input className="min-w-0 flex-1 bg-transparent px-3.5 py-2.5 outline-none" inputMode="numeric" value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, ""))} />
-      <span className="pr-3.5 text-sm font-semibold text-ink-soft">FCFA</span>
-    </div>
+    <span className="field flex items-center !p-0">
+      <input className="min-w-0 flex-1 bg-transparent px-3.5 py-2.5 outline-none" inputMode="numeric" maxLength={7} value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, ""))} />
+      <span className="pr-3.5 text-sm text-ink-soft">FCFA</span>
+    </span>
   );
 }

@@ -1,0 +1,16 @@
+"use client";
+
+import { useStore } from "@/lib/store";
+
+export function Toasts() {
+  const t = useStore().toast;
+  return (
+    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-20 z-[60] flex justify-center px-4 sm:bottom-6">
+      {t && (
+        <p key={t.id} className={`toast-in max-w-md rounded-[10px] px-4 py-3 text-sm font-medium text-white ${t.bad ? "bg-bad" : "bg-navy"}`}>
+          {t.text}
+        </p>
+      )}
+    </div>
+  );
+}

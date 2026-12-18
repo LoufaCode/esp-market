@@ -1,194 +1,107 @@
 "use client";
 
-import { Jaay } from "@/components/Jaay";
-import { Suspense } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { CATEGORIES, formatPrice, formatUntil, isLive, waLink } from "@/lib/catalog";
-import { actions, search, useStore } from "@/lib/store";
-import { DiscountTag, Price, ProductImage } from "@/components/ProductCard";
-import { WishBox } from "@/components/WishBox";
-import { WhatsAppIcon } from "@/components/icons";
-import type { CategoryId, Product, Vendor } from "@/lib/types";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { CATEGORIES, formatPrice, isLive } from "@/lib/catalog";
+import { act, logged, search, useStore } from "@/lib/store";
+import { Jaay } from "@/components/Jaay";
+import { ProductGrid } from "@/components/ProductCard";
+import type { CategoryId } from "@/lib/types";
 
 export default function SearchPage() {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-10 text-ink-soft">Chargement…</div>}>
+    <Suspense fallback={<div className="min-h-[70vh]" />}>
       <Results />
     </Suspense>
   );
 }
 
+const SORTS = { populaire: "Les plus commandés", prix: "Prix croissant", nouveau: "Nouveautés" };
+
 function Results() {
   const params = useSearchParams();
+  const router = useRouter();
+  const s = useStore();
   const q = params.get("q") ?? "";
   const cat = params.get("cat") as CategoryId | null;
   const onlyLive = params.get("dispo") === "1";
   const max = Number(params.get("max")) || 0;
-  const s = useStore();
-  const vendorOf = (id: string) => s.vendors.find((v) => v.id === id);
+  const sort = (params.get("tri") ?? "populaire") as keyof typeof SORTS;
 
+  const live = new Map(s.products.map((p) => [p.id, isLive(p, s.vendors.find((v) => v.id === p.vendorId))]));
   let items = q ? search(s, q) : s.products;
   if (cat) items = items.filter((p) => p.category === cat);
-  if (onlyLive) items = items.filter((p) => isLive(p, vendorOf(p.vendorId)));
+  if (onlyLive) items = items.filter((p) => live.get(p.id));
   if (max) items = items.filter((p) => p.price <= max);
   items = [...items].sort(
     (a, b) =>
-      Number(isLive(b, vendorOf(b.vendorId))) - Number(isLive(a, vendorOf(a.vendorId))) || b.orders - a.orders,
+      Number(live.get(b.id)) - Number(live.get(a.id)) ||
+      (sort === "prix" ? a.price - b.price : sort === "nouveau" ? b.createdAt - a.createdAt : b.orders - a.orders),
   );
-  const category = CATEGORIES.find((c) => c.id === cat);
-  const title = q ? `Résultats pour « ${q} »` : category ? category.label : onlyLive ? "Disponible maintenant" : max ? `Moins de ${formatPrice(max)}` : "Tous les produits";
+  const title = q ? `« ${q} »` : cat ? CATEGORIES.find((c) => c.id === cat)?.label : onlyLive ? "Dispo maintenant" : max ? `À moins de ${formatPrice(max)}` : "Tout le catalogue";
 
-  const link = (patch: Record<string, string | null>) => {
+  const set = (key: string, value: string | null) => {
     const u = new URLSearchParams(params.toString());
-    for (const [k, v] of Object.entries(patch)) {
-      if (v === null) u.delete(k);
-      else u.set(k, v);
-    }
-    const str = u.toString();
-    return `/recherche${str ? `?${str}` : ""}`;
+    if (value === null) u.delete(key);
+    else u.set(key, value);
+    router.replace(`/recherche?${u}`, { scroll: false });
   };
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-3 px-2 py-3 sm:px-4 sm:py-4 md:grid-cols-[220px_1fr]">
-      <aside className="box hidden h-fit p-4 text-sm md:block">
-        <h2 className="mb-2 font-semibold uppercase text-ink-soft">Catégorie</h2>
-        <ul className="space-y-1.5">
-          <li>
-            <Link href={link({ cat: null })} className={!cat ? "font-semibold text-madd-dark" : "hover:text-madd-dark"}>
-              Toutes
-            </Link>
-          </li>
-          {CATEGORIES.map((c) => (
-            <li key={c.id}>
-              <Link href={link({ cat: c.id })} className={cat === c.id ? "font-semibold text-madd-dark" : "hover:text-madd-dark"}>
-                {c.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <hr className="my-4 border-line" />
-        <label className="flex cursor-pointer items-center gap-2">
-          <input
-            type="checkbox"
-            checked={onlyLive}
-            onChange={() => (location.href = link({ dispo: onlyLive ? null : "1" }))}
-            className="h-4 w-4 accent-madd"
-          />
-          Disponible maintenant
-        </label>
-      </aside>
-
-      <section className="box min-w-0">
-        <div className="border-b border-line px-4 py-3">
-          <h1 className="text-lg font-semibold">{title}</h1>
-          <p className="text-sm text-ink-soft">{items.length} produit{items.length > 1 ? "s" : ""}</p>
-          <div className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 md:hidden">
-            <Pill href={link({ dispo: onlyLive ? null : "1" })} on={onlyLive}>
-              Disponible
-            </Pill>
-            {CATEGORIES.map((c) => (
-              <Pill key={c.id} href={link({ cat: cat === c.id ? null : c.id })} on={cat === c.id}>
-                {c.label}
-              </Pill>
+    <div className="wrap pt-5">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <h1 className="text-2xl font-bold sm:text-3xl">
+          {title} <span className="text-base font-normal tracking-normal text-ink-soft">{items.length || ""}</span>
+        </h1>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+          <label className="flex cursor-pointer items-center gap-2">
+            <input type="checkbox" className="h-4 w-4 accent-navy" checked={onlyLive} onChange={() => set("dispo", onlyLive ? null : "1")} />
+            Dispo maintenant
+          </label>
+          <select aria-label="Trier" className="rounded-lg border border-line bg-white px-2 py-1.5" value={sort} onChange={(e) => set("tri", e.target.value)}>
+            {Object.entries(SORTS).map(([k, l]) => (
+              <option key={k} value={k}>
+                {l}
+              </option>
             ))}
-          </div>
+          </select>
         </div>
-
-        {items.length > 0 ? (
-          <ul className="divide-y divide-line">
-            {items.map((p) => (
-              <ResultRow key={p.id} product={p} vendor={vendorOf(p.vendorId)!} />
-            ))}
-          </ul>
-        ) : (
-          <div className="flex flex-col items-center gap-6 p-6 text-center sm:flex-row sm:items-center sm:p-10 sm:text-left">
-            <Jaay pose="cherche" className="rise w-32 shrink-0 sm:w-40" alt="Jaay cherche à la loupe" />
-            <div className="rise min-w-0 flex-1" style={{ "--i": 1 } as React.CSSProperties}>
-              <p className="text-xl font-bold">Personne ne vend ça pour l&apos;instant.</p>
-              <p className="mt-1 text-sm text-ink-soft">Dis-le aux vendeurs du campus :</p>
-              <div className="mx-auto mt-4 max-w-lg sm:mx-0">
-                <WishBox key={q} initial={q} />
-              </div>
-            </div>
-          </div>
-        )}
-      </section>
+      </div>
+      <div className="mt-5">
+        {items.length ? <ProductGrid items={items} /> : q ? <Wish key={q} text={q} /> : <Nothing />}
+      </div>
     </div>
   );
 }
 
-function ResultRow({ product: p, vendor: v }: { product: Product; vendor: Vendor }) {
-  const live = isLive(p, v);
+function Nothing() {
   return (
-    <li className="flex gap-4 p-3 sm:p-4">
-      <Link href={`/p/${p.id}`} className="shrink-0">
-        <ProductImage product={p} className={`h-28 w-28 rounded-lg sm:h-44 sm:w-44 ${live ? "" : "opacity-50 grayscale"}`} />
+    <div className="flex flex-col items-center py-12 text-center">
+      <Jaay pose="dodo" className="w-48" />
+      <p className="mt-5 text-xl font-bold">Rien ici pour le moment.</p>
+      <Link href="/recherche" className="btn btn-madd mt-4">
+        Voir tout le catalogue
       </Link>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <Link href={`/p/${p.id}`} className="text-base leading-snug hover:text-madd-dark sm:text-lg">
-          {p.name}
-        </Link>
-        <Link href={`/v/${v.slug}`} className="text-sm text-ink-soft hover:underline">
-          {v.shopName}
-        </Link>
-        <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
-          <Price value={p.price} className="text-xl" />
-          {p.unit && <span className="text-sm text-ink-soft">{p.unit}</span>}
-          {p.oldPrice && p.oldPrice > p.price && (
-            <span className="text-sm text-ink-soft line-through">{formatPrice(p.oldPrice)}</span>
-          )}
-          <DiscountTag product={p} />
-        </p>
-        <p className="mt-1 text-sm">
-          {live ? (
-            <>
-              <span className="text-ok">En stock</span>
-              {p.until && <span className="text-ink-soft"> · jusqu&apos;à {formatUntil(p.until)}</span>}
-              {p.stock !== undefined && p.stock <= 5 && <span className="text-bad"> · plus que {p.stock}</span>}
-            </>
-          ) : (
-            <span className="text-ink-soft">Indisponible pour le moment</span>
-          )}
-        </p>
-        {p.orders >= 10 && <p className="text-sm text-ink-soft">{p.orders} commandes cette semaine</p>}
-        <div className="mt-auto pt-3">
-          {live ? (
-            <a
-              href={waLink(v, p)}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => actions.ordered(p.id)}
-              className="btn btn-wa px-5 py-2.5"
-            >
-              <WhatsAppIcon size={18} /> Commander
-            </a>
-          ) : (
-            <AlertButton id={p.id} />
-          )}
-        </div>
+    </div>
+  );
+}
+
+/** Personne ne vend ça : la demande part chez les vendeurs. */
+function Wish({ text }: { text: string }) {
+  const [sent, setSent] = useState(false);
+  return (
+    <div className="flex flex-col items-center gap-8 py-10 sm:flex-row sm:justify-center">
+      <Jaay pose={sent ? "bravo" : "cherche"} className="w-36 sm:w-44" />
+      <div className="max-w-sm text-center sm:text-left">
+        <p className="text-2xl font-bold">{sent ? "C'est noté." : "Personne ne vend ça pour l'instant."}</p>
+        <p className="mt-2 text-ink-soft">{sent ? "Les vendeurs voient ta demande dans leur espace." : "Dis-le aux vendeurs du campus, l'un d'eux s'y mettra peut-être."}</p>
+        {!sent && (
+          <button className="btn btn-madd mt-4" onClick={async () => (await logged()) && (await act("add_wish", { p_text: text.slice(0, 60) })) && setSent(true)}>
+            Demander « {text.slice(0, 60)} »
+          </button>
+        )}
       </div>
-    </li>
-  );
-}
-
-function AlertButton({ id }: { id: string }) {
-  const s = useStore();
-  const on = s.alerts.includes(id);
-  return (
-    <button onClick={() => actions.toggleAlert(id)} className="btn btn-ghost px-5 py-2.5">
-      {on ? "Alerte activée" : "Me prévenir"}
-    </button>
-  );
-}
-
-function Pill({ href, on, children }: { href: string; on: boolean; children: React.ReactNode }) {
-  return (
-    <Link
-      href={href}
-      className={`shrink-0 rounded border px-3 py-1 text-sm ${on ? "border-madd bg-madd-soft text-madd-dark" : "border-line"}`}
-    >
-      {children}
-    </Link>
+    </div>
   );
 }

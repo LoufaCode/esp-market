@@ -1,0 +1,52 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Star } from "lucide-react";
+import { rpc } from "@/lib/backend";
+import { ago } from "@/lib/catalog";
+import { useStore } from "@/lib/store";
+import type { Review, Vendor } from "@/lib/types";
+
+export function Stars({ n, size = 15 }: { n: number; size?: number }) {
+  return (
+    <span className="inline-flex" aria-label={`${n} sur 5`}>
+      {[1, 2, 3, 4, 5].map((k) => (
+        <Star key={k} size={size} className={k <= n ? "fill-madd text-madd" : "text-line"} />
+      ))}
+    </span>
+  );
+}
+
+/** Avis de la boutique : seulement des clients qui ont récupéré leur commande. */
+export function Reviews({ vendor: v }: { vendor: Vendor }) {
+  const { at } = useStore();
+  const [list, setList] = useState<Review[]>([]);
+  useEffect(() => {
+    let on = true;
+    if (v.ratings) rpc<Review[]>("shop_reviews", { p_shop: v.id }).then((r) => on && setList(r), () => {});
+    return () => {
+      on = false;
+    };
+  }, [v.id, v.ratings]);
+  if (!list.length) return null;
+  return (
+    <section className="mt-12">
+      <h2 className="text-xl font-bold">Avis sur {v.shopName}</h2>
+      <p className="mt-1 text-sm text-ink-soft">
+        {Number(v.rating).toLocaleString("fr-FR")} sur 5, {v.ratings} avis de clients qui ont récupéré leur commande
+      </p>
+      <ul className="mt-4 grid gap-x-10 sm:grid-cols-2">
+        {list.slice(0, 8).map((r) => (
+          <li key={r.id} className="border-t border-line py-3 text-sm">
+            <div className="flex items-center gap-2">
+              <Stars n={r.rating} />
+              <span className="font-medium">{r.author}</span>
+              <span className="text-ink-soft">{ago(r.createdAt, at)}</span>
+            </div>
+            {r.comment && <p className="mt-1">{r.comment}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

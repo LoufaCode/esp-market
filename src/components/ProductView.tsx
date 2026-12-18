@@ -1,0 +1,178 @@
+"use client";
+
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useState } from "react";
+import { categoryOf, discount, formatPrice, formatUntil, isLive } from "@/lib/catalog";
+import { actions, useStore } from "@/lib/store";
+import type { Product, Vendor } from "@/lib/types";
+import { FollowButton } from "./FollowButton";
+import { Jaay } from "./Jaay";
+import { DiscountTag, Hurry, Price, ProductImage, Rating, ShopLogo } from "./ProductCard";
+import { ReportButton } from "./ReportButton";
+import { Reviews } from "./Reviews";
+import { Row } from "./Row";
+import { ShareButton } from "./Share";
+
+export function Missing({ title }: { title: string }) {
+  return (
+    <div className="wrap flex flex-col items-center py-16 text-center">
+      <Jaay pose="cherche" className="w-36" />
+      <h1 className="mt-6 text-2xl font-bold">{title}</h1>
+      <Link href="/" className="btn btn-madd mt-5">
+        Retour à l&apos;accueil
+      </Link>
+    </div>
+  );
+}
+
+export function ProductView() {
+  const { id } = useParams<{ id: string }>();
+  const s = useStore();
+  const p = s.products.find((x) => x.id === id);
+  const v = s.vendors.find((x) => x.id === p?.vendorId);
+  if (!p || !v) return s.ready ? <Missing title="Ce produit n'est plus en vente." /> : <div className="min-h-[70vh]" />;
+
+  const live = isLive(p, v);
+  const cat = categoryOf(p.category);
+  return (
+    <div className="wrap pb-20 pt-4 sm:pb-0">
+      <nav aria-label="Fil d'Ariane" className="truncate text-sm text-ink-soft">
+        <Link href="/" className="hover:underline">
+          Accueil
+        </Link>
+        {" / "}
+        <Link href={`/recherche?cat=${cat.id}`} className="hover:underline">
+          {cat.label}
+        </Link>
+      </nav>
+
+      <div className="mt-3 grid gap-6 md:grid-cols-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-12">
+        <Gallery key={p.id} product={p} live={live} />
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold leading-tight sm:text-4xl">{p.name}</h1>
+          <div className="mt-2 flex flex-wrap gap-x-3 text-sm text-ink-soft">
+            <Link href={`/v/${v.slug}`} className="text-ink underline underline-offset-2">
+              {v.shopName}
+            </Link>
+            <Rating vendor={v} />
+            {p.orders >= 3 && <span>{p.orders} commandes cette semaine</span>}
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center gap-x-3">
+            <Price value={p.price} className="text-4xl" />
+            {p.unit && <span className="text-ink-soft">{p.unit}</span>}
+            {discount(p) > 0 && <s className="text-ink-soft">{formatPrice(p.oldPrice!)}</s>}
+            <DiscountTag product={p} />
+          </div>
+
+          <div className="mt-5">
+            {live ? (
+              <>
+                <p className="mb-2 min-h-5 text-sm">
+                  <Hurry product={p} at={s.at} />
+                </p>
+                <div className="hidden sm:block">
+                  <MainAction product={p} live />
+                </div>
+                <p className="mt-3 text-sm text-ink-soft">Tu paies {v.firstName} en main propre, quand tu récupères.</p>
+              </>
+            ) : (
+              <SoldOut product={p} vendor={v} />
+            )}
+          </div>
+
+          {p.description && <p className="mt-6 whitespace-pre-line border-t border-line pt-5 leading-relaxed">{p.description}</p>}
+
+          <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-5">
+            <Link href={`/v/${v.slug}`} className="group flex min-w-0 basis-full items-center gap-3 sm:flex-1 sm:basis-0">
+              <ShopLogo vendor={v} size={48} />
+              <span className="min-w-0">
+                <span className="block truncate font-semibold group-hover:underline">{v.shopName}</span>
+                <span className="block truncate text-sm text-ink-soft">{[v.firstName, v.promo].filter(Boolean).join(", ")}</span>
+              </span>
+            </Link>
+            <FollowButton vendorId={v.id} />
+            <ShareButton title={p.name} />
+          </div>
+          <div className="mt-4">
+            <ReportButton shopId={v.id} productId={p.id} />
+          </div>
+        </div>
+      </div>
+
+      <Row title="Dans la même boutique" items={s.products.filter((x) => x.vendorId === v.id && x.id !== p.id)} />
+      <Row title="Du même genre" items={s.products.filter((x) => x.category === p.category && x.vendorId !== v.id)} />
+      <Reviews vendor={v} />
+
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t border-line bg-white px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:hidden">
+        <Price value={p.price} className="text-xl" />
+        <div className="flex-1">
+          <MainAction product={p} live={live} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SoldOut({ product: p, vendor: v }: { product: Product; vendor: Vendor }) {
+  const why = p.available && !v.selling ? `${v.firstName} ne vend pas en ce moment.` : p.expired && p.available ? `C'est fini pour aujourd'hui (vente jusqu'à ${formatUntil(p.until!)}).` : "Il n'y en a plus pour l'instant.";
+  return (
+    <div className="rounded-[14px] bg-page p-4">
+      <div className="flex items-center gap-4">
+        <Jaay pose="dodo" className="w-24 shrink-0" />
+        <p>
+          <span className="font-semibold">{why}</span>
+          {p.waiting > 0 && (
+            <span className="block text-sm text-ink-soft">
+              {p.waiting} {p.waiting > 1 ? "personnes attendent" : "personne attend"} son retour.
+            </span>
+          )}
+        </p>
+      </div>
+      <div className="mt-3 hidden sm:block">
+        <MainAction product={p} live={false} />
+      </div>
+    </div>
+  );
+}
+
+function MainAction({ product: p, live }: { product: Product; live: boolean }) {
+  const s = useStore();
+  const on = s.alerts.includes(p.id);
+  if (s.shop?.id === p.vendorId)
+    return (
+      <Link href={`/vendeur/produit/${p.id}`} className="btn btn-navy w-full py-3.5">
+        Modifier mon produit
+      </Link>
+    );
+  if (live)
+    return (
+      <button onClick={() => actions.order({ productId: p.id })} className="btn btn-madd w-full py-3.5">
+        Commander
+      </button>
+    );
+  return (
+    <button onClick={() => actions.alert(p.id)} aria-pressed={on} className={`btn w-full py-3.5 ${on ? "btn-ghost" : "btn-navy"}`}>
+      {on ? "On te préviendra ici" : "Me prévenir du retour"}
+    </button>
+  );
+}
+
+function Gallery({ product: p, live }: { product: Product; live: boolean }) {
+  const [i, setI] = useState(0);
+  return (
+    <div>
+      <ProductImage src={p.images[i]} alt={p.name} eager big className={`aspect-square rounded-[18px] md:max-h-[600px] ${live ? "" : "opacity-60"}`} />
+      {p.images.length > 1 && (
+        <div className="mt-3 flex gap-2">
+          {p.images.map((src, k) => (
+            <button key={src} onClick={() => setI(k)} aria-label={`Photo ${k + 1}`} aria-pressed={k === i} className={`rounded-xl border-2 p-0.5 ${k === i ? "border-navy" : "border-transparent"}`}>
+              <ProductImage src={src} className="h-16 w-16 rounded-lg" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
