@@ -10,7 +10,7 @@ const photo = (u) => `${u}/11111111-1111-4111-8111-111111111111.webp`;
 const as = (user, sql, params) => runAs(db, user, sql, params);
 const rpc = (user, fn, args) => callRpc(db, user, fn, args);
 const refused = (p, re) => assert.rejects(p, (e) => re.test(e.message) || assert.fail(`mauvais refus : ${e.message}`));
-const shop = (name, wa) => ({ shopName: name, firstName: "Awa", promo: "DIT1", bio: "", whatsapp: wa, color: "#ff6b1a" });
+const shop = (name, wa) => ({ shopName: name, firstName: "Awa", promo: "DIT1", bio: "", whatsapp: wa, color: "#ff6b1a", terms: true });
 const product = (u, x = {}) => ({ name: "Jus de madd", price: 300, category: "boissons", images: [photo(u)], available: true, ...x });
 const order = (s, items, x = {}) => ({ p_shop: s, p_items: items, p_name: "Baba Sarr", p_phone: "77 123 45 67", ...x });
 
@@ -52,6 +52,22 @@ test("ouvrir une boutique : invisible tant que l'admin n'a pas validé", async (
   assert.equal((await rpc(null, "catalog")).products.length, 0);
   await refused(rpc(BABA, "place_order", order(awaShop, [{ id: jus, qty: 1 }])), /plus en ligne/);
   assert.match((await rpc(ADMIN, "my_state")).notices[0].title, /à valider/);
+});
+
+test("ouvrir une boutique demande d'accepter les règles", async () => {
+  await refused(rpc(COUMBA, "save_shop", { p: { ...shop("Sans règles", "77 000 00 09"), terms: false } }), /règles des vendeurs/);
+  const { rows } = await db.query("select terms_at from public.shops where id = $1", [awaShop]);
+  assert.ok(rows[0].terms_at);
+});
+
+test("logo et couverture : seulement une photo de son dossier", async () => {
+  const p = shop("Madd & Cô", "77 000 00 01");
+  for (const bad of ["https://ailleurs.com/pixel.png", photo(BABA), "javascript:alert(1)"])
+    for (const k of ["logo", "cover"]) await refused(rpc(AWA, "save_shop", { p: { ...p, [k]: bad } }), /Photo non autorisée/);
+  await rpc(AWA, "save_shop", { p: { ...p, logo: photo(AWA), cover: photo(AWA) } });
+  const { shop: s } = await rpc(AWA, "my_state");
+  assert.equal(s.logo, photo(AWA));
+  assert.equal(s.cover, photo(AWA));
 });
 
 test("les fonctions admin sont refusées aux autres", async () => {

@@ -9,8 +9,9 @@ export async function generateMetadata({ params }: PageProps<"/v/[slug]">): Prom
   const { slug } = await params;
   const c = await getCatalog();
   const v = c.vendors.find((x) => x.slug === slug);
-  if (!v) return { title: "Boutique introuvable | ESP Market" };
-  const img = c.products.find((p) => p.vendorId === v.id && p.images[0])?.images[0];
+  if (!v) return { title: "Boutique | ESP Market" };
+  // Dans un partage WhatsApp : sa couverture, sinon son premier produit.
+  const img = v.cover ?? c.products.find((p) => p.vendorId === v.id && p.images[0])?.images[0] ?? v.logo;
   return { title: `${v.shopName} | ESP Market`, description: v.bio, openGraph: { title: v.shopName, description: v.bio, images: img ? [imageUrl(img)] : [] } };
 }
 

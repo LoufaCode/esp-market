@@ -89,3 +89,27 @@ Use the kangaroo from the reference image. Photorealistic close-up of the belly 
 | `dodo.png` | Boutique fermée, page « Mes suivis » vide |
 | `bravo.png` | Boutique créée, produit mis en vente |
 | `petit.png` | Bouton « Me prévenir », bas de l'accueil |
+
+---
+
+# Version 2 : Jaay sourit vraiment
+
+On garde le même Jaay. On change seulement le visage : joues remontées, yeux qui sourient, bouche ouverte. Dans Flow (Nano Banana Pro), format 1:1, mets l'image indiquée en référence.
+
+## A. Accueil, il salue · référence `design/mascotte/coucou.jpg`
+
+```
+Edit the reference photo. Keep the exact same kangaroo, pose, framing, orange bandana, navy "ESP" badge, pouch with the embroidered smile and products. Change only the face: a wide, joyful, open-mouth smile with the corners of the mouth clearly raised, lifted cheeks, bright eyes slightly squeezed by the smile, looking straight at the camera as if greeting a friend. Natural photorealistic animal anatomy, no human teeth, no cartoon look. Plain pure white background.
+```
+
+## B. Vendre et aide, sourire calme · référence `design/mascotte/hero-1.jpg`
+
+```
+Edit the reference photo. Keep the exact same kangaroo, pose, framing, orange bandana, navy "ESP" badge, pouch with the embroidered smile and products. Change only the face: a gentle closed-mouth smile with clearly raised mouth corners, soft lifted cheeks, relaxed kind eyes looking at the camera. Natural photorealistic animal anatomy, no cartoon look. Plain pure white background.
+```
+
+## C. Suivi de commande, il tend le produit (nouvelle pose) · référence `design/mascotte/planche.jpg`
+
+```
+Use the kangaroo from the reference image. Photorealistic photo of the same kangaroo leaning slightly forward and handing a small kraft paper bag to the camera with both front paws, warm open smile with raised cheeks, kind eyes. Orange bandana with the round navy "ESP" badge, orange embroidered smiling face on the pouch. Studio lighting, ultra detailed fur, isolated on a plain pure white background.
+```

@@ -16,9 +16,10 @@ export default function EditShopPage() {
             key={me.id}
             initial={me}
             submit="Enregistrer"
-            onSubmit={async (d) => {
-              const { shopName, firstName, promo, bio, whatsapp, color } = d;
-              if (await act("save_shop", { p: { shopName, firstName, promo, bio, whatsapp, color } }, "Enregistré")) router.push("/vendeur");
+            onSubmit={async (p) => {
+              const ok = await act("save_shop", { p }, "Enregistré");
+              if (ok) router.push("/vendeur");
+              return !!ok;
             }}
           />
         </div>

@@ -9,6 +9,9 @@ export type Vendor = {
   promo: string;
   bio: string;
   color: string;
+  /** Chemins dans le stockage, choisis par le vendeur. */
+  logo: string | null;
+  cover: string | null;
   /** Interrupteur « je vends aujourd'hui ». */
   selling: boolean;
   status: "pending" | "active" | "suspended";

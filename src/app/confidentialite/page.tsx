@@ -1,19 +1,31 @@
+import { MeasureChoice } from "@/components/Consent";
+import { Contact, Doc } from "@/components/Doc";
+
 export const metadata = { title: "Tes données | ESP Market" };
 
 export default function Privacy() {
   return (
-    <article className="wrap max-w-2xl pt-6 leading-relaxed [&_h2]:mt-7 [&_h2]:text-lg [&_h2]:font-bold [&_p]:mt-2">
-      <h1 className="text-3xl font-bold">Tes données</h1>
-      <h2>Ce qu&apos;on garde</h2>
-      <p>Ton adresse Google (pour te reconnaître), ton prénom, ton numéro WhatsApp, tes commandes, tes avis et tes suivis. Si tu vends : ta boutique, tes produits et tes photos.</p>
+    <Doc href="/confidentialite" title="Tes données" lead="Pas de publicité, pas de revente." dated>
+      <h2>Ce qu&apos;on garde, et pourquoi</h2>
+      <ul>
+        <li>Ton nom, ton e-mail et l&apos;adresse de ta photo Google : pour te reconnaître quand tu reviens. On n&apos;a jamais ton mot de passe.</li>
+        <li>Ton prénom et ton numéro WhatsApp : pour tes commandes.</li>
+        <li>Tes commandes, tes avis, tes suivis et tes signalements : pour faire marcher le site.</li>
+        <li>Si tu vends : ta boutique, tes produits, tes images, et la date où tu as accepté les règles.</li>
+      </ul>
+      <p>Ne mets rien de sensible (santé, religion, pièce d&apos;identité) dans une commande ou un message.</p>
       <h2>Qui voit ton numéro</h2>
-      <p>Seulement la personne avec qui tu passes une commande, ou qui te contacte depuis ta boutique en étant connectée. Il n&apos;est jamais affiché dans le catalogue. L&apos;administrateur voit celui des vendeurs pour les valider.</p>
-      <h2>La mesure des visites</h2>
-      <p>On compte les visiteurs avec un identifiant tiré au hasard, gardé dans ton navigateur et sans lien avec ton nom. Pas de publicité, pas de revente.</p>
-      <h2>Le paiement</h2>
-      <p>Il se fait en main propre entre l&apos;acheteur et le vendeur. ESP Market ne touche pas l&apos;argent et ne stocke aucune donnée bancaire.</p>
-      <h2>Tout effacer</h2>
-      <p>Dans « Compte », tu peux supprimer ton compte. Les commandes passées restent chez le vendeur sans ton nom ni ton numéro.</p>
-    </article>
+      <p>Seulement la personne avec qui tu passes une commande. Si tu vends, une personne connectée qui veut t&apos;écrire le voit aussi. Il n&apos;est jamais affiché dans le catalogue. L&apos;administrateur du site voit celui des vendeurs pour les vérifier.</p>
+      <h2>Où sont tes données</h2>
+      <p>Chez Supabase, en Irlande. Le site est hébergé par Vercel, aux États-Unis, et la connexion passe par Google. Les messages partent dans WhatsApp, avec ses propres règles.</p>
+      <h2>Compter les visites</h2>
+      <p>Si tu dis oui, on compte ta visite avec un numéro tiré au hasard, gardé dans ton navigateur et sans lien avec ton nom. Le site marche pareil si tu dis non.</p>
+      <MeasureChoice />
+      <p>Ton navigateur garde aussi ta connexion et les derniers produits que tu as regardés. Ces produits restent sur ton appareil.</p>
+      <h2>Combien de temps</h2>
+      <p>Tant que tu as un compte. Dans « Compte », tu peux le supprimer toi-même : ton profil, ta boutique et tes images sont effacés. Tes commandes passées restent chez le vendeur, sans ton nom ni ton numéro.</p>
+      <h2>Tes droits</h2>
+      <p>La loi sénégalaise sur les données personnelles (loi 2008-12) te permet de voir tes données, de les corriger, de les faire effacer ou de t&apos;opposer à leur usage. Écris à <Contact />. Si la réponse ne te convient pas, tu peux saisir la <a href="https://www.cdp.sn" target="_blank" rel="noreferrer">Commission de protection des données personnelles</a>.</p>
+    </Doc>
   );
 }

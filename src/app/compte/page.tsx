@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatPhone } from "@/lib/catalog";
-import { signOut } from "@/lib/backend";
+import { removeAllPhotos, signOut } from "@/lib/backend";
 import { act, refresh, useStore } from "@/lib/store";
 import { Gate } from "@/components/Gate";
 
@@ -43,8 +43,11 @@ export default function AccountPage() {
             <button
               className="text-bad underline"
               onClick={async () => {
-                if (!confirm("Supprimer ton compte pour toujours ? Ta boutique, tes suivis et tes coordonnées seront effacés.")) return;
-                if (await act("delete_account")) await leave();
+                if (!confirm("Supprimer ton compte pour toujours ? Ta boutique, tes photos, tes suivis et tes coordonnées seront effacés.")) return;
+                if (await act("delete_account")) {
+                  await removeAllPhotos(u.id).catch(() => {});
+                  await leave();
+                }
               }}
             >
               Supprimer mon compte

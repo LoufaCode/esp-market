@@ -115,24 +115,3 @@ export function BottomNav() {
     </nav>
   );
 }
-
-export function Footer() {
-  return (
-    <footer className="mt-16 border-t border-line pb-20 text-sm text-ink-soft sm:pb-0">
-      <div className="wrap flex flex-col gap-4 py-8 sm:flex-row sm:items-center sm:justify-between">
-        <Logo size={28} />
-        <div className="flex flex-wrap gap-x-6 gap-y-2">
-          <Link href="/vendeur" className="hover:underline">
-            Vendre sur ESP Market
-          </Link>
-          <Link href="/confidentialite" className="hover:underline">
-            Tes données
-          </Link>
-          <Link href="/credits" className="hover:underline">
-            Crédits photos
-          </Link>
-        </div>
-      </div>
-    </footer>
-  );
-}

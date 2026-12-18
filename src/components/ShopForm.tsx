@@ -1,39 +1,119 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
+import { ImagePlus } from "lucide-react";
+import { UserError, imageUrl, removePhotos, uploadPhoto } from "@/lib/backend";
 import { SHOP_COLORS, formatPhone } from "@/lib/catalog";
+import { shrink, square } from "@/lib/image";
+import { toast, useStore } from "@/lib/store";
 import type { MyShop } from "@/lib/types";
 import { ShopLogo } from "./ProductCard";
 
-export type ShopDraft = Pick<MyShop, "shopName" | "firstName" | "promo" | "bio" | "whatsapp" | "color">;
+export type ShopDraft = Pick<MyShop, "shopName" | "firstName" | "promo" | "bio" | "whatsapp" | "color" | "logo" | "cover">;
+const EMPTY: ShopDraft = { shopName: "", firstName: "", promo: "", bio: "", whatsapp: "", color: SHOP_COLORS[0], logo: null, cover: null };
 
-/** Formulaire de boutique (création et modification), avec aperçu en direct. */
-export function ShopForm({ initial, submit, onSubmit }: { initial?: ShopDraft; submit: string; onSubmit: (d: ShopDraft) => Promise<unknown> }) {
-  const [d, setD] = useState<ShopDraft>(
-    initial ? { ...initial, whatsapp: formatPhone(initial.whatsapp) } : { shopName: "", firstName: "", promo: "", bio: "", whatsapp: "", color: SHOP_COLORS[0] },
-  );
+/** Formulaire de boutique (création et modification) : on remplit, et la boutique se dessine au-dessus. */
+export function ShopForm({ initial, submit, onSubmit }: { initial?: ShopDraft; submit: string; onSubmit: (d: ShopDraft & { terms: boolean }) => Promise<boolean> }) {
+  const { user } = useStore();
+  const [d, setD] = useState<ShopDraft>(() => {
+    if (!initial) return EMPTY;
+    const { shopName, firstName, promo, bio, whatsapp, color, logo, cover } = initial;
+    return { shopName, firstName, promo, bio, whatsapp: formatPhone(whatsapp), color, logo, cover };
+  });
+  // Images choisies mais pas encore envoyées.
+  const [files, setFiles] = useState<{ logo?: Blob; cover?: Blob }>({});
+  const [terms, setTerms] = useState(!!initial);
   const [busy, setBusy] = useState(false);
   const up = (patch: Partial<ShopDraft>) => setD((x) => ({ ...x, ...patch }));
   const phone = d.whatsapp.replace(/\D/g, "");
-  const valid = d.shopName.trim() && d.firstName.trim() && phone.length >= 9;
+  const valid = d.shopName.trim() && d.firstName.trim() && phone.length >= 9 && terms;
+
+  const pick = (kind: "logo" | "cover") => async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const blob = kind === "logo" ? await square(file) : await shrink(file, 1400);
+      setFiles((x) => ({ ...x, [kind]: blob }));
+      up({ [kind]: URL.createObjectURL(blob) });
+    } catch {
+      toast("Cette image n'a pas pu être lue. Essaie avec une autre.", true);
+    }
+  };
+  const clear = (kind: "logo" | "cover") => {
+    setFiles((x) => ({ ...x, [kind]: undefined }));
+    up({ [kind]: null });
+  };
+
+  const save = async () => {
+    if (!valid || busy || !user) return;
+    setBusy(true);
+    const sent: string[] = [];
+    let ok = false;
+    try {
+      const out = { ...d };
+      for (const kind of ["logo", "cover"] as const) {
+        const blob = files[kind];
+        if (blob) sent.push((out[kind] = await uploadPhoto(user.id, blob)));
+      }
+      ok = await onSubmit({ ...out, terms });
+      const old = [initial?.logo, initial?.cover].filter((x): x is string => !!x && x !== out.logo && x !== out.cover);
+      // Refusé : on retire ce qu'on vient d'envoyer. Accepté : on retire les anciennes images.
+      void removePhotos(ok ? old : sent);
+    } catch (e) {
+      void removePhotos(sent);
+      toast(e instanceof UserError ? e.message : "L'image n'est pas partie. Réessaie.", true);
+    }
+    setBusy(false);
+  };
 
   return (
     <form
       className="grid gap-4"
-      onSubmit={async (e) => {
+      onSubmit={(e) => {
         e.preventDefault();
-        if (!valid || busy) return;
-        setBusy(true);
-        await onSubmit(d);
-        setBusy(false);
+        void save();
       }}
     >
-      <div className="flex items-center gap-3 rounded-[10px] bg-page p-3">
-        <ShopLogo vendor={{ shopName: d.shopName || "Ma boutique", color: d.color }} size={48} />
-        <div className="min-w-0">
-          <p className="truncate font-semibold">{d.shopName || "Ma boutique"}</p>
-          <p className="truncate text-sm text-ink-soft">{[d.firstName, d.promo].filter(Boolean).join(" · ") || "Ton prénom · ta promo"}</p>
+      <div>
+        <label className="relative block h-32 cursor-pointer overflow-hidden rounded-[14px] focus-within:outline-2 focus-within:outline-offset-2 sm:h-40" style={{ background: d.color }}>
+          {d.cover && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={imageUrl(d.cover)} alt="" className="h-full w-full object-cover" />
+          )}
+          <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-semibold">
+            <ImagePlus size={16} /> {d.cover ? "Changer la couverture" : "Photo de couverture"}
+          </span>
+          <input type="file" accept="image/*" className="sr-only" onChange={pick("cover")} />
+        </label>
+        <div className="flex items-end gap-3 px-3">
+          <label className="relative -mt-8 shrink-0 cursor-pointer rounded-[14px] border-4 border-white bg-white focus-within:outline-2">
+            <ShopLogo vendor={{ shopName: d.shopName || "Ma boutique", color: d.color, logo: d.logo }} size={76} />
+            <span className="absolute -bottom-1.5 -right-1.5 grid h-7 w-7 place-items-center rounded-lg bg-navy text-white">
+              <ImagePlus size={15} />
+            </span>
+            <span className="sr-only">Choisir le logo de la boutique</span>
+            <input type="file" accept="image/*" className="sr-only" onChange={pick("logo")} />
+          </label>
+          <div className="min-w-0 pt-2.5">
+            <p className="truncate text-lg font-bold">{d.shopName || "Ma boutique"}</p>
+            <p className="truncate text-sm text-ink-soft">{[d.firstName, d.promo].filter(Boolean).join(", ") || "Ton prénom, ta promo"}</p>
+          </div>
         </div>
+        <p className="mt-3 flex flex-wrap gap-x-4 text-sm text-ink-soft">
+          <span>Logo et couverture sont facultatifs. Touche l&apos;image pour la choisir.</span>
+          {d.logo && (
+            <button type="button" className="underline" onClick={() => clear("logo")}>
+              Retirer le logo
+            </button>
+          )}
+          {d.cover && (
+            <button type="button" className="underline" onClick={() => clear("cover")}>
+              Retirer la couverture
+            </button>
+          )}
+        </p>
       </div>
 
       <Field label="Nom de la boutique">
@@ -71,8 +151,24 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: ShopDraft; s
           ))}
         </div>
       </fieldset>
+      {!initial && (
+        <label className="flex items-start gap-3 text-sm">
+          <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-madd" checked={terms} onChange={(e) => setTerms(e.target.checked)} />
+          <span>
+            J&apos;accepte les{" "}
+            <Link href="/regles" target="_blank" className="underline">
+              règles des vendeurs
+            </Link>{" "}
+            et les{" "}
+            <Link href="/conditions" target="_blank" className="underline">
+              conditions d&apos;utilisation
+            </Link>
+            . Je suis responsable de ce que je vends.
+          </span>
+        </label>
+      )}
       <button className="btn btn-madd mt-2 py-3.5" disabled={!valid || busy}>
-        {submit}
+        {busy ? "Envoi…" : submit}
       </button>
     </form>
   );

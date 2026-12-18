@@ -21,10 +21,13 @@ export function ProductImage({ src, alt = "", className = "", eager, big }: { sr
   );
 }
 
-/** Logos dessinés pour les boutiques d'essai ; une nouvelle boutique garde ses initiales. */
+/** Logos dessinés pour les boutiques d'essai ; sans logo, une boutique garde ses initiales. */
 const SHOP_LOGOS = new Set(["madd-and-co", "chez-mame", "print-express", "fatou-style", "tech-campus", "khady-cours", "cafe-touba-cheikh"]);
 
-export function ShopLogo({ vendor, size = 40 }: { vendor: Pick<Vendor, "shopName" | "color"> & { slug?: string }; size?: number }) {
+export function ShopLogo({ vendor, size = 40 }: { vendor: Pick<Vendor, "shopName" | "color"> & { slug?: string; logo?: string | null }; size?: number }) {
+  if (vendor.logo)
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={imageUrl(vendor.logo)} alt="" width={size} height={size} className="shrink-0 rounded-[10px] border border-line bg-white object-cover" style={{ width: size, height: size }} />;
   if (vendor.slug && SHOP_LOGOS.has(vendor.slug))
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={`/boutiques/${vendor.slug}.svg`} alt="" width={size} height={size} className="shrink-0 rounded-[10px]" style={{ width: size, height: size }} />;

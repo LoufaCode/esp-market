@@ -73,8 +73,9 @@ Kangourou (« jaay » = vendre en wolof), bandana orange, sourire du logo sur la
 
 | Moment | Pose |
 | --- | --- |
-| Accueil : il propose selon l'heure | `hero` |
+| Accueil : il salue et propose selon l'heure | `coucou` |
 | Connexion, ouvrir sa boutique | `coucou` |
+| Pied de page : il invite à vendre | `hero` |
 | Recherche sans résultat, page introuvable | `cherche` |
 | Boutique fermée, produit épuisé | `dodo` |
 | Commande envoyée | `bravo` |
@@ -94,3 +95,10 @@ S'il n'a rien à dire sur un écran, il n'y est pas.
 | Retour | Alerte quand un produit revient, boutiques suivies, produits déjà vus |
 
 **Aucun faux chiffre, aucune fausse rareté.**
+
+### Jaay : pourquoi il est comme ça
+
+- **Toujours pareil.** Même kangourou, même bandana, même poche qui sourit. On retient un personnage parce qu'on le revoit identique. Nouvelle pose oui, nouveau look non.
+- **Grand sourire quand on arrive ou qu'on réussit** (accueil, connexion, commande envoyée, boutique ouverte). **Sourire léger et calme quand il y a de l'argent ou un problème** (commande, signalement, règles). Un grand sourire paraît plus chaleureux mais moins compétent (Wang et al., Journal of Consumer Research, 2017).
+- **Il aide, il ne pousse pas.** Il apparaît quand la personne attend, cherche, ou vient de finir. Jamais pour presser, culpabiliser ou cacher un « non ». Pas de faux compte à rebours, pas de fausse rareté.
+- **Une fois par écran.** Trop vu, un élément finit par lasser (Montoya et al., Psychological Bulletin, 2017).

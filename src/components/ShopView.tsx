@@ -22,14 +22,14 @@ export function ShopView() {
   return (
     <div className="wrap pt-4">
       <div className="flex h-32 gap-1 overflow-hidden rounded-[18px] sm:h-56" style={{ background: v.color }}>
-        {covers.map((c) => (
-          <ProductImage key={c} src={c} className="h-full flex-1" />
-        ))}
+        {v.cover ? <ProductImage src={v.cover} className="h-full flex-1" eager big /> : covers.map((c) => <ProductImage key={c} src={c} className="h-full flex-1" />)}
       </div>
-      <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center">
-        <div className="flex flex-1 items-center gap-4">
-          <ShopLogo vendor={v} size={68} />
-          <div className="min-w-0">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+        <div className="flex flex-1 items-end gap-4">
+          <span className="relative -mt-9 ml-3 shrink-0 rounded-[14px] border-4 border-white bg-white">
+            <ShopLogo vendor={v} size={84} />
+          </span>
+          <div className="min-w-0 pt-3">
             <h1 className="text-2xl font-bold sm:text-3xl">{v.shopName}</h1>
             <p className="flex flex-wrap gap-x-3 text-sm text-ink-soft">
               <span>{[v.firstName, v.promo].filter(Boolean).join(", ")}</span>

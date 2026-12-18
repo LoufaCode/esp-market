@@ -62,10 +62,15 @@ function Login() {
       {MODE === "local" && <LocalAccounts />}
       {MODE === "absent" && <p className="mt-6 rounded-[10px] bg-page p-4 text-sm">Le site n&apos;est pas encore relié à sa base de données.</p>}
       <p className="mt-5 text-xs text-ink-soft">
-        On garde ton prénom et ton numéro, rien d&apos;autre.{" "}
-        <Link href="/confidentialite" className="underline">
-          Tes données
+        En continuant, tu acceptes les{" "}
+        <Link href="/conditions" className="underline">
+          conditions d&apos;utilisation
         </Link>
+        . Voici ce qu&apos;on fait de{" "}
+        <Link href="/confidentialite" className="underline">
+          tes données
+        </Link>
+        .
       </p>
     </div>
   );

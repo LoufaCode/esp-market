@@ -22,7 +22,7 @@ const SUPABASE = `
 export async function createDb(root = process.cwd()) {
   const db = new PGlite();
   await db.exec(SUPABASE);
-  for (const f of ["0001_base", "0002_fonctions"]) await db.exec(readFileSync(join(root, "supabase", "migrations", `${f}.sql`), "utf8"));
+  for (const f of ["0001_base", "0002_fonctions", "0003_logo_et_regles"]) await db.exec(readFileSync(join(root, "supabase", "migrations", `${f}.sql`), "utf8"));
   return db;
 }
 

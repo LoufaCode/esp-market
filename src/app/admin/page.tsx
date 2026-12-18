@@ -152,7 +152,7 @@ function Admin() {
             <h2 className="text-base font-bold">7 derniers jours</h2>
             <dl className="mt-2 divide-y divide-line [&_dd]:font-semibold [&_div]:flex [&_div]:justify-between [&_div]:gap-4 [&_div]:py-2">
               {Object.entries({
-                Visiteurs: st.visitors,
+                "Visiteurs (qui ont dit oui)": st.visitors,
                 "Visiteurs déjà venus la semaine d'avant": back,
                 Acheteurs: st.buyers,
                 Commandes: st.orders,

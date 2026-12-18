@@ -34,7 +34,7 @@ function Onboarding({ logged }: { logged: boolean }) {
           {logged ? (
             <>
               <h2 className="mb-5 text-2xl font-bold">Ouvrir ma boutique</h2>
-              <ShopForm submit="Ouvrir ma boutique" onSubmit={(p) => act("save_shop", { p })} />
+              <ShopForm submit="Ouvrir ma boutique" onSubmit={async (p) => !!(await act("save_shop", { p }))} />
             </>
           ) : (
             <Gate why="Connecte-toi, puis ouvre ta boutique.">{() => null}</Gate>

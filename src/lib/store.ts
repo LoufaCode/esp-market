@@ -196,18 +196,46 @@ function readSeen(): string[] {
   }
 }
 
-/** Identifiant au hasard, sans lien avec le compte : sert à compter les visiteurs. */
+/* Compter les visites : seulement avec l'accord de la personne. */
+const MEASURE = "esp-market:mesure";
+const VISITOR = "esp-market:visitor";
+const measureSubs = new Set<() => void>();
+export function onMeasure(cb: () => void) {
+  measureSubs.add(cb);
+  return () => void measureSubs.delete(cb);
+}
+export function readMeasure(): string | null {
+  try {
+    return localStorage.getItem(MEASURE);
+  } catch {
+    return "non";
+  }
+}
+export function setMeasure(v: "oui" | "non") {
+  localStorage.setItem(MEASURE, v);
+  if (v === "oui") count();
+  else localStorage.removeItem(VISITOR);
+  measureSubs.forEach((f) => f());
+}
+
+/** Identifiant au hasard, sans lien avec le compte. */
+function count(productId?: string) {
+  if (readMeasure() !== "oui") return;
+  let v = localStorage.getItem(VISITOR);
+  if (!v) localStorage.setItem(VISITOR, (v = crypto.randomUUID()));
+  void rpc("track", { p_visitor: v, p_product: productId ?? null }).catch(() => {});
+}
+
+/** Retient les produits déjà vus (sur cet appareil) et compte la visite si c'est permis. */
 export function track(productId?: string) {
   try {
-    let v = localStorage.getItem("esp-market:visitor");
-    if (!v) localStorage.setItem("esp-market:visitor", (v = crypto.randomUUID()));
     if (productId) {
       const seen = [productId, ...readSeen().filter((x) => x !== productId)].slice(0, 12);
       localStorage.setItem(SEEN, JSON.stringify(seen));
     }
-    void rpc("track", { p_visitor: v, p_product: productId ?? null }).catch(() => {});
+    count(productId);
   } catch {
-    // navigation privée : on ne compte pas
+    // navigation privée : on ne retient rien
   }
 }
 

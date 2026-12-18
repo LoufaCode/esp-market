@@ -5,27 +5,12 @@ import { useState } from "react";
 import { ImagePlus, X } from "lucide-react";
 import { UserError, removePhotos, uploadPhoto } from "@/lib/backend";
 import { CATEGORIES } from "@/lib/catalog";
+import { shrink } from "@/lib/image";
 import { act, toast, useStore } from "@/lib/store";
 import type { CategoryId, Product } from "@/lib/types";
 import { ProductImage } from "./ProductCard";
 import { Field } from "./ShopForm";
 import { Toggle } from "./Toggle";
-
-/** Réduit la photo (800 px) pour qu'elle reste légère sur une connexion lente. */
-async function shrink(file: File): Promise<Blob> {
-  const img = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const k = Math.min(1, 800 / Math.max(img.width, img.height));
-  const c = document.createElement("canvas");
-  c.width = Math.round(img.width * k);
-  c.height = Math.round(img.height * k);
-  c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-  const as = (type: string) => new Promise<Blob | null>((ok) => c.toBlob(ok, type, 0.78));
-  const webp = await as("image/webp");
-  // Safari ancien ne sait pas écrire le WebP et renvoie autre chose.
-  const out = webp?.type === "image/webp" ? webp : await as("image/jpeg");
-  if (!out) throw new Error("photo illisible");
-  return out;
-}
 
 type Pic = { src: string; blob?: Blob };
 
@@ -55,7 +40,7 @@ export function ProductForm({ product }: { product?: Product }) {
     const files = Array.from(e.target.files ?? []).slice(0, 4 - pics.length);
     e.target.value = "";
     try {
-      const blobs = await Promise.all(files.map(shrink));
+      const blobs = await Promise.all(files.map((f) => shrink(f)));
       setPics((x) => [...x, ...blobs.map((blob) => ({ src: URL.createObjectURL(blob), blob }))].slice(0, 4));
     } catch {
       toast("Cette photo n'a pas pu être lue. Essaie avec une autre.", true);

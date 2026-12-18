@@ -157,6 +157,12 @@ function Sheet({ start, vendor: v, products, user }: { start: Ordering; vendor: 
         <button className="btn btn-madd w-full py-3.5" disabled={!chosen.length || busy}>
           {busy ? "Envoi…" : user ? "Envoyer la commande" : "Se connecter et commander"}
         </button>
+        <p className="mt-2.5 text-center text-xs text-ink-soft">
+          Ne paie qu&apos;avec le produit en main.{" "}
+          <Link href="/conditions" target="_blank" className="underline">
+            Conditions
+          </Link>
+        </p>
       </div>
     </form>
   );

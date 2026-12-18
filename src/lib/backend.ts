@@ -89,6 +89,13 @@ export async function uploadPhoto(userId: string, blob: Blob) {
   return path;
 }
 
+/** Compte supprimé : ses photos partent aussi, pas seulement ses produits. */
+export async function removeAllPhotos(userId: string) {
+  if (MODE !== "supabase") return;
+  const { data } = await sb().storage.from("photos").list(userId, { limit: 1000 });
+  if (data?.length) await sb().storage.from("photos").remove(data.map((f) => `${userId}/${f.name}`));
+}
+
 /** Ménage : une photo remplacée ou un produit supprimé ne garde pas de place. */
 export async function removePhotos(paths: string[]) {
   const mine = paths.filter((p) => !/^(https?:|\/)/.test(p));
