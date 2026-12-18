@@ -10,8 +10,8 @@ import { Logo } from "./Logo";
 export function Footer() {
   const path = usePathname();
   const { shop } = useStore();
-  // L'accueil a déjà son invitation à vendre.
-  const invite = !shop && path !== "/" && !/^\/(vendeur|admin|connexion)/.test(path);
+  // Pas là où Jaay est déjà présent : une fois par écran.
+  const invite = !shop && path !== "/" && !/^\/(vendeur|admin|connexion|commandes|suivis)/.test(path);
   const columns: [string, [string, string][]][] = [
     ["Acheter", [["/recherche?dispo=1", "Dispo maintenant"], ...CATEGORIES.slice(0, 4).map((c): [string, string] => [`/recherche?cat=${c.id}`, c.label]), ["/recherche", "Tout le catalogue"]]],
     ["Vendre", [["/vendeur", shop ? "Ma boutique" : "Ouvrir ma boutique"], ["/regles", "Règles des vendeurs"]]],
@@ -31,7 +31,7 @@ export function Footer() {
             </div>
             {/* Jaay est assis derrière le bord : seul le haut dépasse. */}
             <span className="absolute -top-10 bottom-0 right-2 w-32 overflow-hidden sm:right-10 sm:w-44 lg:right-24">
-              <Jaay pose="hero" className="w-full" />
+              <Jaay pose="coucou" className="w-full" />
             </span>
           </div>
         </div>

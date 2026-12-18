@@ -36,9 +36,9 @@ export function HomeHero({ live }: { live: Product[] }) {
         <div className="relative">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/mascotte/coucou.webp"
-            alt="Jaay, le kangourou d'ESP Market, te salue, la poche pleine de produits du campus"
-            width={599}
+            src="/mascotte/rire.webp"
+            alt="Jaay, le kangourou d'ESP Market, te salue en riant, la poche pleine de produits du campus"
+            width={598}
             height={900}
             fetchPriority="high"
             className="hop absolute [--hop:45%] inset-x-[-100px] bottom-[-34px] mx-auto w-[190px] max-w-none sm:bottom-[-70px] sm:w-[310px]"

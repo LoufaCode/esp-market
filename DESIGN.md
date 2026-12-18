@@ -73,9 +73,10 @@ Kangourou (« jaay » = vendre en wolof), bandana orange, sourire du logo sur la
 
 | Moment | Pose |
 | --- | --- |
-| Accueil : il salue et propose selon l'heure | `coucou` |
+| Accueil : il salue et propose selon l'heure | `rire` |
 | Connexion, ouvrir sa boutique | `coucou` |
-| Pied de page : il invite à vendre | `hero` |
+| Pied de page : il invite à vendre | `coucou` |
+| Commande prête : il tend le sac | `sac` |
 | Recherche sans résultat, page introuvable | `cherche` |
 | Boutique fermée, produit épuisé | `dodo` |
 | Commande envoyée | `bravo` |

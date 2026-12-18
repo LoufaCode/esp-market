@@ -60,8 +60,10 @@ function OpenOrder({ order: o }: { order: Order }) {
   const step = STEPS.indexOf(o.status as (typeof STEPS)[number]);
   return (
     <li className="panel p-4 sm:p-5">
-      <div className="flex items-start justify-between gap-4">
-        <div>
+      <div className="flex items-start gap-4">
+        {/* Le moment où Jaay sert vraiment : il te la tend. */}
+        {o.status === "ready" && <Jaay pose="sac" className="w-20 shrink-0 sm:w-24" />}
+        <div className="min-w-0 flex-1">
           <p className="text-xl font-bold">{STATUS[o.status].buyer}</p>
           <p className="text-sm text-ink-soft">
             {o.shopName}, n° {o.code}, {ago(o.createdAt, at)}

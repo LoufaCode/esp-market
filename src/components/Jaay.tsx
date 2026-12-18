@@ -1,7 +1,9 @@
 /** Jaay, le kangourou d'ESP Market (images détourées dans public/mascotte). */
 const POSES = {
   hero: [423, 778],
-  coucou: [599, 900],
+  coucou: [598, 900],
+  rire: [598, 900],
+  sac: [669, 900],
   cherche: [568, 900],
   dodo: [898, 499],
   telephone: [372, 889],
