@@ -1,21 +1,23 @@
 /** Jaay, le kangourou d'ESP Market (images détourées dans public/mascotte). */
 const POSES = {
-  hero: [423, 778],
-  coucou: [598, 900],
-  rire: [598, 900],
-  sac: [669, 900],
-  cherche: [568, 900],
-  dodo: [898, 499],
-  telephone: [372, 889],
-  bravo: [580, 865],
+  danse: [697, 900],
+  "danse-noel": [697, 900],
+  cafe: [609, 900],
+  "cafe-noel": [609, 900],
+  coucou: [637, 900],
+  sac: [722, 900],
+  cherche: [610, 900],
+  dodo: [900, 611],
+  telephone: [609, 900],
+  bravo: [674, 900],
 } as const;
 
 export type JaayPose = keyof typeof POSES;
 
-export function Jaay({ pose, className = "", alt = "" }: { pose: JaayPose; className?: string; alt?: string }) {
+export function Jaay({ pose, className = "", alt = "", first }: { pose: JaayPose; className?: string; alt?: string; first?: boolean }) {
   const [w, h] = POSES[pose];
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={`/mascotte/${pose}.webp`} alt={alt} width={w} height={h} loading="lazy" className={`h-auto select-none ${className}`} draggable={false} />
+    <img src={`/mascotte/${pose}.webp`} alt={alt} width={w} height={h} loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : "auto"} className={`select-none ${className}`} draggable={false} />
   );
 }

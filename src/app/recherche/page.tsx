@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { CATEGORIES, formatPrice, isLive } from "@/lib/catalog";
+import { CATEGORIES, discount, formatPrice, isLive } from "@/lib/catalog";
 import { act, logged, search, useStore } from "@/lib/store";
 import { Jaay } from "@/components/Jaay";
 import { ProductGrid } from "@/components/ProductCard";
@@ -26,6 +26,7 @@ function Results() {
   const q = params.get("q") ?? "";
   const cat = params.get("cat") as CategoryId | null;
   const onlyLive = params.get("dispo") === "1";
+  const promo = params.get("promo") === "1";
   const max = Number(params.get("max")) || 0;
   const sort = (params.get("tri") ?? "populaire") as keyof typeof SORTS;
 
@@ -33,13 +34,14 @@ function Results() {
   let items = q ? search(s, q) : s.products;
   if (cat) items = items.filter((p) => p.category === cat);
   if (onlyLive) items = items.filter((p) => live.get(p.id));
+  if (promo) items = items.filter((p) => discount(p) > 0);
   if (max) items = items.filter((p) => p.price <= max);
   items = [...items].sort(
     (a, b) =>
       Number(live.get(b.id)) - Number(live.get(a.id)) ||
       (sort === "prix" ? a.price - b.price : sort === "nouveau" ? b.createdAt - a.createdAt : b.orders - a.orders),
   );
-  const title = q ? `« ${q} »` : cat ? CATEGORIES.find((c) => c.id === cat)?.label : onlyLive ? "Dispo maintenant" : max ? `À moins de ${formatPrice(max)}` : "Tout le catalogue";
+  const title = q ? `« ${q} »` : cat ? CATEGORIES.find((c) => c.id === cat)?.label : onlyLive ? "Dispo maintenant" : promo ? "Promos" : max ? `À moins de ${formatPrice(max)}` : "Tout le catalogue";
 
   const set = (key: string, value: string | null) => {
     const u = new URLSearchParams(params.toString());
@@ -69,20 +71,29 @@ function Results() {
         </div>
       </div>
       <div className="mt-5">
-        {items.length ? <ProductGrid items={items} /> : q ? <Wish key={q} text={q} /> : <Nothing />}
+        {items.length ? <ProductGrid items={items} /> : q ? <Wish key={q} text={q} /> : <Nothing cat={cat} />}
       </div>
     </div>
   );
 }
 
-function Nothing() {
+function Nothing({ cat }: { cat: CategoryId | null }) {
   return (
     <div className="flex flex-col items-center py-12 text-center">
       <Jaay pose="dodo" className="w-48" />
-      <p className="mt-5 text-xl font-bold">Rien ici pour le moment.</p>
-      <Link href="/recherche" className="btn btn-madd mt-4">
-        Voir tout le catalogue
-      </Link>
+      <p className="mt-5 text-xl font-bold">{cat ? "Ce rayon attend son premier vendeur." : "Rien ici pour le moment."}</p>
+      {cat ? (
+        <>
+          <p className="mt-1.5 text-ink-soft">Et si c&apos;était toi ?</p>
+          <Link href="/vendeur" className="btn btn-madd mt-4">
+            Vendre ici
+          </Link>
+        </>
+      ) : (
+        <Link href="/recherche" className="btn btn-madd mt-4">
+          Voir tout le catalogue
+        </Link>
+      )}
     </div>
   );
 }

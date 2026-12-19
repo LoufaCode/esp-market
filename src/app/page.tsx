@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { CATEGORIES, formatPrice, isLive, orderLines, photo } from "@/lib/catalog";
+import { AISLES, CATEGORIES, discount, formatPrice, isLive, orderLines, photo } from "@/lib/catalog";
 import { actions, useStore, type State } from "@/lib/store";
 import { HomeHero } from "@/components/HomeHero";
 import { Jaay } from "@/components/Jaay";
 import { Price, ProductImage, Rating, ShopLogo } from "@/components/ProductCard";
 import { Row } from "@/components/Row";
+import { WishBox } from "@/components/Wish";
+import { isNoel } from "@/lib/saison";
 import type { Product } from "@/lib/types";
 
 export default function Home() {
@@ -16,6 +18,8 @@ export default function Home() {
   const cheap = live.filter((p) => p.price <= 500).sort((a, b) => b.orders - a.orders).slice(0, 4);
   const study = live.filter((p) => ["impression", "fournitures", "services"].includes(p.category)).slice(0, 4);
   const top = [...live].filter((p) => p.orders >= 3).sort((a, b) => b.orders - a.orders).slice(0, 5);
+  const promos = live.filter((p) => discount(p) > 0).sort((a, b) => discount(b) - discount(a));
+  const gifts = isNoel(s.at) ? live.filter((p) => ["mode", "chaussures", "beaute", "maison"].includes(p.category)).sort((a, b) => a.price - b.price) : [];
   const open = s.vendors.filter((v) => v.selling);
 
   return (
@@ -24,17 +28,22 @@ export default function Home() {
 
       <section className="mt-8">
         <h2 className="sr-only">Catégories</h2>
-        <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-7 sm:gap-4 sm:px-0">
+        <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-5 sm:gap-4 sm:px-0 lg:grid-cols-10 lg:gap-3">
           {CATEGORIES.map((c) => (
             <Link key={c.id} href={`/recherche?cat=${c.id}`} className="group w-[4.75rem] shrink-0 text-center text-sm sm:w-auto">
-              <ProductImage src={photo(c.photo)} className="aspect-square rounded-xl sm:aspect-[4/3]" />
+              <ProductImage src={photo(c.photo)} className="aspect-square rounded-xl" />
               <span className="mt-1.5 block group-hover:underline">{c.label}</span>
             </Link>
           ))}
         </div>
       </section>
 
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <Row title="Promos" href="/recherche?promo=1" items={promos} />
+      <Row title="Dispo maintenant" href="/recherche?dispo=1" items={live} />
+      {gifts.length >= 3 && <Row title="Idées cadeaux" items={gifts} />}
+
+      {live.length > 0 && (
+      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <ForYou s={s} live={live} />
         <Mini title="Petits prix" href="/recherche?max=500" more="Tout à moins de 500 FCFA" items={cheap} />
         <Mini title="Pour tes cours" href="/recherche?cat=impression" more="Impression et reliure" items={study} />
@@ -60,8 +69,31 @@ export default function Home() {
           </section>
         )}
       </div>
+      )}
 
-      <Row title="Dispo maintenant" href="/recherche?dispo=1" items={live} />
+      <section className="mt-12">
+        <h2 className="text-xl font-bold">Tous les rayons</h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {AISLES.map((a) => (
+            <section key={a.title} className="panel flex flex-col p-4">
+              <h3 className="font-bold">{a.title}</h3>
+              <div className="mt-3 grid grid-cols-4 gap-2.5 sm:grid-cols-2 sm:gap-3">
+                {a.items.map((i) => (
+                  <Link key={i.q} href={`/recherche?q=${encodeURIComponent(i.q)}`} className="group min-w-0 text-xs">
+                    <ProductImage src={photo(i.photo)} className="aspect-square rounded-lg sm:aspect-[5/4]" />
+                    <span className="mt-1 block truncate group-hover:underline">{i.label}</span>
+                  </Link>
+                ))}
+              </div>
+              <Link href={`/recherche?cat=${a.cat}`} className="more mt-auto pt-4">
+                Voir le rayon
+              </Link>
+            </section>
+          ))}
+        </div>
+      </section>
+
+      <WishBox />
 
       {top.length >= 3 && (
         <section className="mt-12">
@@ -85,6 +117,11 @@ export default function Home() {
           </ol>
         </section>
       )}
+
+      {CATEGORIES.map((c) => {
+        const items = live.filter((p) => p.category === c.id);
+        return items.length >= 4 && <Row key={c.id} title={c.label} href={`/recherche?cat=${c.id}`} items={items} />;
+      })}
 
       <section className="relative mt-16 overflow-hidden rounded-[18px] bg-navy text-white">
         <div className="grid items-center sm:grid-cols-[1fr_auto]">

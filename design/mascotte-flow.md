@@ -113,3 +113,8 @@ Edit the reference photo. Keep the exact same kangaroo, pose, framing, orange ba
 ```
 Use the kangaroo from the reference image. Photorealistic photo of the same kangaroo leaning slightly forward and handing a small kraft paper bag to the camera with both front paws, warm open smile with raised cheeks, kind eyes. Orange bandana with the round navy "ESP" badge, orange embroidered smiling face on the pouch. Studio lighting, ultra detailed fur, isolated on a plain pure white background.
 ```
+
+# Version 3 (en ligne) : Jaay dessiné, façon car rapide
+
+Remplace les versions photoréalistes ci-dessus. Style : dessin peint à la main comme sur les cars rapides, contours foncés, couleurs franches ; sarouel en tiaya (patchwork), bandana orange, badge ESP, poche qui sourit. Pas de signe religieux.
+Originaux dans `design/mascotte/dessin/`, versions détourées dans `public/mascotte/` : danse, danse-noel, cafe, cafe-noel, coucou, sac, cherche, dodo, telephone, bravo. Nouvelle pose : donner un original en référence et ne demander que le changement de pose, sur fond uni.

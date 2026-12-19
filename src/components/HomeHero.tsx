@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { formatUntil, timeLeft } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
+import { isNoel } from "@/lib/saison";
 import type { CategoryId, Product } from "@/lib/types";
+import { Jaay, type JaayPose } from "./Jaay";
 import { Price, ProductImage } from "./ProductCard";
 
 /** Jaay parle de ce qui compte à cette heure-ci. */
 function moment(hour: number): { title: string; text: string; cat: CategoryId; button: string } {
-  if (hour >= 5 && hour < 10) return { title: "Un café avant le cours ?", text: "Commande maintenant, récupère-le avant d'entrer en classe.", cat: "boissons", button: "Voir les boissons" };
+  if (hour >= 5 && hour < 10) return { title: "Un café Touba avant le cours ?", text: "Commande maintenant, récupère-le avant d'entrer en classe.", cat: "boissons", button: "Voir les boissons" };
   if (hour >= 10 && hour < 15) return { title: "On mange quoi ce midi ?", text: "Commande avant la pause, c'est prêt quand tu arrives.", cat: "manger", button: "Voir les plats" };
   if (hour >= 15 && hour < 19) return { title: "Une petite faim ?", text: "Il reste de quoi tenir jusqu'à la fin des cours.", cat: "manger", button: "Voir ce qu'il reste" };
   return { title: "Un rapport à rendre demain ?", text: "Demande ton impression ce soir, récupère-la demain matin.", cat: "impression", button: "Voir les impressions" };
@@ -24,7 +26,7 @@ export function HomeHero({ live }: { live: Product[] }) {
   const side = soon.length ? soon : [...live].sort((a, b) => b.createdAt - a.createdAt).slice(0, 3);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_330px]">
+    <div className={`grid gap-4 ${side.length ? "lg:grid-cols-[1fr_330px]" : ""}`}>
       <section className="relative grid min-h-[300px] grid-cols-[1fr_38%] overflow-hidden rounded-[18px] bg-madd text-navy sm:min-h-[400px] sm:grid-cols-[1.25fr_1fr]">
         <div className="z-10 flex flex-col items-start justify-center py-7 pl-5 sm:py-10 sm:pl-12">
           <h1 className="display text-[2.35rem] sm:text-6xl lg:text-[4.25rem]">{m.title}</h1>
@@ -34,14 +36,11 @@ export function HomeHero({ live }: { live: Product[] }) {
           </Link>
         </div>
         <div className="relative">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/mascotte/rire.webp"
-            alt="Jaay, le kangourou d'ESP Market, te salue en riant, la poche pleine de produits du campus"
-            width={598}
-            height={900}
-            fetchPriority="high"
-            className="hop absolute [--hop:45%] inset-x-[-100px] bottom-[-34px] mx-auto w-[190px] max-w-none sm:bottom-[-70px] sm:w-[310px]"
+          <Jaay
+            first
+            pose={`${m.cat === "boissons" ? "cafe" : "danse"}${isNoel(s.at) ? "-noel" : ""}` as JaayPose}
+            alt={m.cat === "boissons" ? "Jaay, le kangourou d'ESP Market, savoure un café Touba" : "Jaay, le kangourou d'ESP Market, danse en tiaya patchwork et te salue"}
+            className="hop absolute [--hop:45%] inset-x-[-100px] bottom-3 mx-auto h-[225px] w-auto max-w-none sm:bottom-4 sm:h-[370px]"
           />
         </div>
       </section>

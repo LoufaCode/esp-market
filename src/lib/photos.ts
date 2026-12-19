@@ -221,6 +221,102 @@ export const PHOTOS = {
     "page": "https://www.pexels.com/photo/5234734/",
     "license": "Licence Pexels",
     "author": "Pexels"
+  },
+  "baskets": {
+    "src": "https://images.pexels.com/photos/1027130/pexels-photo-1027130.jpeg?auto=compress&cs=tinysrgb&w=900",
+    "page": "https://www.pexels.com/photo/1027130/",
+    "license": "Licence Pexels",
+    "author": "Pexels"
+  },
+  "babouches": {
+    "src": "https://images.pexels.com/photos/17695225/pexels-photo-17695225.jpeg?auto=compress&cs=tinysrgb&w=900",
+    "page": "https://www.pexels.com/photo/17695225/",
+    "license": "Licence Pexels",
+    "author": "Pexels"
+  },
+  "chaussures": {
+    "src": "https://images.pexels.com/photos/12210270/pexels-photo-12210270.jpeg?auto=compress&cs=tinysrgb&w=900",
+    "page": "https://www.pexels.com/photo/12210270/",
+    "license": "Licence Pexels",
+    "author": "Pexels"
+  },
+  "sandales": {
+    "src": "https://images.pexels.com/photos/40978787/pexels-photo-40978787.jpeg?auto=compress&cs=tinysrgb&w=900",
+    "page": "https://www.pexels.com/photo/40978787/",
+    "license": "Licence Pexels",
+    "author": "Pexels"
+  },
+  "sacs": {
+    "src": "https://images.pexels.com/photos/36933384/pexels-photo-36933384.jpeg?auto=compress&cs=tinysrgb&w=900",
+    "page": "https://www.pexels.com/photo/36933384/",
+    "license": "Licence Pexels",
+    "author": "Pexels"
+  },
+  "hijab": {
+    "src": "https://images.pexels.com/photos/31914218/pexels-photo-31914218.jpeg?auto=compress&cs=tinysrgb&w=900",
+    "page": "https://www.pexels.com/photo/31914218/",
+    "license": "Licence Pexels",
+    "author": "Pexels"
+  },
+  "parfum": {
+    "src": "https://images.pexels.com/photos/34051691/pexels-photo-34051691.jpeg?auto=compress&cs=tinysrgb&w=900",
+    "page": "https://www.pexels.com/photo/34051691/",
+    "license": "Licence Pexels",
+    "author": "Pexels"
+  },
+  "creme": {
+    "src": "https://images.pexels.com/photos/10221858/pexels-photo-10221858.jpeg?auto=compress&cs=tinysrgb&w=900",
+    "page": "https://www.pexels.com/photo/10221858/",
+    "license": "Licence Pexels",
+    "author": "Pexels"
+  },
+  "maquillage": {
+    "src": "https://images.pexels.com/photos/28736962/pexels-photo-28736962.jpeg?auto=compress&cs=tinysrgb&w=900",
+    "page": "https://www.pexels.com/photo/28736962/",
+    "license": "Licence Pexels",
+    "author": "Pexels"
+  },
+  "soins": {
+    "src": "https://images.pexels.com/photos/4735904/pexels-photo-4735904.jpeg?auto=compress&cs=tinysrgb&w=900",
+    "page": "https://www.pexels.com/photo/4735904/",
+    "license": "Licence Pexels",
+    "author": "Pexels"
+  },
+  "lampe": {
+    "src": "https://images.pexels.com/photos/279805/pexels-photo-279805.jpeg?auto=compress&cs=tinysrgb&w=900",
+    "page": "https://www.pexels.com/photo/279805/",
+    "license": "Licence Pexels",
+    "author": "Pexels"
+  },
+  "miroir": {
+    "src": "https://images.pexels.com/photos/39240990/pexels-photo-39240990.jpeg?auto=compress&cs=tinysrgb&w=900",
+    "page": "https://www.pexels.com/photo/39240990/",
+    "license": "Licence Pexels",
+    "author": "Pexels"
+  },
+  "chaise": {
+    "src": "https://images.pexels.com/photos/37895915/pexels-photo-37895915.jpeg?auto=compress&cs=tinysrgb&w=900",
+    "page": "https://www.pexels.com/photo/37895915/",
+    "license": "Licence Pexels",
+    "author": "Pexels"
+  },
+  "plaid": {
+    "src": "https://images.pexels.com/photos/6633533/pexels-photo-6633533.jpeg?auto=compress&cs=tinysrgb&w=900",
+    "page": "https://www.pexels.com/photo/6633533/",
+    "license": "Licence Pexels",
+    "author": "Pexels"
+  },
+  "telephone": {
+    "src": "https://images.pexels.com/photos/27350774/pexels-photo-27350774.jpeg?auto=compress&cs=tinysrgb&w=900",
+    "page": "https://www.pexels.com/photo/27350774/",
+    "license": "Licence Pexels",
+    "author": "Pexels"
+  },
+  "multiprise": {
+    "src": "https://images.pexels.com/photos/39234197/pexels-photo-39234197.jpeg?auto=compress&cs=tinysrgb&w=900",
+    "page": "https://www.pexels.com/photo/39234197/",
+    "license": "Licence Pexels",
+    "author": "Pexels"
   }
 } as const;
 

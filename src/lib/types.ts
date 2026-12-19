@@ -1,4 +1,4 @@
-export type CategoryId = "manger" | "boissons" | "impression" | "fournitures" | "mode" | "tech" | "services";
+export type CategoryId = "manger" | "boissons" | "mode" | "chaussures" | "beaute" | "maison" | "tech" | "impression" | "fournitures" | "services";
 
 export type Vendor = {
   id: string;

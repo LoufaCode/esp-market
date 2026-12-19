@@ -4,11 +4,66 @@ import type { CategoryId, Order, OrderStatus, Product, Vendor } from "./types";
 export const CATEGORIES: { id: CategoryId; label: string; photo: PhotoId }[] = [
   { id: "manger", label: "Manger", photo: "fataya" },
   { id: "boissons", label: "Boissons", photo: "bissap" },
+  { id: "mode", label: "Mode", photo: "tote" },
+  { id: "chaussures", label: "Chaussures", photo: "baskets" },
+  { id: "beaute", label: "Beauté", photo: "parfum" },
+  { id: "maison", label: "Maison", photo: "lampe" },
+  { id: "tech", label: "Tech", photo: "ecouteurs" },
   { id: "impression", label: "Impression", photo: "impression" },
   { id: "fournitures", label: "Fournitures", photo: "casio" },
-  { id: "mode", label: "Mode", photo: "tote" },
-  { id: "tech", label: "Tech", photo: "chargeur" },
-  { id: "services", label: "Cours", photo: "cours" },
+  { id: "services", label: "Services", photo: "cours" },
+];
+
+/** Ce qu'on peut chercher dans chaque rayon. Sans vendeur, la recherche propose de demander aux vendeurs. */
+export const AISLES: { title: string; cat: CategoryId; items: { label: string; q: string; photo: PhotoId }[] }[] = [
+  { title: "Une petite faim", cat: "manger", items: [
+    { label: "Fataya", q: "fataya", photo: "fataya-2" },
+    { label: "Thiakry", q: "thiakry", photo: "thiakry" },
+    { label: "Nems", q: "nems", photo: "nems" },
+    { label: "Beignets", q: "beignet", photo: "beignets" },
+  ] },
+  { title: "À boire", cat: "boissons", items: [
+    { label: "Café Touba", q: "café touba", photo: "cafe-touba" },
+    { label: "Bissap", q: "bissap", photo: "bissap-2" },
+    { label: "Bouye", q: "bouye", photo: "bouye" },
+    { label: "Madd", q: "jus de madd", photo: "jus-madd" },
+  ] },
+  { title: "Ton style", cat: "mode", items: [
+    { label: "Hijabs", q: "hijab", photo: "hijab" },
+    { label: "Sacs", q: "sac", photo: "sacs" },
+    { label: "Wax", q: "wax", photo: "tote-2" },
+    { label: "Bijoux", q: "bijou", photo: "bijoux" },
+  ] },
+  { title: "Chaussures", cat: "chaussures", items: [
+    { label: "Baskets", q: "basket", photo: "baskets" },
+    { label: "Babouches", q: "babouche", photo: "babouches" },
+    { label: "De ville", q: "chaussure", photo: "chaussures" },
+    { label: "Sandales", q: "sandale", photo: "sandales" },
+  ] },
+  { title: "Beauté et parfums", cat: "beaute", items: [
+    { label: "Parfums", q: "parfum", photo: "parfum" },
+    { label: "Crèmes", q: "crème", photo: "creme" },
+    { label: "Maquillage", q: "maquillage", photo: "maquillage" },
+    { label: "Soins", q: "soin", photo: "soins" },
+  ] },
+  { title: "Ta chambre", cat: "maison", items: [
+    { label: "Lampes", q: "lampe", photo: "lampe" },
+    { label: "Miroirs", q: "miroir", photo: "miroir" },
+    { label: "Chaises", q: "chaise", photo: "chaise" },
+    { label: "Plaids", q: "plaid", photo: "plaid" },
+  ] },
+  { title: "Tech", cat: "tech", items: [
+    { label: "Téléphones", q: "téléphone", photo: "telephone" },
+    { label: "Écouteurs", q: "écouteurs", photo: "ecouteurs" },
+    { label: "Chargeurs", q: "chargeur", photo: "chargeur" },
+    { label: "Multiprises", q: "multiprise", photo: "multiprise" },
+  ] },
+  { title: "Pour tes cours", cat: "impression", items: [
+    { label: "Impression", q: "impression", photo: "impression" },
+    { label: "Reliure", q: "reliure", photo: "reliure" },
+    { label: "Calculatrices", q: "calculatrice", photo: "casio" },
+    { label: "Cours", q: "cours", photo: "cours" },
+  ] },
 ];
 
 export const categoryOf = (id: CategoryId) => CATEGORIES.find((c) => c.id === id)!;

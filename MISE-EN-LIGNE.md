@@ -5,7 +5,7 @@
 ## 1. La base (Supabase)
 
 1. Sur [supabase.com](https://supabase.com), crée un **nouveau** projet `esp-market` (gratuit). Ne réutilise pas celui de The Crusher.
-2. Menu **SQL Editor** : colle tout `supabase/migrations/0001_base.sql`, clique **Run**. Puis pareil avec `0002_fonctions.sql`.
+2. Menu **SQL Editor** : colle tout `supabase/migrations/0001_base.sql`, clique **Run**. Puis pareil avec `0002_fonctions.sql`, `0003_logo_et_regles.sql` et `0004_rayons.sql`.
 3. Menu **Project Settings > API Keys** : repère l'**URL du projet** et la clé **publishable**. Ces deux-là sont publiques. La clé **secret** ne sert pas : ne la copie nulle part.
 
 ## 2. La connexion Google

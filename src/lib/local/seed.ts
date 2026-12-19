@@ -34,6 +34,10 @@ export const PRODUCTS: SeedProduct[] = [
   { shop: "moussa", name: "Calculatrice Casio fx-991", price: 6000, oldPrice: 9000, category: "fournitures", pic: "casio", description: "Occasion, testée, piles neuves.", available: true, stock: 2, orders: 18 },
   { shop: "moussa", name: "Écouteurs filaires", price: 2500, category: "tech", pic: "ecouteurs", description: "Prise jack, micro intégré.", available: true, orders: 5 },
   { shop: "khady", name: "Cours de RDM", price: 2000, unit: "/ heure", category: "services", pic: "cours", description: "On reprend tes TD pas à pas.", available: true, orders: 10 },
+  { shop: "fatou", name: "Hijab en soie de Médine", price: 2500, category: "mode", pic: "hijab", description: "Plusieurs couleurs.", available: true, orders: 4 },
+  { shop: "fatou", name: "Baskets rouges", price: 12000, oldPrice: 15000, category: "chaussures", pic: "baskets", description: "Du 38 au 44.", available: true, orders: 3 },
+  { shop: "fatou", name: "Parfum 50 ml", price: 5000, category: "beaute", pic: "parfum", description: "Boisé ou sucré.", available: true, orders: 6 },
+  { shop: "moussa", name: "Lampe de chevet", price: 4000, category: "maison", pic: "lampe", description: "Ampoule incluse.", available: true, stock: 5, orders: 2 },
   { shop: "cheikh", name: "Café Touba", price: 100, unit: "/ gobelet", category: "boissons", pic: "cafe-touba", description: "Épicé au djar, servi chaud.", available: true, orders: 19 },
 ];
 

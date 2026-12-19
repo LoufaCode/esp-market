@@ -53,7 +53,7 @@ Modèle : la mise en page d'Amazon (concept « Amazon brand refresh » sur Dribb
 - Fond blanc, photos sur gris très clair, cadres fins seulement quand ils servent à regrouper. Les couleurs sont dans `src/app/globals.css`.
 - Orange = l'action principale de la page, une seule. Texte bleu nuit sur les boutons orange (plus lisible que blanc). Vert = en vente. Rouge = il en reste peu, ou annuler.
 - Fredoka (la police du logo) pour les très gros titres (`.display`), DM Sans pour tout le reste.
-- Accueil : Jaay et une seule proposition selon l'heure, les produits bientôt finis, les catégories en photo, des blocs de produits, des rangées.
+- Accueil : Jaay et une seule proposition selon l'heure, les produits bientôt finis, les catégories en photo, les promos et les rangées de vrais produits, puis « Tous les rayons » (tuiles qui lancent une recherche : sans vendeur, on propose de demander). Pas de faux produit pour remplir.
 - Vraies photos partout. Crédits sur `/credits`.
 
 ### Ce qu'on ne fait plus (les tics des sites faits par une IA)
@@ -69,11 +69,11 @@ Règle du mouvement : ça bouge seulement quand il se passe quelque chose (la co
 
 ### Jaay a un rôle
 
-Kangourou (« jaay » = vendre en wolof), bandana orange, sourire du logo sur la poche. Images dans `public/mascotte/`, prompts dans `design/mascotte-flow.md`.
+Kangourou (« jaay » = vendre en wolof) dessiné façon car rapide : sarouel en tiaya (patchwork), bandana orange, sourire du logo sur la poche. Aucun signe religieux. Bonnet de Noël sur l'accueil en décembre, retiré tout seul après le 1er janvier (`src/lib/saison.ts`). Images dans `public/mascotte/`, prompts dans `design/mascotte-flow.md`.
 
 | Moment | Pose |
 | --- | --- |
-| Accueil : il salue et propose selon l'heure | `rire` |
+| Accueil : il salue et propose selon l'heure | `danse`, ou `cafe` (café Touba) le matin ; `-noel` en décembre |
 | Connexion, ouvrir sa boutique | `coucou` |
 | Pied de page : il invite à vendre | `coucou` |
 | Commande prête : il tend le sac | `sac` |

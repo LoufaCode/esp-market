@@ -223,3 +223,8 @@ test("compte bloqué, puis suppression de compte sans laisser de numéro", async
   assert.ok(!JSON.stringify(st.shopOrders).includes("Baba Sarr"));
   assert.ok(st.shopOrders.filter((x) => x.buyerName === "Compte supprimé").every((x) => x.phone === ""));
 });
+
+test("les nouveaux rayons sont acceptés, un rayon inconnu est refusé", async () => {
+  for (const category of ["chaussures", "beaute", "maison"]) await rpc(AWA, "save_product", { p: product(AWA, { name: `Essai ${category}`, category }) });
+  await assert.rejects(rpc(AWA, "save_product", { p: product(AWA, { category: "armes" }) }));
+});
