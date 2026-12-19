@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import { imageUrl } from "./backend";
-import { formatPrice } from "./catalog";
+import { formatPrice, inkOn } from "./catalog";
 import type { Product, Vendor } from "./types";
 
 /**
@@ -138,7 +138,7 @@ export async function shopImage(v: Vendor, photos: string[], origin: string) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {jaay && <img src={jaay} alt="" width={226} height={320} style={{ marginTop: 20 }} />}
       </div>
-      <div style={{ display: "flex", position: "absolute", left: 56, top: 254, width: 216, height: 216, borderRadius: 108, border: "10px solid #fff", background: logo ? "#fff" : v.color, alignItems: "center", justifyContent: "center", overflow: "hidden", color: "#fff", fontFamily: "Fredoka", fontSize: 110 }}>
+      <div style={{ display: "flex", position: "absolute", left: 56, top: 254, width: 216, height: 216, borderRadius: 108, border: "10px solid #fff", background: logo ? "#fff" : v.color, alignItems: "center", justifyContent: "center", overflow: "hidden", color: inkOn(v.color), fontFamily: "Fredoka", fontSize: 110 }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {logo ? <img src={logo} alt="" width={196} height={196} style={{ borderRadius: 98 }} /> : v.shopName.slice(0, 1).toUpperCase()}
       </div>

@@ -6,7 +6,7 @@ import { act, logged, useStore } from "@/lib/store";
 import { FollowButton } from "./FollowButton";
 import { Jaay } from "./Jaay";
 import { ProductGrid, ProductImage, Rating, ShopLogo } from "./ProductCard";
-import { Missing } from "./ProductView";
+import { DeliveryLine, Missing } from "./ProductView";
 import { ReportButton } from "./ReportButton";
 import { Reviews } from "./Reviews";
 import { ShareButton } from "./Share";
@@ -59,6 +59,9 @@ export function ShopView() {
         </div>
       </div>
       {v.bio && <p className="mt-4 max-w-2xl">{v.bio}</p>}
+      <div className="max-w-2xl">
+        <DeliveryLine vendor={v} />
+      </div>
 
       {!v.selling && (
         <div className="mt-5 flex items-center gap-4 rounded-[14px] bg-page p-4">

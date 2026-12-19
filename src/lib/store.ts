@@ -18,7 +18,7 @@ export type State = Catalog &
     /** Derniers produits regardés sur cet appareil. */
     seen: string[];
   };
-export type Ordering = { productId: string; qty?: Record<string, number>; pickup?: string; note?: string };
+export type Ordering = { productId: string; qty?: Record<string, number>; pickup?: string; note?: string; place?: string | null };
 
 const NOBODY = { user: null, follows: [], alerts: [], notices: [], orders: [], shop: null, shopProducts: [], shopOrders: [] };
 
@@ -107,6 +107,7 @@ export function start(seed: State) {
   state = { ...seed, seen: readSeen() };
   void refresh();
   onAuth(() => void refresh());
+  forgetOldVisitor();
   // L'heure avance et les commandes arrivent : on relit, seulement si l'onglet est visible.
   setInterval(() => {
     if (document.visibilityState === "visible" && state?.user) void refresh();
@@ -196,17 +197,20 @@ function readSeen(): string[] {
   }
 }
 
-/* Compter les visites : seulement avec l'accord de la personne. */
+/*
+ * Compter les visites : un numéro au hasard qui change chaque jour, sans lien avec le compte.
+ * On ne peut pas suivre quelqu'un d'un jour à l'autre, donc pas de bandeau. Refus possible sur /confidentialite.
+ */
 const MEASURE = "esp-market:mesure";
-const VISITOR = "esp-market:visitor";
+const DAY = "esp-market:jour";
 const measureSubs = new Set<() => void>();
 export function onMeasure(cb: () => void) {
   measureSubs.add(cb);
   return () => void measureSubs.delete(cb);
 }
-export function readMeasure(): string | null {
+export function readMeasure(): "oui" | "non" {
   try {
-    return localStorage.getItem(MEASURE);
+    return localStorage.getItem(MEASURE) === "non" ? "non" : "oui";
   } catch {
     return "non";
   }
@@ -214,16 +218,28 @@ export function readMeasure(): string | null {
 export function setMeasure(v: "oui" | "non") {
   localStorage.setItem(MEASURE, v);
   if (v === "oui") count();
-  else localStorage.removeItem(VISITOR);
+  else localStorage.removeItem(DAY);
   measureSubs.forEach((f) => f());
 }
 
-/** Identifiant au hasard, sans lien avec le compte. */
+/** L'ancien numéro, qui durait, est effacé. */
+function forgetOldVisitor() {
+  try {
+    localStorage.removeItem("esp-market:visitor");
+  } catch {
+    // navigation privée
+  }
+}
+
 function count(productId?: string) {
   if (readMeasure() !== "oui") return;
-  let v = localStorage.getItem(VISITOR);
-  if (!v) localStorage.setItem(VISITOR, (v = crypto.randomUUID()));
-  void rpc("track", { p_visitor: v, p_product: productId ?? null }).catch(() => {});
+  const today = new Date().toISOString().slice(0, 10);
+  let [day, id] = (localStorage.getItem(DAY) ?? "").split(" ");
+  if (day !== today || !id) {
+    [day, id] = [today, crypto.randomUUID()];
+    localStorage.setItem(DAY, `${day} ${id}`);
+  }
+  void rpc("track", { p_visitor: id, p_product: productId ?? null }).catch(() => {});
 }
 
 /** Retient les produits déjà vus (sur cet appareil) et compte la visite si c'est permis. */

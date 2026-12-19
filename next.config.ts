@@ -1,5 +1,21 @@
 import type { NextConfig } from "next";
 
+const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/$/, "") ?? "";
+const dev = process.env.NODE_ENV === "development";
+// Même si quelqu'un glissait du code dans une page, il ne pourrait envoyer les données nulle part ailleurs.
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: blob: ${dev ? "https:" : supabase}`,
+  "font-src 'self' data:",
+  `connect-src 'self' ${supabase} ${supabase.replace("https:", "wss:")}${dev ? " ws:" : ""}`,
+  "frame-ancestors 'none'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
@@ -8,7 +24,7 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: [
           // Personne ne peut afficher le site dans une fausse page pour voler des clics.
-          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'" },
+          { key: "Content-Security-Policy", value: csp },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { rpc } from "@/lib/backend";
-import { ago, formatPhone, formatPrice, wa } from "@/lib/catalog";
+import { CATEGORIES, FEEDBACK, ago, formatPhone, formatPrice, wa } from "@/lib/catalog";
 import { act, useStore } from "@/lib/store";
 import { Gate } from "@/components/Gate";
+import { DayBars, Ranking } from "@/components/Chart";
 import { ShopLogo } from "@/components/ProductCard";
-import type { AdminState } from "@/lib/types";
+import { Stars } from "@/components/Reviews";
+import type { AdminAbuse, AdminState, AdminStats } from "@/lib/types";
 
 export default function AdminPage() {
   return <Gate why="Connecte-toi avec le compte administrateur.">{(u) => (u.admin ? <Admin /> : <p className="wrap py-16 text-center">Cette page est réservée à l&apos;administration.</p>)}</Gate>;
@@ -15,10 +17,15 @@ export default function AdminPage() {
 
 const ask = (q: string) => prompt(`${q}\nLe vendeur verra cette raison.`)?.trim().slice(0, 200) || null;
 
+type Tab = "traiter" | "chiffres" | "clients" | "avis" | "boutiques";
+
 function Admin() {
   const { at, wishes } = useStore();
   const [a, setA] = useState<AdminState | null>(null);
-  const load = useCallback(() => rpc<AdminState>("admin_state").then(setA, () => {}), []);
+  const [m, setM] = useState<AdminStats | null>(null);
+  const [x, setX] = useState<AdminAbuse | null>(null);
+  const [tab, setTab] = useState<Tab>("traiter");
+  const load = useCallback(() => Promise.all([rpc<AdminState>("admin_state").then(setA, () => {}), rpc<AdminStats>("admin_stats").then(setM, () => {}), rpc<AdminAbuse>("admin_abuse").then(setX, () => {})]), []);
   useEffect(() => {
     void load();
   }, [load]);
@@ -28,19 +35,31 @@ function Admin() {
   };
   if (!a) return <div className="min-h-[70vh]" />;
 
-  const st = a.stats;
   const pending = a.shops.filter((s) => s.status === "pending");
   const changes = a.shops.filter((s) => s.change);
-  const todo = pending.length + changes.length + a.reports.length;
-  const back = st.previous ? `${Math.round((st.returning / st.previous) * 100)} %` : "pas encore";
+  const contested = x?.reviews.filter((r) => r.reported) ?? [];
+  const buyers = x?.buyers ?? [];
+  const todo = pending.length + changes.length + a.reports.length + contested.length + buyers.length;
+  const unread = m?.feedback.filter((f) => f.open).length ?? 0;
+  const tabs: [Tab, string, number][] = [["traiter", "À traiter", todo], ["chiffres", "Chiffres", 0], ["clients", "Avis clients", 0], ["avis", "Boîte à avis", unread], ["boutiques", "Boutiques", 0]];
 
   return (
     <div className="wrap pt-5">
       <h1 className="text-2xl font-bold sm:text-3xl">Administration</h1>
-      <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_300px]">
+      <div role="tablist" aria-label="Administration" className="no-scrollbar mt-4 flex gap-6 overflow-x-auto border-b border-line">
+        {tabs.map(([k, label, n]) => (
+          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`-mb-px shrink-0 border-b-[3px] py-3 font-semibold ${tab === k ? "border-madd" : "border-transparent text-ink-soft hover:text-ink"}`}>
+            {label}
+            {n > 0 && <span className="ml-2 rounded-md bg-madd px-1.5 py-0.5 text-sm text-navy">{n}</span>}
+          </button>
+        ))}
+      </div>
+      {tab === "chiffres" && (m ? <Numbers m={m} users={a.stats.users} /> : <p className="mt-6">Les chiffres n&apos;ont pas pu être lus. Recharge la page.</p>)}
+      {tab === "clients" && (x?.reviews.length ? <ul className="mt-2 max-w-3xl divide-y divide-line">{x.reviews.map((r) => <ReviewLine key={r.id} r={r} at={at} run={run} />)}</ul> : <p className="mt-6 text-ink-soft">Aucun avis client pour l&apos;instant.</p>)}
+      {tab === "avis" && <Inbox list={m?.feedback ?? []} at={at} run={run} />}
+      <div className={`mt-6 grid gap-10 lg:grid-cols-[1fr_300px] ${tab === "traiter" || tab === "boutiques" ? "" : "hidden"}`}>
         <div className="grid min-w-0 content-start gap-10">
-          <section>
-            <h2 className="text-xl font-bold">À traiter</h2>
+          <section className={tab === "traiter" ? "" : "hidden"}>
             {!todo && <p className="mt-2 text-ink-soft">Rien en attente.</p>}
             <ul className="divide-y divide-line">
               {pending.map((s) => (
@@ -97,11 +116,32 @@ function Admin() {
                   </button>
                 </li>
               ))}
+              {contested.map((r) => (
+                <ReviewLine key={r.id} r={r} at={at} run={run} />
+              ))}
+              {buyers.map((b) => (
+                <li key={b.id} className="flex flex-wrap items-center gap-3 py-4 text-sm">
+                  <p className="min-w-0 flex-1">
+                    <span className="block text-base font-semibold">
+                      Client signalé : {b.name} {b.times > 1 && `(${b.times} fois)`}
+                    </span>
+                    Par {b.shopName}, commande n° {b.code}, {ago(b.createdAt, at)}
+                    <span className="block">« {b.details} »</span>
+                  </p>
+                  <a className="btn btn-ghost btn-sm" href={wa(b.phone, `Bonjour ${b.name}, ici ESP Market, à propos de ta commande n° ${b.code}.`)} target="_blank" rel="noreferrer">
+                    Écrire
+                  </a>
+                  <Block run={run} id={b.userId} name={b.name} />
+                  <button className="btn btn-navy btn-sm" onClick={() => run("admin_close_buyer", { p_order: b.id })}>
+                    Classer
+                  </button>
+                </li>
+              ))}
             </ul>
           </section>
 
-          <section>
-            <h2 className="text-xl font-bold">Boutiques</h2>
+          <section className={tab === "boutiques" ? "" : "hidden"}>
+            <h2 className="sr-only">Boutiques</h2>
             <ul className="mt-1 divide-y divide-line text-sm">
               {a.shops
                 .filter((s) => s.status !== "pending")
@@ -113,7 +153,7 @@ function Admin() {
                         {s.shopName}
                       </Link>
                       <span className="block text-ink-soft">
-                        {s.status === "suspended" ? `Suspendue : ${s.reason}` : `${s.products} produit${s.products > 1 ? "s" : ""}, ${s.sales} vente${s.sales > 1 ? "s" : ""}${s.ratings ? `, ${Number(s.rating).toLocaleString("fr-FR")} sur 5` : ""}`}
+                        {s.status === "suspended" ? `Suspendue : ${s.reason}` : `${s.products} produit${s.products > 1 ? "s" : ""}, ${s.sales} vente${s.sales > 1 ? "s" : ""}${s.rating !== null ? `, ${Number(s.rating).toLocaleString("fr-FR")} sur 5` : ""}`}
                       </span>
                     </p>
                     {s.status === "active" ? (
@@ -128,7 +168,24 @@ function Admin() {
             </ul>
           </section>
 
-          {a.hidden.length > 0 && (
+          {tab === "boutiques" && !!x?.blocked.length && (
+            <section>
+              <h2 className="text-xl font-bold">Comptes bloqués</h2>
+              <ul className="mt-1 divide-y divide-line text-sm">
+                {x.blocked.map((p) => (
+                  <li key={p.id} className="flex items-center gap-3 py-3">
+                    <p className="flex-1">
+                      <b>{p.name}</b> {p.phone && formatPhone(p.phone)}
+                    </p>
+                    <button className="btn btn-ghost btn-sm" onClick={() => run("admin_block", { p_user: p.id, p_blocked: false })}>
+                      Débloquer
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {tab === "boutiques" && a.hidden.length > 0 && (
             <section>
               <h2 className="text-xl font-bold">Produits masqués</h2>
               <ul className="mt-1 divide-y divide-line text-sm">
@@ -148,26 +205,6 @@ function Admin() {
         </div>
 
         <aside className="grid content-start gap-8 text-sm">
-          <section>
-            <h2 className="text-base font-bold">7 derniers jours</h2>
-            <dl className="mt-2 divide-y divide-line [&_dd]:font-semibold [&_div]:flex [&_div]:justify-between [&_div]:gap-4 [&_div]:py-2">
-              {Object.entries({
-                "Visiteurs (qui ont dit oui)": st.visitors,
-                "Visiteurs déjà venus la semaine d'avant": back,
-                Acheteurs: st.buyers,
-                Commandes: st.orders,
-                "Remises aux clients": st.done,
-                "Refusées ou annulées": st.lost,
-                "Argent échangé": formatPrice(st.revenue),
-                "Comptes au total": st.users,
-              }).map(([k, x]) => (
-                <div key={k}>
-                  <dt>{k}</dt>
-                  <dd className="shrink-0">{x}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
           {wishes.length > 0 && (
             <section>
               <h2 className="text-base font-bold">Demandes du campus</h2>
@@ -213,6 +250,126 @@ function Suspend({ run, id, label }: { run: (fn: string, args: Record<string, un
       }}
     >
       {label}
+    </button>
+  );
+}
+
+type Run = (fn: string, args: Record<string, unknown>) => Promise<void>;
+
+function Numbers({ m, users }: { m: AdminStats; users: number }) {
+  const of = (k: "visits" | "users" | "orders" | "revenue") => m.days.map((d) => ({ day: d.day, value: d[k] }));
+  const closed = m.statuses.done + m.statuses.declined + m.statuses.cancelled;
+  const share = (n: number, of: number) => (of ? `${Math.round((n / of) * 100)} %` : "pas encore");
+  const facts: [string, string, string][] = [
+    ["Clients revenus acheter", share(m.again, m.buyers), `${m.again} sur ${m.buyers} clients servis`],
+    ["Commandes qui aboutissent", share(m.statuses.done, closed), `${m.statuses.declined} refusées, ${m.statuses.cancelled} annulées`],
+    ["Commandes apportées", share(m.delivered, m.statuses.done), `${m.delivered} sur ${m.statuses.done} remises`],
+    ["Comptes au total", String(users), "depuis le début"],
+  ];
+  return (
+    <div className="mt-6">
+      <p className="text-sm text-ink-soft">30 derniers jours. Le plus important est le premier chiffre : il dit si les gens reviennent.</p>
+      <dl className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {facts.map(([label, value, note]) => (
+          <div key={label} className="panel flex flex-col p-4">
+            <dt className="text-sm">{label}</dt>
+            <dd className="mt-1 text-2xl font-bold">{value}</dd>
+            <dd className="mt-auto pt-1 text-sm text-ink-soft">{note}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <DayBars title="Visites (une par personne et par jour)" days={of("visits")} />
+        <DayBars title="Commandes" days={of("orders")} />
+        <DayBars title="Argent échangé entre étudiants" days={of("revenue")} unit="FCFA" />
+        <DayBars title="Nouveaux comptes" days={of("users")} />
+      </div>
+      <div className="mt-4 grid items-start gap-4 md:grid-cols-3">
+        <Ranking title="Boutiques, par commandes remises" items={m.shops.map((x) => ({ name: x.name, n: x.n, note: formatPrice(x.revenue) }))} />
+        <Ranking title="Produits les plus vendus" items={m.products} />
+        <Ranking title="Rayons, par commandes" items={m.categories.map((x) => ({ name: CATEGORIES.find((c) => c.id === x.name)?.label ?? x.name, n: x.n }))} />
+      </div>
+    </div>
+  );
+}
+
+function Inbox({ list, at, run }: { list: AdminStats["feedback"]; at: number; run: Run }) {
+  if (!list.length) return <p className="mt-6 text-ink-soft">Aucun avis pour l&apos;instant. La boîte est dans le pied de page, le compte et l&apos;espace vendeur.</p>;
+  return (
+    <ul className="mt-2 max-w-3xl divide-y divide-line">
+      {list.map((f) => (
+        <li key={f.id} className={`py-5 ${f.open ? "" : "opacity-70"}`}>
+          <p className="text-sm text-ink-soft">
+            <b className="text-ink">{FEEDBACK[f.kind].label}</b>, {f.author}
+            {f.shop && ` (${f.shop})`}, {ago(f.createdAt, at)}
+          </p>
+          <p className="mt-1 whitespace-pre-line break-words">{f.text}</p>
+          {f.reply && <p className="mt-2 text-sm">Ta réponse : {f.reply}</p>}
+          {f.open && (
+            <div className="mt-3 flex gap-2">
+              <button
+                className="btn btn-navy btn-sm"
+                onClick={() => {
+                  const t = prompt("Ta réponse (la personne sera prévenue) :")?.trim().slice(0, 500);
+                  if (t) void run("admin_feedback", { p_id: f.id, p_reply: t });
+                }}
+              >
+                Répondre
+              </button>
+              <button className="btn btn-ghost btn-sm" onClick={() => run("admin_feedback", { p_id: f.id })}>
+                Classer
+              </button>
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ReviewLine({ r, at, run }: { r: AdminAbuse["reviews"][number]; at: number; run: Run }) {
+  return (
+    <li className="flex flex-wrap items-center gap-3 py-4 text-sm">
+      <div className="min-w-0 flex-1">
+        <p className="flex flex-wrap items-center gap-2">
+          <Stars n={r.rating} />
+          <b>{r.author}</b> sur{" "}
+          <Link href={`/v/${r.slug}`} className="underline">
+            {r.shopName}
+          </Link>
+          , {ago(r.createdAt, at)}
+          {r.reported && <b className="text-bad">Contesté par le vendeur</b>}
+          {r.hidden && <span className="text-ink-soft">(masqué)</span>}
+        </p>
+        {r.comment && <p className="mt-1 break-words">« {r.comment} »</p>}
+        {r.reply && <p className="text-ink-soft">Réponse : {r.reply}</p>}
+        {r.signs.length > 0 && <p className="mt-1 font-semibold">À vérifier : {r.signs.join(", ")}</p>}
+      </div>
+      {(r.reported || r.hidden) && (
+        <button className="btn btn-ghost btn-sm" onClick={() => run("admin_review", { p_order: r.id, p_hidden: false })}>
+          {r.hidden ? "Remettre" : "Garder"}
+        </button>
+      )}
+      {!r.hidden && (
+        <button className="btn btn-ghost btn-sm" onClick={() => run("admin_review", { p_order: r.id, p_hidden: true })}>
+          Masquer
+        </button>
+      )}
+      {r.userId && <Block run={run} id={r.userId} name={r.author} />}
+    </li>
+  );
+}
+
+function Block({ run, id, name }: { run: Run; id: string; name: string }) {
+  return (
+    <button
+      className="btn btn-sm text-bad hover:underline"
+      onClick={() => {
+        const why = ask(`Bloquer ${name} ? Ses commandes en cours s'arrêtent, sa boutique et ses avis disparaissent. Raison :`);
+        if (why) void run("admin_block", { p_user: id, p_blocked: true, p_reason: why });
+      }}
+    >
+      Bloquer
     </button>
   );
 }

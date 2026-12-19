@@ -4,22 +4,23 @@ import Link from "next/link";
 import { useState } from "react";
 import { ImagePlus } from "lucide-react";
 import { UserError, imageUrl, removePhotos, uploadPhoto } from "@/lib/backend";
-import { SHOP_COLORS, formatPhone } from "@/lib/catalog";
+import { SHOP_COLORS, formatPhone, inkOn } from "@/lib/catalog";
 import { shrink, square } from "@/lib/image";
 import { toast, useStore } from "@/lib/store";
-import type { MyShop } from "@/lib/types";
+import type { Delivery, MyShop } from "@/lib/types";
+import { DeliveryFields } from "./DeliveryFields";
 import { ShopLogo } from "./ProductCard";
 
-export type ShopDraft = Pick<MyShop, "shopName" | "firstName" | "promo" | "bio" | "whatsapp" | "color" | "logo" | "cover">;
-const EMPTY: ShopDraft = { shopName: "", firstName: "", promo: "", bio: "", whatsapp: "", color: SHOP_COLORS[0], logo: null, cover: null };
+export type ShopDraft = Pick<MyShop, "shopName" | "firstName" | "promo" | "bio" | "whatsapp" | "color" | "logo" | "cover"> & { delivery: Delivery | null };
+const EMPTY: ShopDraft = { shopName: "", firstName: "", promo: "", bio: "", whatsapp: "", color: SHOP_COLORS[0], logo: null, cover: null, delivery: null };
 
 /** Formulaire de boutique (création et modification) : on remplit, et la boutique se dessine au-dessus. */
-export function ShopForm({ initial, submit, onSubmit }: { initial?: ShopDraft; submit: string; onSubmit: (d: ShopDraft & { terms: boolean }) => Promise<boolean> }) {
+export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; submit: string; onSubmit: (d: ShopDraft & { terms: boolean }) => Promise<boolean> }) {
   const { user } = useStore();
   const [d, setD] = useState<ShopDraft>(() => {
     if (!initial) return EMPTY;
-    const { shopName, firstName, promo, bio, whatsapp, color, logo, cover } = initial;
-    return { shopName, firstName, promo, bio, whatsapp: formatPhone(whatsapp), color, logo, cover };
+    const { shopName, firstName, promo, bio, whatsapp, color, logo, cover, delivery } = initial;
+    return { shopName, firstName, promo, bio, whatsapp: formatPhone(whatsapp), color, logo, cover, delivery: delivery ?? null };
   });
   // Images choisies mais pas encore envoyées.
   const [files, setFiles] = useState<{ logo?: Blob; cover?: Blob }>({});
@@ -27,7 +28,7 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: ShopDraft; s
   const [busy, setBusy] = useState(false);
   const up = (patch: Partial<ShopDraft>) => setD((x) => ({ ...x, ...patch }));
   const phone = d.whatsapp.replace(/\D/g, "");
-  const valid = d.shopName.trim() && d.firstName.trim() && phone.length >= 9 && terms;
+  const valid = d.shopName.trim() && d.firstName.trim() && phone.length >= 9 && terms && (!d.delivery || d.delivery.places.length > 0);
 
   const pick = (kind: "logo" | "cover") => async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -149,8 +150,13 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: ShopDraft; s
               style={{ background: c }}
             />
           ))}
+          <label className={`relative grid h-8 cursor-pointer place-items-center rounded-full border border-line px-3 text-sm ring-offset-2 focus-within:ring-2 ${SHOP_COLORS.includes(d.color) ? "" : "ring-2 ring-ink"}`} style={SHOP_COLORS.includes(d.color) ? undefined : { background: d.color, color: inkOn(d.color) }}>
+            Autre
+            <input type="color" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" aria-label="Choisir une autre couleur" value={d.color} onChange={(e) => up({ color: e.target.value.toLowerCase() })} />
+          </label>
         </div>
       </fieldset>
+      <DeliveryFields value={d.delivery} onChange={(delivery) => up({ delivery })} />
       {!initial && (
         <label className="flex items-start gap-3 text-sm">
           <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-madd" checked={terms} onChange={(e) => setTerms(e.target.checked)} />

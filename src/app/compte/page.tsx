@@ -27,6 +27,7 @@ export default function AccountPage() {
               ["/commandes", "Mes commandes"],
               ["/suivis", "Mes suivis"],
               ["/vendeur", s.shop ? "Ma boutique" : "Ouvrir une boutique"],
+              ["/avis", "Donner mon avis sur le site"],
               ...(u.admin ? [["/admin", "Administration"]] : []),
             ].map(([href, label]) => (
               <li key={href}>

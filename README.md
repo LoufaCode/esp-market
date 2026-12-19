@@ -1,7 +1,7 @@
 # ESP Market — le campus a son marché
 
 Le pont entre ceux qui vendent et ceux qui achètent à l'ESP : tu tapes ce que tu veux, tu vois qui le vend,
-tu commandes sur WhatsApp en un clic. Pas de paiement en ligne, pas de livraison : le rendez-vous et le
+tu commandes sur WhatsApp en un clic. Pas de paiement en ligne, pas de livreur (un vendeur peut proposer d'apporter lui-même) : le rendez-vous et le
 paiement se font entre l'acheteur et le vendeur, main à main.
 
 Direction artistique, logo et prompt pour ChatGPT : [DESIGN.md](DESIGN.md).

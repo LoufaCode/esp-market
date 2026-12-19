@@ -1,5 +1,5 @@
 import { PHOTOS, type PhotoId } from "./photos";
-import type { CategoryId, Order, OrderStatus, Product, Vendor } from "./types";
+import type { CategoryId, FeedbackKind, Order, OrderStatus, Product, Vendor } from "./types";
 
 export const CATEGORIES: { id: CategoryId; label: string; photo: PhotoId }[] = [
   { id: "manger", label: "Manger", photo: "fataya" },
@@ -69,7 +69,22 @@ export const AISLES: { title: string; cat: CategoryId; items: { label: string; q
 export const categoryOf = (id: CategoryId) => CATEGORIES.find((c) => c.id === id)!;
 export const photo = (id: PhotoId) => PHOTOS[id].src;
 
-export const SHOP_COLORS = ["#ff6b1a", "#d6336c", "#1c64f2", "#2e8540", "#7048e8", "#b7791f", "#282828"];
+export const SHOP_COLORS = ["#ff6b1a", "#d63a2f", "#d6336c", "#f48fb1", "#7048e8", "#4c2a85", "#1c64f2", "#0f1a3c", "#0aa2c0", "#0f766e", "#2e8540", "#9ccc3c", "#ffc233", "#b7791f", "#7a4a2b", "#282828"];
+
+/** Texte lisible sur la couleur choisie par le vendeur : blanc ou bleu nuit, le plus contrasté. */
+export function inkOn(color: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(color.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.36 ? "#0f1a3c" : "#ffffff";
+}
+
+export const FEEDBACK: Record<FeedbackKind, { label: string; hint: string }> = {
+  idee: { label: "Une idée", hint: "Ce serait bien si le site pouvait…" },
+  souci: { label: "Un souci", hint: "Sur quelle page ? Qu'est-ce qui s'est passé ?" },
+  bravo: { label: "Un bravo", hint: "Ce que tu aimes sur le site" },
+};
 
 /** On peut vraiment commander : produit, boutique et heure sont bons. */
 export const isLive = (p: Product, v?: Vendor) => p.available && !p.hidden && !p.expired && !!v?.selling && v.status === "active";
@@ -105,7 +120,7 @@ export const orderLines = (o: Order) => o.items.map((i) => `${i.qty} × ${i.name
 
 /** Message de l'acheteur au vendeur. */
 export const orderMessage = (o: Order) =>
-  [`Salut, je viens de commander sur ESP Market (n° ${o.code}) :`, ...o.items.map((i) => `- ${i.qty} × ${i.name}`), `Total : ${formatPrice(o.total)}`, o.pickup && `Retrait : ${o.pickup}`, o.note]
+  [`Salut, je viens de commander sur ESP Market (n° ${o.code}) :`, ...o.items.map((i) => `- ${i.qty} × ${i.name}`), `Total : ${formatPrice(o.total)}`, o.delivery ? `À m'apporter : ${o.pickup}` : o.pickup && `Retrait : ${o.pickup}`, o.note]
     .filter(Boolean)
     .join("\n");
 
@@ -117,6 +132,8 @@ export const STATUS: Record<OrderStatus, { buyer: string; seller: string }> = {
   declined: { buyer: "Refusée", seller: "Refusée" },
   cancelled: { buyer: "Annulée", seller: "Annulée par le client" },
 };
+export const buyerStatus = (o: Order) => (o.delivery && o.status === "ready" ? "Prête, on te l'apporte" : o.delivery && o.status === "done" ? "Reçue" : STATUS[o.status].buyer);
+export const sellerStatus = (o: Order) => (o.delivery && o.status === "ready" ? "Prête, à apporter" : STATUS[o.status].seller);
 export const isOpen = (o: Order) => o.status === "sent" || o.status === "accepted" || o.status === "ready";
 
 export function ago(t: number, at: number) {

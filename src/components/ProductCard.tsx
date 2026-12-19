@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { imageUrl } from "@/lib/backend";
-import { discount, formatUntil, initials, isLive, timeLeft } from "@/lib/catalog";
+import { discount, formatUntil, initials, isLive, timeLeft, inkOn } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import type { Product, Vendor } from "@/lib/types";
 
@@ -33,8 +33,8 @@ export function ShopLogo({ vendor, size = 40 }: { vendor: Pick<Vendor, "shopName
     return <img src={`/boutiques/${vendor.slug}.svg`} alt="" width={size} height={size} className="shrink-0 rounded-[10px]" style={{ width: size, height: size }} />;
   return (
     <span
-      className="grid shrink-0 place-items-center rounded-[10px] font-bold text-white"
-      style={{ width: size, height: size, background: vendor.color, fontSize: size * 0.36 }}
+      className="grid shrink-0 place-items-center rounded-[10px] font-bold"
+      style={{ width: size, height: size, background: vendor.color, color: inkOn(vendor.color), fontSize: size * 0.36 }}
       aria-hidden="true"
     >
       {initials(vendor.shopName)}
@@ -92,6 +92,7 @@ export function ProductCard({ product: p }: { product: Product }) {
       </span>
       <span className="clamp-2 mt-2 text-[15px] leading-snug sm:text-base group-hover:underline">{p.name}</span>
       <span className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
+        {p.priceFrom && <span className="text-sm">Dès</span>}
         <Price value={p.price} className="text-xl leading-tight" />
         {p.unit && <span className="text-xs text-ink-soft">{p.unit}</span>}
         {discount(p) > 0 && <s className="text-xs text-ink-soft">{p.oldPrice!.toLocaleString("fr-FR")}</s>}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
+import { Bike } from "lucide-react";
 import { categoryOf, discount, formatPrice, formatUntil, isLive } from "@/lib/catalog";
 import { actions, useStore } from "@/lib/store";
 import type { Product, Vendor } from "@/lib/types";
@@ -56,10 +57,11 @@ export function ProductView() {
               {v.shopName}
             </Link>
             <Rating vendor={v} />
-            {p.orders >= 3 && <span>{p.orders} commandes cette semaine</span>}
+            {p.orders >= 3 && <span>{p.orders} clients cette semaine</span>}
           </div>
 
           <div className="mt-5 flex flex-wrap items-center gap-x-3">
+            {p.priceFrom && <span>À partir de</span>}
             <Price value={p.price} className="text-4xl" />
             {p.unit && <span className="text-ink-soft">{p.unit}</span>}
             {discount(p) > 0 && <s className="text-ink-soft">{formatPrice(p.oldPrice!)}</s>}
@@ -75,13 +77,16 @@ export function ProductView() {
                 <div className="hidden sm:block">
                   <MainAction product={p} live />
                 </div>
-                <p className="mt-3 text-sm text-ink-soft">Tu paies {v.firstName} en main propre, quand tu récupères.</p>
+                {p.priceFrom && <p className="mt-3 text-sm">Explique ton besoin en commandant. {v.firstName} te donne le prix final avant de commencer.</p>}
+                <p className="mt-3 text-sm text-ink-soft">Tu paies {v.firstName} en main propre, quand tu l&apos;as.</p>
+                <DeliveryLine vendor={v} />
               </>
             ) : (
               <SoldOut product={p} vendor={v} />
             )}
           </div>
 
+          {!!p.options?.length && <p className="mt-5 text-sm"><b>Au choix :</b> {p.options.join(", ")}</p>}
           {p.description && <p className="mt-6 whitespace-pre-line border-t border-line pt-5 leading-relaxed">{p.description}</p>}
 
           <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-5">
@@ -112,6 +117,22 @@ export function ProductView() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Ce que la flemme veut savoir : où, quand, combien. */
+export function DeliveryLine({ vendor: v }: { vendor: Vendor }) {
+  const d = v.delivery;
+  if (!d) return null;
+  return (
+    <p className="mt-3 flex gap-3 rounded-[14px] bg-madd-soft p-3.5 text-sm">
+      <Bike size={22} className="shrink-0" aria-hidden="true" />
+      <span>
+        <b>{v.firstName} te l&apos;apporte</b>, {d.fee ? `${formatPrice(d.fee)} en plus` : "sans frais"}
+        {d.min > 0 && `, à partir de ${formatPrice(d.min)}`}.
+        <span className="block text-ink-soft">{[d.places.join(", "), d.when].filter(Boolean).join(". ")}</span>
+      </span>
+    </p>
   );
 }
 

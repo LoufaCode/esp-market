@@ -26,6 +26,7 @@ function Results() {
   const q = params.get("q") ?? "";
   const cat = params.get("cat") as CategoryId | null;
   const onlyLive = params.get("dispo") === "1";
+  const brought = params.get("apporte") === "1";
   const promo = params.get("promo") === "1";
   const max = Number(params.get("max")) || 0;
   const sort = (params.get("tri") ?? "populaire") as keyof typeof SORTS;
@@ -34,6 +35,7 @@ function Results() {
   let items = q ? search(s, q) : s.products;
   if (cat) items = items.filter((p) => p.category === cat);
   if (onlyLive) items = items.filter((p) => live.get(p.id));
+  if (brought) items = items.filter((p) => s.vendors.find((v) => v.id === p.vendorId)?.delivery);
   if (promo) items = items.filter((p) => discount(p) > 0);
   if (max) items = items.filter((p) => p.price <= max);
   items = [...items].sort(
@@ -41,7 +43,7 @@ function Results() {
       Number(live.get(b.id)) - Number(live.get(a.id)) ||
       (sort === "prix" ? a.price - b.price : sort === "nouveau" ? b.createdAt - a.createdAt : b.orders - a.orders),
   );
-  const title = q ? `« ${q} »` : cat ? CATEGORIES.find((c) => c.id === cat)?.label : onlyLive ? "Dispo maintenant" : promo ? "Promos" : max ? `À moins de ${formatPrice(max)}` : "Tout le catalogue";
+  const title = q ? `« ${q} »` : cat ? CATEGORIES.find((c) => c.id === cat)?.label : onlyLive ? "Dispo maintenant" : brought ? "On te l'apporte" : promo ? "Promos" : max ? `À moins de ${formatPrice(max)}` : "Tout le catalogue";
 
   const set = (key: string, value: string | null) => {
     const u = new URLSearchParams(params.toString());
@@ -61,6 +63,12 @@ function Results() {
             <input type="checkbox" className="h-4 w-4 accent-navy" checked={onlyLive} onChange={() => set("dispo", onlyLive ? null : "1")} />
             Dispo maintenant
           </label>
+          {(brought || s.vendors.some((v) => v.delivery)) && (
+            <label className="flex cursor-pointer items-center gap-2">
+              <input type="checkbox" className="h-4 w-4 accent-navy" checked={brought} onChange={() => set("apporte", brought ? null : "1")} />
+              On me l&apos;apporte
+            </label>
+          )}
           <select aria-label="Trier" className="rounded-lg border border-line bg-white px-2 py-1.5" value={sort} onChange={(e) => set("tri", e.target.value)}>
             {Object.entries(SORTS).map(([k, l]) => (
               <option key={k} value={k}>

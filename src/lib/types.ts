@@ -12,6 +12,8 @@ export type Vendor = {
   /** Chemins dans le stockage, choisis par le vendeur. */
   logo: string | null;
   cover: string | null;
+  /** « J'apporte » : absent si tout se passe en rendez-vous. */
+  delivery?: Delivery | null;
   /** Interrupteur « je vends aujourd'hui ». */
   selling: boolean;
   status: "pending" | "active" | "suspended";
@@ -23,6 +25,8 @@ export type Vendor = {
   sales: number;
   createdAt: number;
 };
+
+export type Delivery = { places: string[]; when: string; fee: number; min: number };
 
 export type Product = {
   id: string;
@@ -37,6 +41,10 @@ export type Product = {
   /** Chemins dans le stockage, ou adresses complètes. La première est la photo principale. */
   images: string[];
   description: string;
+  /** Tailles, goûts… L'acheteur en choisit une. */
+  options?: string[];
+  /** Service au devis : le prix est un point de départ. */
+  priceFrom?: boolean;
   available: boolean;
   /** « 14:00 » : en vente chaque jour jusqu'à cette heure. */
   until: string | null;
@@ -62,6 +70,9 @@ export type Order = {
   status: OrderStatus;
   total: number;
   pickup: string;
+  delivery?: boolean;
+  /** Frais pour apporter, déjà compris dans le total. */
+  fee?: number;
   note: string;
   reason: string | null;
   createdAt: number;
@@ -91,7 +102,33 @@ export type Mine = {
   shopOrders: Order[];
 };
 
-export type Review = { id: string; author: string; rating: number; comment: string; createdAt: number };
+export type Review = { id: string; author: string; rating: number; comment: string; reply: string | null; createdAt: number };
+export type ShopReview = Review & { reported: boolean; hidden: boolean; code: string };
+
+export type AdminAbuse = {
+  /** `signs` : des indices de faux avis, pas des preuves. */
+  reviews: (Review & { reported: boolean; hidden: boolean; userId: string | null; shopName: string; slug: string; signs: string[] })[];
+  buyers: { id: string; userId: string; name: string; phone: string; details: string; shopName: string; code: string; times: number; createdAt: number }[];
+  blocked: { id: string; name: string; phone: string | null }[];
+};
+
+export type FeedbackKind = "idee" | "souci" | "bravo";
+export type Feedback = { id: number; kind: FeedbackKind; text: string; reply: string | null; open: boolean; createdAt: number };
+
+export type ShopStats = { days: { day: string; views: number; orders: number; revenue: number }[]; top: { name: string; n: number }[]; again: number };
+
+export type AdminStats = {
+  days: { day: string; visits: number; users: number; orders: number; revenue: number }[];
+  /** Sur 30 jours : clients servis, et ceux qui sont revenus commander. */
+  buyers: number;
+  again: number;
+  delivered: number;
+  statuses: Record<"done" | "open" | "declined" | "cancelled", number>;
+  shops: { name: string; n: number; revenue: number }[];
+  products: { name: string; n: number }[];
+  categories: { name: CategoryId; n: number }[];
+  feedback: (Feedback & { author: string; shop: string | null })[];
+};
 
 export type AdminState = {
   stats: Record<"visitors" | "previous" | "returning" | "buyers" | "orders" | "done" | "lost" | "revenue" | "users", number>;

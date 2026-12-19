@@ -98,6 +98,7 @@ S'il n'a rien à dire sur un écran, il n'y est pas.
 | Urgence | « Jusqu'à 14 h » seulement si le vendeur l'a fixé |
 | Preuve sociale | Commandes de la semaine et avis, uniquement sur des commandes récupérées |
 | Ancrage | Prix barré seulement pour une vraie promo |
+| Moins d'effort | « On te l'apporte » quand le vendeur se déplace, frais affichés avant d'envoyer |
 | Facilité | Commander à nouveau en un geste |
 | Retour | Alerte quand un produit revient, boutiques suivies, produits déjà vus |
 

@@ -136,7 +136,8 @@ test("suivi : chacun ses gestes, et l'avis seulement après la remise", async ()
   await rpc(BABA, "add_review", { p_order: o, p_rating: 4, p_comment: "Frais" });
   await rpc(BABA, "add_review", { p_order: o, p_rating: 5, p_comment: "Très frais" });
   const v = (await rpc(null, "catalog")).vendors[0];
-  assert.deepEqual([Number(v.rating), v.ratings, v.sales], [5, 1, 1]);
+  // Une seule personne : l'avis se lit, mais pas encore de note.
+  assert.deepEqual([v.rating, v.ratings, v.sales], [null, 1, 1]);
   assert.equal((await rpc(null, "shop_reviews", { p_shop: awaShop }))[0].author, "Baba");
 });
 
@@ -227,4 +228,137 @@ test("compte bloqué, puis suppression de compte sans laisser de numéro", async
 test("les nouveaux rayons sont acceptés, un rayon inconnu est refusé", async () => {
   for (const category of ["chaussures", "beaute", "maison"]) await rpc(AWA, "save_product", { p: product(AWA, { name: `Essai ${category}`, category }) });
   await assert.rejects(rpc(AWA, "save_product", { p: product(AWA, { category: "armes" }) }));
+});
+
+test("« J'apporte » : frais, minimum et lieu vérifiés par la base", async () => {
+  const buyer = id(5);
+  await db.query("insert into auth.users values ($1, $2)", [buyer, JSON.stringify({ given_name: "Dior" })]);
+  const base = { ...shop("Madd & Cô", "770000001") };
+  const it = [{ id: fataya, qty: 1 }];
+  await refused(rpc(buyer, "place_order", order(awaShop, it, { p_delivery: true, p_pickup: "Bloc A" })), /n'apporte plus/);
+  await refused(rpc(AWA, "save_shop", { p: { ...base, delivery: { places: ["  "], when: "", fee: 0, min: 0 } } }), /au moins un endroit/);
+  await refused(rpc(AWA, "save_shop", { p: { ...base, delivery: { places: ["Bloc A"], when: "", fee: -5, min: 0 } } }), /check constraint/);
+  await rpc(AWA, "save_shop", { p: { ...base, delivery: { places: [" Bloc  A ", "Cité", "Bloc A"], when: "Pause de 10 h", fee: 100, min: 200 } } });
+  assert.deepEqual((await rpc(null, "catalog")).vendors.find((v) => v.id === awaShop).delivery, { places: ["Bloc A", "Cité"], when: "Pause de 10 h", fee: 100, min: 200 });
+  await refused(rpc(buyer, "place_order", order(awaShop, it, { p_delivery: true, p_pickup: "Bloc A" })), /à partir de 200/);
+  await refused(rpc(buyer, "place_order", order(awaShop, [{ id: fataya, qty: 2 }], { p_delivery: true })), /où on te/);
+  const o = await rpc(buyer, "place_order", order(awaShop, [{ id: fataya, qty: 2 }], { p_delivery: true, p_pickup: "Bloc A, salle 12" }));
+  assert.deepEqual([o.total, o.fee, o.delivery], [300, 100, true]);
+  for (const st of ["accepted", "ready"]) await rpc(AWA, "set_order_status", { p_order: o.id, p_status: st });
+  assert.match((await rpc(buyer, "my_state")).notices[0].title, /arrive avec/);
+  await rpc(buyer, "set_order_status", { p_order: o.id, p_status: "done" });
+  // Un ancien onglet n'envoie pas le réglage : il reste.
+  await rpc(AWA, "save_shop", { p: base });
+  assert.equal((await rpc(AWA, "my_state")).shop.delivery.fee, 100);
+  await rpc(AWA, "save_shop", { p: { ...base, delivery: null } });
+  assert.equal((await rpc(AWA, "my_state")).shop.delivery, null);
+  // Sans l'option, pas de frais.
+  assert.equal((await rpc(buyer, "place_order", order(awaShop, it))).total, 100);
+});
+
+test("options d'un produit : obligatoires, connues, et deux tailles dans la même commande", async () => {
+  const p = await rpc(AWA, "save_product", { p: product(AWA, { name: "Baskets", category: "chaussures", price: 5000, stock: 3, options: ["41", "42", "42", " "] }) });
+  assert.deepEqual((await rpc(null, "catalog")).products.find((x) => x.id === p).options, ["41", "42"]);
+  await refused(rpc(id(5), "place_order", order(awaShop, [{ id: p, qty: 1 }])), /Choisis une option/);
+  await refused(rpc(id(5), "place_order", order(awaShop, [{ id: p, qty: 1, option: "60" }])), /Choisis une option/);
+  await refused(rpc(id(5), "place_order", order(awaShop, [{ id: p, qty: 2, option: "41" }, { id: p, qty: 2, option: "42" }])), /Il ne reste que 1/);
+  const o = await rpc(id(5), "place_order", order(awaShop, [{ id: p, qty: 1, option: "41" }, { id: p, qty: 2, option: "42" }]));
+  assert.deepEqual(o.items.map((i) => i.name), ["Baskets (41)", "Baskets (42)"]);
+  assert.equal(o.total, 15000);
+});
+
+test("boîte à avis : l'admin lit et répond, chacun ne voit que les siens", async () => {
+  await rpc(id(5), "send_feedback", { p_kind: "idee", p_text: "Un mode sombre ?" });
+  await refused(rpc(id(5), "send_feedback", { p_kind: "idee", p_text: " a " }), /quelques mots/);
+  await refused(rpc(id(5), "admin_stats"), /Réservé/);
+  await refused(rpc(null, "send_feedback", { p_kind: "idee", p_text: "coucou" }), /permission denied/);
+  const f = (await rpc(ADMIN, "admin_stats")).feedback[0];
+  assert.deepEqual([f.text, f.author, f.open], ["Un mode sombre ?", "Baba Sarr", true]);
+  await refused(rpc(id(5), "admin_feedback", { p_id: f.id, p_reply: "x" }), /Réservé/);
+  await rpc(ADMIN, "admin_feedback", { p_id: f.id, p_reply: "Bonne idée" });
+  assert.equal((await rpc(id(5), "my_feedback"))[0].reply, "Bonne idée");
+  assert.equal((await rpc(AWA, "my_feedback")).length, 0);
+  assert.match((await rpc(id(5), "my_state")).notices[0].title, /répondu/);
+  for (let i = 0; i < 4; i++) await rpc(id(5), "send_feedback", { p_kind: "bravo", p_text: "Super" });
+  await refused(rpc(id(5), "send_feedback", { p_kind: "bravo", p_text: "Encore" }), /Cinq/);
+});
+
+test("chiffres : 30 jours, sans trou, et le vendeur ne voit que sa boutique", async () => {
+  const a = await rpc(ADMIN, "admin_stats");
+  assert.equal(a.days.length, 30);
+  assert.equal(a.days[29].visits, 2);
+  assert.equal(a.delivered, 1);
+  const s = await rpc(AWA, "shop_stats");
+  assert.equal(s.days.length, 30);
+  assert.equal(s.days.reduce((n, d) => n + d.revenue, 0), 1000);
+  assert.equal(s.top[0].name, "Fataya");
+  await refused(rpc(id(5), "shop_stats"), /Ouvre d'abord/);
+});
+
+const X = "00000000-0000-4000-8000-00000000a030";
+const Y = "00000000-0000-4000-8000-00000000a031";
+
+test("faux avis : une voix par personne, pas de note avant trois clients, réponse et contestation", async () => {
+  const shopOf = async () => (await rpc(null, "catalog")).vendors.find((v) => v.id === awaShop);
+  const buy = async (who, n) => {
+    const o = await rpc(who, "place_order", order(awaShop, [{ id: fataya, qty: 1 }], { p_phone: `77200000${n}` }));
+    await rpc(AWA, "set_order_status", { p_order: o.id, p_status: "accepted" });
+    await rpc(who, "set_order_status", { p_order: o.id, p_status: "done" });
+    return o.id;
+  };
+  await db.query("delete from public.reviews");
+  await db.query("update public.orders set status = 'done' where status = 'sent'");
+  for (const i of [1, 2, 3]) await rpc(id(5), "add_review", { p_order: await buy(id(5), i), p_rating: 5 });
+  assert.deepEqual([(await shopOf()).rating, (await shopOf()).ratings], [null, 1]);
+  const people = [X, Y];
+  for (const u of people) await db.query("insert into auth.users values ($1, $2)", [u, JSON.stringify({ given_name: "Test" })]);
+  const bad = await buy(people[0], 4);
+  await rpc(people[0], "add_review", { p_order: bad, p_rating: 1, p_comment: "nul" });
+  await rpc(people[1], "add_review", { p_order: await buy(people[1], 5), p_rating: 3 });
+  assert.deepEqual([Number((await shopOf()).rating), (await shopOf()).ratings], [3, 3]);
+  // Le vendeur répond et conteste, mais ne masque pas. Un autre vendeur ou l'acheteur n'y touche pas.
+  await rpc(AWA, "answer_review", { p_order: bad, p_reply: "Désolée" });
+  await rpc(AWA, "answer_review", { p_order: bad, p_report: true });
+  await refused(rpc(people[0], "answer_review", { p_order: bad, p_reply: "x" }), /Ouvre d'abord/);
+  await refused(rpc(AWA, "admin_review", { p_order: bad, p_hidden: true }), /Réservé/);
+  const seen = (await rpc(ADMIN, "admin_abuse")).reviews[0];
+  assert.deepEqual([seen.id, seen.reply, seen.reported], [bad, "Désolée", true]);
+  assert.ok(seen.signs.includes("compte créé le jour de la commande"));
+  await rpc(ADMIN, "admin_review", { p_order: bad, p_hidden: true });
+  assert.equal((await rpc(null, "shop_reviews", { p_shop: awaShop })).some((r) => r.id === bad), false);
+  // Réécrire un avis masqué ne le fait pas revenir.
+  await rpc(people[0], "add_review", { p_order: bad, p_rating: 1, p_comment: "encore" });
+  assert.equal((await rpc(null, "shop_reviews", { p_shop: awaShop })).some((r) => r.id === bad), false);
+});
+
+test("triche à la commande : numéro du vendeur, prix monté en douce", async () => {
+  const it = [{ id: fataya, qty: 1 }];
+  await refused(rpc(X, "place_order", order(awaShop, it, { p_phone: "770000001" })), /numéro du vendeur/);
+  await refused(rpc(X, "place_order", order(awaShop, it, { p_total: 99 })), /prix vient de changer/);
+});
+
+test("faux client : signalé, bloqué, et tout s'arrête", async () => {
+  const o = await rpc(Y, "place_order", order(awaShop, [{ id: fataya, qty: 1 }], { p_total: 100 }));
+  await refused(rpc(X, "report_buyer", { p_order: o.id, p_details: "faux" }), /Ouvre d'abord/);
+  await rpc(AWA, "report_buyer", { p_order: o.id, p_details: "Il ne répond jamais" });
+  await refused(rpc(AWA, "admin_block", { p_user: Y, p_blocked: true, p_reason: "faux" }), /Réservé/);
+  await refused(rpc(ADMIN, "admin_block", { p_user: ADMIN, p_blocked: true, p_reason: "faux" }), /admin ne se bloque/);
+  const b = (await rpc(ADMIN, "admin_abuse")).buyers[0];
+  assert.deepEqual([b.userId, b.details], [Y, "Il ne répond jamais"]);
+  await rpc(Y, "set_order_status", { p_order: o.id, p_status: "cancelled" });
+  await refused(rpc(Y, "delete_account"), /signalement est en cours/);
+  await rpc(ADMIN, "admin_block", { p_user: Y, p_blocked: true, p_reason: "Faux client" });
+  await refused(rpc(Y, "place_order", order(awaShop, [{ id: fataya, qty: 1 }])), /bloqué/);
+  assert.equal((await rpc(ADMIN, "admin_abuse")).buyers.length, 0);
+  // Un vendeur bloqué : sa boutique disparaît aussi.
+  await rpc(ADMIN, "admin_block", { p_user: AWA, p_blocked: true, p_reason: "Arnaque" });
+  assert.equal((await rpc(null, "catalog")).vendors.some((v) => v.id === awaShop), false);
+});
+
+test("robot : le compteur de visites a un plafond", async () => {
+  await db.query("insert into public.visits (visitor) select gen_random_uuid() from generate_series(1, 5000)");
+  const n = async () => Number((await db.query("select count(*) as n from public.visits")).rows[0].n);
+  const before = await n();
+  await rpc(null, "track", { p_visitor: X, p_product: fataya });
+  assert.equal(await n(), before);
 });

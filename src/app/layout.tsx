@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Suspense } from "react";
 import { BottomNav, Header, HeaderShell } from "@/components/Chrome";
-import { Consent } from "@/components/Consent";
 import { Footer } from "@/components/Footer";
 import { OrderSheet } from "@/components/OrderSheet";
 import { StoreProvider, Track } from "@/components/StoreProvider";
@@ -30,7 +29,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <main className="flex-1">{children}</main>
           <Suspense>
             <Footer />
-            <Consent />
             <BottomNav />
             <OrderSheet />
             <Toasts />

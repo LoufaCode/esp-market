@@ -53,6 +53,16 @@ async function seed() {
   }
   for (const [i, w] of WISHES.entries()) for (let j = 0; j < 4 - i; j++) await callRpc(db, uuid(100 + j), "add_wish", { p_text: w });
   for (let j = 0; j < 12; j++) await callRpc(db, uuid(100 + j), "toggle_follow", { p_shop: uuid(200 + (j % 4)) });
+  // De quoi regarder « J'apporte », les choix, les avis et les courbes.
+  await db.query(`update shops set delivers = true, delivery_places = '{Salles de cours,Bibliothèque,Cité}', delivery_when = 'Pauses de 10 h et de 13 h', delivery_fee = 100, delivery_min = 300 where slug = 'madd-and-co'`);
+  await db.query(`update shops set delivers = true, delivery_places = '{Bloc A,Labos}' where slug = 'cafe-touba-cheikh' or slug = 'chez-mame'`);
+  await db.query(`update products set options = '{38,39,40,41,42,43,44}' where name = 'Baskets rouges'`);
+  for (let i = 0; i < 30; i++) for (let j = 0; j < 6 + ((i * 7) % 19) + (29 - i); j++) await db.query("insert into visits (day, visitor) values (current_date - $1::int, gen_random_uuid())", [i]);
+  for (let i = 0; i < 20; i++) for (let j = 0; j < (i * 5) % 9; j++) await db.query("insert into product_views (day, product_id, visitor) values (current_date - $1::int, $2, gen_random_uuid())", [i, uuid(300 + (j % 4))]);
+  await db.query(`update products set price_from = true where name = 'Cours de RDM'`);
+  await db.query(`update reviews set reported = true where order_id in (select order_id from reviews where comment <> '' limit 1)`);
+  await callRpc(db, uuid(2), "send_feedback", { p_kind: "idee", p_text: "Ce serait bien de pouvoir payer avec Wave." });
+  await callRpc(db, uuid(10), "send_feedback", { p_kind: "souci", p_text: "Ma photo de couverture est un peu coupée sur téléphone." });
   return db;
 }
 

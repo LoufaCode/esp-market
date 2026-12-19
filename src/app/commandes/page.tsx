@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Star } from "lucide-react";
-import { STATUS, ago, formatPrice, isLive, isOpen, orderMessage, wa } from "@/lib/catalog";
+import { ago, buyerStatus, formatPrice, isLive, isOpen, orderMessage, wa } from "@/lib/catalog";
 import { act, actions, useStore } from "@/lib/store";
 import { Gate } from "@/components/Gate";
 import { Jaay } from "@/components/Jaay";
@@ -64,7 +64,7 @@ function OpenOrder({ order: o }: { order: Order }) {
         {/* Le moment où Jaay sert vraiment : il te la tend. */}
         {o.status === "ready" && <Jaay pose="sac" className="w-20 shrink-0 sm:w-24" />}
         <div className="min-w-0 flex-1">
-          <p className="text-xl font-bold">{STATUS[o.status].buyer}</p>
+          <p className="text-xl font-bold">{buyerStatus(o)}</p>
           <p className="text-sm text-ink-soft">
             {o.shopName}, n° {o.code}, {ago(o.createdAt, at)}
           </p>
@@ -79,11 +79,16 @@ function OpenOrder({ order: o }: { order: Order }) {
         ))}
       </div>
       <Items order={o} />
-      {o.pickup && <p className="mt-3 text-sm">Retrait : {o.pickup}</p>}
+      {o.pickup && (
+        <p className="mt-3 text-sm">
+          {o.delivery ? `On te l'apporte : ${o.pickup}` : `Retrait : ${o.pickup}`}
+          {!!o.fee && <span className="text-ink-soft"> ({formatPrice(o.fee)} de frais compris)</span>}
+        </p>
+      )}
       <div className="mt-4 flex flex-wrap gap-2">
         {o.status !== "sent" && (
           <button className="btn btn-madd" onClick={() => act("set_order_status", { p_order: o.id, p_status: "done" })}>
-            J&apos;ai récupéré
+            {o.delivery ? "Je l'ai reçue" : "J'ai récupéré"}
           </button>
         )}
         <a href={wa(o.phone, o.status === "sent" ? orderMessage(o) : `Salut, c'est pour ma commande n° ${o.code} sur ESP Market.`)} target="_blank" rel="noreferrer" className="btn btn-ghost">
@@ -126,7 +131,7 @@ function PastOrder({ order: o }: { order: Order }) {
       <div className="flex items-baseline justify-between gap-4">
         <p className="font-semibold">{o.shopName}</p>
         <p className="text-sm text-ink-soft">
-          {STATUS[o.status].buyer}, {ago(o.createdAt, s.at)}
+          {buyerStatus(o)}, {ago(o.createdAt, s.at)}
         </p>
       </div>
       {o.reason && <p className="mt-1 text-sm">Raison : {o.reason}</p>}

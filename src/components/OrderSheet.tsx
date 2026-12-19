@@ -49,19 +49,34 @@ export function OrderSheet() {
 
 function Sheet({ start, vendor: v, products, user }: { start: Ordering; vendor: Vendor; products: Product[]; user: User | null }) {
   const shop = products.filter((p) => p.vendorId === v.id && isLive(p, v));
-  const [qty, setQty] = useState<Record<string, number>>(start.qty ?? { [start.productId]: 1 });
+  const [qty, setQty] = useState<Record<string, number>>(start.qty ?? (products.find((p) => p.id === start.productId)?.options?.length ? {} : { [start.productId]: 1 }));
   const [name, setName] = useState(user?.name ?? "");
   const [phone, setPhone] = useState(user?.phone ? formatPhone(user.phone) : "");
   const [pickup, setPickup] = useState(start.pickup ?? "");
+  const d = v.delivery;
+  // Sans frais, la plupart des gens préfèrent qu'on vienne à eux. Avec des frais, c'est à eux de le demander.
+  const [place, setPlace] = useState<string | null>(start.place !== undefined ? start.place : d && !d.fee && !d.min ? d.places[0] : null);
+  const brought = !!d && place !== null;
   const [note, setNote] = useState(start.note ?? "");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<Order | null>(null);
 
-  const chosen = shop.filter((p) => (qty[p.id] ?? 0) > 0);
-  const [first] = useState(() => new Set(Object.keys(start.qty ?? { [start.productId]: 1 })));
+  // Une ligne par choix : « produit » ou « produit|taille ».
+  const chosen = shop.flatMap((p) => (p.options?.length ? p.options : [""]).map((option) => ({ p, option, n: qty[keyOf(p, option)] ?? 0 }))).filter((x) => x.n > 0);
+  const [first] = useState(() => new Set([start.productId, ...Object.keys(start.qty ?? {}).map((k) => k.split("|")[0])]));
   const others = shop.filter((p) => !first.has(p.id));
-  const total = chosen.reduce((n, p) => n + p.price * qty[p.id], 0);
-  const change = (p: Product, d: number) => setQty((q) => ({ ...q, [p.id]: Math.max(0, Math.min(p.stock ?? 100, 100, (q[p.id] ?? 0) + d)) }));
+  const total = chosen.reduce((n, x) => n + x.p.price * x.n, 0);
+  const due = total + (brought && total ? d.fee : 0);
+  const quote = chosen.some((x) => x.p.priceFrom);
+  const service = chosen.length > 0 && chosen.every((x) => x.p.category === "services");
+  const short = brought && total < d.min ? d.min - total : 0;
+  const missing = shop.find((p) => p.id === start.productId && p.options?.length && !chosen.some((x) => x.p.id === p.id));
+  const change = (p: Product, option: string, by: number) =>
+    setQty((q) => {
+      const k = keyOf(p, option);
+      const others = Object.entries(q).reduce((n, [x, m]) => (x !== k && x.split("|")[0] === p.id ? n + m : n), 0);
+      return { ...q, [k]: Math.max(0, Math.min((p.stock ?? 100) - others, 100, (q[k] ?? 0) + by)) };
+    });
 
   if (sent)
     return (
@@ -86,16 +101,18 @@ function Sheet({ start, vendor: v, products, user }: { start: Ordering; vendor: 
       onSubmit={async (e) => {
         e.preventDefault();
         if (!user) {
-          sessionStorage.setItem(DRAFT, JSON.stringify({ productId: start.productId, qty, pickup, note } satisfies Ordering));
+          sessionStorage.setItem(DRAFT, JSON.stringify({ productId: start.productId, qty, pickup, note, place } satisfies Ordering));
           return askLogin();
         }
         setBusy(true);
         const r = await act<Order>("place_order", {
           p_shop: v.id,
-          p_items: chosen.map((p) => ({ id: p.id, qty: qty[p.id] })),
+          p_items: chosen.map((x) => ({ id: x.p.id, qty: x.n, ...(x.option && { option: x.option }) })),
           p_name: name,
           p_phone: phone,
-          p_pickup: pickup,
+          p_pickup: brought ? `${place}, ${pickup.trim()}`.replace(/, $/, "") : pickup,
+          ...(brought && { p_delivery: true }),
+          p_total: due,
           p_note: note,
         });
         setBusy(false);
@@ -115,26 +132,57 @@ function Sheet({ start, vendor: v, products, user }: { start: Ordering; vendor: 
       <div className="flex-1 px-5 pb-6">
         <ul className="divide-y divide-line">
           {shop.filter((p) => first.has(p.id)).map((p) => (
-            <Line key={p.id} p={p} n={qty[p.id] ?? 0} change={change} />
+            <Line key={p.id} p={p} qty={qty} change={change} />
           ))}
         </ul>
         {others.length > 0 && (
-          <details className="border-t border-line" open={others.some((p) => qty[p.id])}>
+          <details className="border-t border-line" open={others.some((p) => chosen.some((x) => x.p.id === p.id))}>
             <summary className="cursor-pointer py-3 text-sm font-medium">Ajouter autre chose de la boutique</summary>
             <ul className="divide-y divide-line">
               {others.map((p) => (
-                <Line key={p.id} p={p} n={qty[p.id] ?? 0} change={change} />
+                <Line key={p.id} p={p} qty={qty} change={change} />
               ))}
             </ul>
           </details>
         )}
 
         <div className="mt-5 grid gap-4">
-          <Field label="Tu récupères quand et où ?">
-            <input className="field" maxLength={60} value={pickup} onChange={(e) => setPickup(e.target.value)} placeholder="12 h 15, devant la bibliothèque" />
-          </Field>
-          <Field label="Une précision ? (facultatif)">
-            <input className="field" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Sans piment" />
+          {d && (
+            <fieldset className="grid grid-cols-2 gap-2">
+              <legend className="mb-1.5 text-sm font-medium">Comment tu la reçois ?</legend>
+              {[
+                { on: true, title: "On me l'apporte", sub: d.fee ? `+ ${formatPrice(d.fee)}` : "Sans frais" },
+                { on: false, title: "Je passe la prendre", sub: "Sans frais" },
+              ].map((x) => (
+                <label key={x.title} className={`cursor-pointer rounded-[10px] border-2 p-3 text-sm focus-within:outline-2 ${brought === x.on ? "border-navy bg-page" : "border-line"}`}>
+                  <input type="radio" name="reception" className="sr-only" checked={brought === x.on} onChange={() => setPlace(x.on ? (place ?? d.places[0]) : null)} />
+                  <span className="block font-semibold">{x.title}</span>
+                  <span className="text-ink-soft">{x.sub}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
+          {brought ? (
+            <>
+              <Field label="Où ?">
+                <select className="field" value={place} onChange={(e) => setPlace(e.target.value)}>
+                  {d.places.map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+              </Field>
+              <Field label={`Salle et heure${d.when ? ` (${v.firstName} passe : ${d.when})` : ""}`}>
+                <input className="field" required minLength={3} maxLength={70} value={pickup} onChange={(e) => setPickup(e.target.value)} placeholder="Salle 12, à la pause de 10 h" />
+              </Field>
+              {short > 0 && <p className="text-sm text-bad">{v.firstName} apporte à partir de {formatPrice(d.min)} : encore {formatPrice(short)}.</p>}
+            </>
+          ) : (
+            <Field label={service ? "Pour quand, et comment on te le rend ?" : "Tu récupères quand et où ?"}>
+              <input className="field" maxLength={60} value={pickup} onChange={(e) => setPickup(e.target.value)} placeholder={service ? "Vendredi, sur WhatsApp" : "12 h 15, devant la bibliothèque"} />
+            </Field>
+          )}
+          <Field label={service ? "Explique ce que tu veux" : "Une précision ? (facultatif)"}>
+            <input className="field" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder={service ? "Une affiche A3 pour notre tournoi, samedi 10" : "Sans piment"} />
           </Field>
           {user && (
             <div className="grid grid-cols-2 gap-3">
@@ -151,11 +199,12 @@ function Sheet({ start, vendor: v, products, user }: { start: Ordering; vendor: 
 
       <div className="sticky bottom-0 border-t border-line bg-white px-5 py-4">
         <div className="mb-3 flex items-baseline justify-between">
-          <span className="text-sm text-ink-soft">À payer en main propre</span>
-          <span className="text-xl font-bold">{formatPrice(total)}</span>
+          <span className="text-sm text-ink-soft">À payer en main propre{brought && d.fee ? `, dont ${formatPrice(d.fee)} pour l'apporter` : ""}</span>
+          <span className="shrink-0 text-xl font-bold">{quote && "dès "}
+            {formatPrice(due)}</span>
         </div>
-        <button className="btn btn-madd w-full py-3.5" disabled={!chosen.length || busy}>
-          {busy ? "Envoi…" : user ? "Envoyer la commande" : "Se connecter et commander"}
+        <button className="btn btn-madd w-full py-3.5" disabled={!chosen.length || !!missing || short > 0 || busy}>
+          {busy ? "Envoi…" : missing ? "Choisis d'abord une option" : user ? "Envoyer la commande" : "Se connecter et commander"}
         </button>
         <p className="mt-2.5 text-center text-xs text-ink-soft">
           Ne paie qu&apos;avec le produit en main.{" "}
@@ -168,10 +217,16 @@ function Sheet({ start, vendor: v, products, user }: { start: Ordering; vendor: 
   );
 }
 
-function Line({ p, n, change }: { p: Product; n: number; change: (p: Product, d: number) => void }) {
+const keyOf = (p: Product, option: string) => (option ? `${p.id}|${option}` : p.id);
+
+function Line({ p, qty, change }: { p: Product; qty: Record<string, number>; change: (p: Product, option: string, by: number) => void }) {
+  const [option, setOption] = useState(p.options?.find((x) => qty[keyOf(p, x)]) ?? "");
+  const need = !!p.options?.length && !option;
+  const n = qty[keyOf(p, option)] ?? 0;
+  const left = (p.stock ?? 100) - Object.entries(qty).reduce((t, [k, m]) => (k.split("|")[0] === p.id ? t + m : t), 0);
   const b = "grid h-9 w-9 place-items-center rounded-lg hover:bg-page disabled:opacity-30";
   return (
-    <li className="flex items-center gap-3 py-3">
+    <li className="flex flex-wrap items-center gap-3 py-3">
       <ProductImage src={p.images[0]} className="h-14 w-14 shrink-0 rounded-lg" />
       <span className="min-w-0 flex-1 text-sm">
         <span className="block truncate font-medium">{p.name}</span>
@@ -181,14 +236,37 @@ function Line({ p, n, change }: { p: Product; n: number; change: (p: Product, d:
         {p.stock !== null && p.stock <= 5 && <span className="block text-xs text-bad">Plus que {p.stock}</span>}
       </span>
       <span className="flex items-center">
-        <button type="button" className={b} disabled={!n} onClick={() => change(p, -1)} aria-label={`Moins de ${p.name}`}>
+        <button type="button" className={b} disabled={!n} onClick={() => change(p, option, -1)} aria-label={`Moins de ${p.name}`}>
           <Minus size={17} />
         </button>
         <span className="w-7 text-center font-semibold tabular-nums">{n}</span>
-        <button type="button" className={b} disabled={n >= (p.stock ?? 100)} onClick={() => change(p, 1)} aria-label={`Plus de ${p.name}`}>
+        <button type="button" className={b} disabled={need || left <= 0} onClick={() => change(p, option, 1)} aria-label={`Plus de ${p.name}`}>
           <Plus size={17} />
         </button>
       </span>
+      {!!p.options?.length && (
+        <span className="flex w-full flex-wrap gap-2" role="group" aria-label={`Choix pour ${p.name}`}>
+          {p.options.map((x) => {
+            return (
+              <button
+                type="button"
+                key={x}
+                aria-pressed={option === x}
+                className={`rounded-lg border-2 px-3 py-1.5 text-sm font-medium ${option === x ? "border-navy bg-page" : "border-line"}`}
+                onClick={() => {
+                  // Changer d'avis déplace la quantité sur le nouveau choix.
+                  if (option) change(p, option, -n);
+                  if (option !== x) change(p, x, n || 1);
+                  else change(p, x, n);
+                  setOption(x);
+                }}
+              >
+                {x}
+              </button>
+            );
+          })}
+        </span>
+      )}
     </li>
   );
 }

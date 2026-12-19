@@ -7,4 +7,4 @@ export const EDITOR = {
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() ?? "",
   phone: process.env.NEXT_PUBLIC_CONTACT_PHONE?.trim() ?? "",
 };
-export const UPDATED = "18 décembre 2026";
+export const UPDATED = "19 décembre 2026";

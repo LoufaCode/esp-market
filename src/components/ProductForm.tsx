@@ -8,6 +8,7 @@ import { CATEGORIES } from "@/lib/catalog";
 import { shrink } from "@/lib/image";
 import { act, toast, useStore } from "@/lib/store";
 import type { CategoryId, Product } from "@/lib/types";
+import { ChipInput } from "./DeliveryFields";
 import { ProductImage } from "./ProductCard";
 import { Field } from "./ShopForm";
 import { Toggle } from "./Toggle";
@@ -26,6 +27,8 @@ export function ProductForm({ product }: { product?: Product }) {
     oldPrice: product?.oldPrice ? String(product.oldPrice) : "",
     category: (product?.category ?? "manger") as CategoryId,
     description: product?.description ?? "",
+    priceFrom: product?.priceFrom ?? false,
+    options: product?.options ?? ([] as string[]),
     available: product?.available ?? true,
     until: product?.until ?? "",
     stock: product?.stock != null ? String(product.stock) : "",
@@ -34,6 +37,7 @@ export function ProductForm({ product }: { product?: Product }) {
   const price = Number(d.price);
   const old = Number(d.oldPrice);
   const badOld = !!d.oldPrice && old <= price;
+  const service = d.category === "services" || d.category === "impression";
   const valid = d.name.trim().length >= 2 && price >= 5 && pics.length > 0 && !badOld;
 
   const pick = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -64,6 +68,8 @@ export function ProductForm({ product }: { product?: Product }) {
           category: d.category,
           images,
           description: d.description,
+          options: d.options,
+          priceFrom: d.priceFrom,
           available: d.available,
           until: d.until || null,
           stock: d.stock === "" ? null : Number(d.stock),
@@ -105,12 +111,12 @@ export function ProductForm({ product }: { product?: Product }) {
             </label>
           )}
         </div>
-        <p className="mt-3 text-sm text-ink-soft">Près d&apos;une fenêtre, sur un fond uni : c&apos;est ce qui fait vendre. Quatre photos au plus.</p>
+        <p className="mt-3 text-sm text-ink-soft">{service ? "Montre ce que tu as déjà fait : c'est ce qui rassure." : "Près d'une fenêtre, sur un fond uni : c'est ce qui fait vendre."} Quatre photos au plus.</p>
       </div>
 
       <div className="grid content-start gap-5">
-        <Field label="Nom du produit">
-          <input className="field" maxLength={80} value={d.name} onChange={(e) => up({ name: e.target.value })} placeholder="Jus de madd 33 cl" />
+        <Field label={service ? "Nom du service" : "Nom du produit"}>
+          <input className="field" maxLength={80} value={d.name} onChange={(e) => up({ name: e.target.value })} placeholder={service ? "Affiche ou logo sur mesure" : "Jus de madd 33 cl"} />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Prix">
@@ -130,12 +136,21 @@ export function ProductForm({ product }: { product?: Product }) {
             </select>
           </Field>
           <Field label="Le prix est pour (facultatif)">
-            <input className="field" maxLength={20} value={d.unit} onChange={(e) => up({ unit: e.target.value })} placeholder="/ page" />
+            <input className="field" maxLength={20} value={d.unit} onChange={(e) => up({ unit: e.target.value })} placeholder={service ? "/ heure" : "/ page"} />
           </Field>
+          <label className="flex cursor-pointer items-center gap-2 text-sm sm:col-span-2">
+            <input type="checkbox" className="h-4 w-4 accent-navy" checked={d.priceFrom} onChange={(e) => up({ priceFrom: e.target.checked })} />
+            C&apos;est un prix de départ, je donne le prix final selon la demande
+          </label>
         </div>
         <Field label="Description">
-          <textarea className="field min-h-24" maxLength={600} value={d.description} onChange={(e) => up({ description: e.target.value })} placeholder="Taille, goût, options…" />
+          <textarea className="field min-h-24" maxLength={600} value={d.description} onChange={(e) => up({ description: e.target.value })} placeholder={service ? "Ce que tu fais, en combien de temps, ce que le client doit t'envoyer" : "Ce qu'il y a dedans, l'état, la matière…"} />
         </Field>
+        <div>
+          <p className="mb-1.5 text-sm font-medium">Tailles, goûts ou couleurs au choix (facultatif)</p>
+          <ChipInput items={d.options} onChange={(options) => up({ options })} max={15} maxLength={30} placeholder="41, 42, 43" label="Ajouter un choix" />
+          {d.options.length > 0 && <p className="mt-2 text-sm text-ink-soft">Le client devra en choisir un. Même prix pour tous.</p>}
+        </div>
 
         <div className="grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
           <div className="flex items-center justify-between sm:col-span-2">

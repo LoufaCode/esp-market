@@ -7,7 +7,7 @@ export default function Terms() {
   return (
     <Doc href="/conditions" title="Conditions d'utilisation" lead="Tu les acceptes en te connectant." dated>
       <h2>1. Ce qu&apos;est ESP Market</h2>
-      <p>Un site qui met en contact des étudiants qui vendent et des étudiants qui achètent. La vente se fait entre le vendeur et l&apos;acheteur. ESP Market ne vend rien, ne livre rien, n&apos;encaisse rien et ne prend pas de commission.</p>
+      <p>Un site qui met en contact des étudiants qui vendent et des étudiants qui achètent. La vente se fait entre le vendeur et l&apos;acheteur. ESP Market ne vend rien, n&apos;encaisse rien et ne prend pas de commission. Certains vendeurs proposent d&apos;apporter la commande : c&apos;est eux qui le font, pas ESP Market, et les frais affichés leur reviennent.</p>
       <p>C&apos;est un projet d&apos;étudiants, indépendant. Ce n&apos;est pas un site officiel de l&apos;École supérieure polytechnique.</p>
       <h2>2. Ton compte</h2>
       <p>Il faut avoir 18 ans, ou l&apos;accord d&apos;un parent. Un compte par personne, avec un vrai prénom et un vrai numéro. Tu es responsable de ce qui est fait avec ton compte.</p>

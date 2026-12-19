@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { STATUS, ago, formatPhone, formatPrice, isLive, isOpen, wa } from "@/lib/catalog";
+import { ago, formatPhone, formatPrice, isLive, isOpen, sellerStatus, wa } from "@/lib/catalog";
 import { act, actions, useStore } from "@/lib/store";
 import { Gate } from "@/components/Gate";
 import { Jaay } from "@/components/Jaay";
@@ -60,6 +60,11 @@ function Dashboard({ shop: v }: { shop: MyShop }) {
             <Link href="/vendeur/boutique" className="underline underline-offset-2">
               Modifier
             </Link>
+            {v.status === "active" && !v.delivery && (
+              <Link href="/vendeur/boutique" className="underline underline-offset-2">
+                Proposer d&apos;apporter
+              </Link>
+            )}
             {v.status === "active" && (
               <Link href={`/v/${v.slug}`} className="underline underline-offset-2">
                 Voir comme un client
@@ -143,8 +148,11 @@ function Dashboard({ shop: v }: { shop: MyShop }) {
                     <span className="min-w-0 truncate">
                       {o.buyerName} : {o.items.map((i) => `${i.qty} × ${i.name}`).join(", ")}
                     </span>
-                    <span className="shrink-0 text-ink-soft">
-                      {STATUS[o.status].seller}, {formatPrice(o.total)}
+                    <span className="shrink-0 text-right text-ink-soft">
+                      {sellerStatus(o)}, {formatPrice(o.total)}
+                      <button className="ml-3 underline" onClick={() => reportBuyer(o)}>
+                        Signaler
+                      </button>
                     </span>
                   </li>
                 ))}
@@ -171,11 +179,18 @@ function Dashboard({ shop: v }: { shop: MyShop }) {
               </div>
               {v.ratings > 0 && (
                 <div>
-                  <dt>Note ({v.ratings} avis)</dt>
-                  <dd>{Number(v.rating).toLocaleString("fr-FR")} sur 5</dd>
+                  <dt>
+                    <Link href="/vendeur/avis" className="underline underline-offset-2">
+                      Note ({v.ratings} avis)
+                    </Link>
+                  </dt>
+                  <dd>{v.rating === null ? "à partir de 3 clients" : `${Number(v.rating).toLocaleString("fr-FR")} sur 5`}</dd>
                 </div>
               )}
             </dl>
+            <Link href="/vendeur/chiffres" className="btn btn-ghost mt-3 w-full">
+              Voir mes 30 derniers jours
+            </Link>
           </section>
           {v.status === "active" && (
             <section>
@@ -184,8 +199,20 @@ function Dashboard({ shop: v }: { shop: MyShop }) {
               <ShareButton title={v.shopName} path={`/v/${v.slug}`} className="btn btn-ghost mt-3 w-full">
                 Partager ma boutique
               </ShareButton>
+              <Link href="/vendeur/affiche" className="btn btn-ghost mt-2 w-full">
+                Affiche et autocollants
+              </Link>
             </section>
           )}
+          <section>
+            <h2 className="font-bold">Il te manque quelque chose ?</h2>
+            <p className="mt-1 text-sm text-ink-soft">
+              Dis-nous ce qui t&apos;aiderait à vendre.{" "}
+              <Link href="/avis" className="text-ink underline underline-offset-2">
+                Écrire
+              </Link>
+            </p>
+          </section>
           {s.wishes.length > 0 && (
             <section>
               <h2 className="font-bold">Le campus cherche</h2>
@@ -224,8 +251,14 @@ function Note({ pose, title, children }: { pose: "telephone" | "dodo"; title: st
 const NEXT: Partial<Record<OrderStatus, { to: OrderStatus; label: string; message: (o: Order, v: MyShop) => string }>> = {
   sent: { to: "accepted", label: "Accepter", message: (o) => `Bonjour ${o.buyerName}, j'ai bien reçu ta commande n° ${o.code}.` },
   accepted: { to: "ready", label: "C'est prêt", message: (o, v) => `Bonjour ${o.buyerName}, je prépare ta commande n° ${o.code}. ${v.shopName}` },
-  ready: { to: "done", label: "Remise et payée", message: (o, v) => `Bonjour ${o.buyerName}, ta commande n° ${o.code} est prête (${formatPrice(o.total)}). ${v.shopName}` },
+  ready: { to: "done", label: "Remise et payée", message: (o, v) => `Bonjour ${o.buyerName}, ta commande n° ${o.code} est prête${o.delivery ? ", je te l'apporte" : ""} (${formatPrice(o.total)}). ${v.shopName}` },
 };
+
+/** Fausse commande, client qui ne vient jamais : l'admin regarde et peut bloquer le compte. */
+function reportBuyer(o: Order) {
+  const why = prompt(`Que s'est-il passé avec ${o.buyerName} ?`)?.trim().slice(0, 300);
+  if (why) void act("report_buyer", { p_order: o.id, p_details: why }, "Merci, on regarde ça.");
+}
 
 function SellerOrder({ order: o, shop: v }: { order: Order; shop: MyShop }) {
   const { at } = useStore();
@@ -236,7 +269,7 @@ function SellerOrder({ order: o, shop: v }: { order: Order; shop: MyShop }) {
         <p className="font-bold">
           {o.buyerName} <span className="font-normal text-ink-soft">{ago(o.createdAt, at)}</span>
         </p>
-        <p className="text-sm">{STATUS[o.status].seller}</p>
+        <p className="text-sm">{sellerStatus(o)}</p>
       </div>
       <ul className="mt-2">
         {o.items.map((i, k) => (
@@ -245,8 +278,9 @@ function SellerOrder({ order: o, shop: v }: { order: Order; shop: MyShop }) {
           </li>
         ))}
       </ul>
+      {o.delivery && <p className="mt-2 font-semibold">À apporter : {o.pickup}</p>}
       <p className="mt-2 text-sm text-ink-soft">
-        {[formatPrice(o.total), o.pickup && `retrait : ${o.pickup}`, `n° ${o.code}`].filter(Boolean).join(", ")}
+        {[formatPrice(o.total) + (o.fee ? ` (dont ${formatPrice(o.fee)} de frais)` : ""), !o.delivery && o.pickup && `retrait : ${o.pickup}`, `n° ${o.code}`].filter(Boolean).join(", ")}
       </p>
       {o.note && <p className="mt-1 text-sm">« {o.note} »</p>}
       <div className="mt-3 flex flex-wrap gap-2">
@@ -266,6 +300,9 @@ function SellerOrder({ order: o, shop: v }: { order: Order; shop: MyShop }) {
           }}
         >
           Refuser
+        </button>
+        <button className="btn btn-sm text-ink-soft hover:underline" onClick={() => reportBuyer(o)}>
+          Signaler ce client
         </button>
       </div>
     </li>
@@ -291,7 +328,7 @@ function ProductLine({ product: p, shop: v }: { product: Product; shop: MyShop }
         <span className="min-w-0">
           <span className="block truncate font-medium group-hover:underline">{p.name}</span>
           <span className="block text-sm text-ink-soft">
-            {[formatPrice(p.price), p.stock !== null && `${p.stock} en stock`, p.orders > 0 && `${p.orders} commande${p.orders > 1 ? "s" : ""}`].filter(Boolean).join(", ")}
+            {[formatPrice(p.price), p.stock !== null && `${p.stock} en stock`, p.orders > 0 && `${p.orders} client${p.orders > 1 ? "s" : ""} cette semaine`].filter(Boolean).join(", ")}
           </span>
           <span className={`text-sm ${p.hidden ? "text-bad" : isLive(p, v) ? "text-ok" : "text-ink-soft"}`}>{state}</span>
         </span>

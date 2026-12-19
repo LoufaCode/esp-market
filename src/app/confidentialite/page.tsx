@@ -10,7 +10,7 @@ export default function Privacy() {
       <ul>
         <li>Ton nom, ton e-mail et l&apos;adresse de ta photo Google : pour te reconnaître quand tu reviens. On n&apos;a jamais ton mot de passe.</li>
         <li>Ton prénom et ton numéro WhatsApp : pour tes commandes.</li>
-        <li>Tes commandes, tes avis, tes suivis et tes signalements : pour faire marcher le site.</li>
+        <li>Tes commandes, tes avis, tes suivis, tes signalements et tes messages dans la boîte à avis : pour faire marcher le site.</li>
         <li>Si tu vends : ta boutique, tes produits, tes images, et la date où tu as accepté les règles.</li>
       </ul>
       <p>Ne mets rien de sensible (santé, religion, pièce d&apos;identité) dans une commande ou un message.</p>
@@ -19,7 +19,7 @@ export default function Privacy() {
       <h2>Où sont tes données</h2>
       <p>Chez Supabase, en Irlande. Le site est hébergé par Vercel, aux États-Unis, et la connexion passe par Google. Les messages partent dans WhatsApp, avec ses propres règles.</p>
       <h2>Compter les visites</h2>
-      <p>Si tu dis oui, on compte ta visite avec un numéro tiré au hasard, gardé dans ton navigateur et sans lien avec ton nom. Le site marche pareil si tu dis non.</p>
+      <p>On compte combien de personnes viennent chaque jour. Ton navigateur tire un numéro au hasard, sans lien avec ton nom, et il change tous les jours : on ne peut pas te suivre d&apos;un jour à l&apos;autre. Tu peux refuser ici, le site marche pareil.</p>
       <MeasureChoice />
       <p>Ton navigateur garde aussi ta connexion et les derniers produits que tu as regardés. Ces produits restent sur ton appareil.</p>
       <h2>Combien de temps</h2>

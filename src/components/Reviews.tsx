@@ -33,7 +33,7 @@ export function Reviews({ vendor: v }: { vendor: Vendor }) {
     <section className="mt-12">
       <h2 className="text-xl font-bold">Avis sur {v.shopName}</h2>
       <p className="mt-1 text-sm text-ink-soft">
-        {Number(v.rating).toLocaleString("fr-FR")} sur 5, {v.ratings} avis de clients qui ont récupéré leur commande
+        {v.rating === null ? "Clients qui ont reçu leur commande. La note s'affiche à partir de trois personnes." : `${Number(v.rating).toLocaleString("fr-FR")} sur 5, d'après ${v.ratings} clients qui ont reçu leur commande`}
       </p>
       <ul className="mt-4 grid gap-x-10 sm:grid-cols-2">
         {list.slice(0, 8).map((r) => (
@@ -43,7 +43,12 @@ export function Reviews({ vendor: v }: { vendor: Vendor }) {
               <span className="font-medium">{r.author}</span>
               <span className="text-ink-soft">{ago(r.createdAt, at)}</span>
             </div>
-            {r.comment && <p className="mt-1">{r.comment}</p>}
+            {r.comment && <p className="mt-1 break-words">{r.comment}</p>}
+            {r.reply && (
+              <p className="mt-2 break-words rounded-[10px] bg-page p-2.5">
+                <b>{v.firstName} :</b> {r.reply}
+              </p>
+            )}
           </li>
         ))}
       </ul>
