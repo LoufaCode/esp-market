@@ -15,7 +15,7 @@ export function ProductImage({ src, alt = "", className = "", eager, big, tiny }
     <span className={`relative block overflow-hidden bg-page ${className}`}>
       {src && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={big ? imageUrl(src) : small(imageUrl(src), tiny ? 260 : 400)} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" className="zoom absolute inset-0 h-full w-full object-cover" />
+        <img src={big ? imageUrl(src) : small(imageUrl(src), tiny ? 360 : 400)} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" className="zoom absolute inset-0 h-full w-full object-cover" />
       )}
     </span>
   );
@@ -90,13 +90,13 @@ export function ProductCard({ product: p }: { product: Product }) {
           <DiscountTag product={p} />
         </span>
       </span>
-      <span className="clamp-2 mt-2 text-sm leading-snug group-hover:underline">{p.name}</span>
+      <span className="clamp-2 mt-2 text-[15px] leading-snug sm:text-base group-hover:underline">{p.name}</span>
       <span className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
-        <Price value={p.price} className="text-lg leading-tight" />
+        <Price value={p.price} className="text-xl leading-tight" />
         {p.unit && <span className="text-xs text-ink-soft">{p.unit}</span>}
         {discount(p) > 0 && <s className="text-xs text-ink-soft">{p.oldPrice!.toLocaleString("fr-FR")}</s>}
       </span>
-      <span className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-ink-soft">
+      <span className="mt-0.5 flex flex-wrap gap-x-2 text-[13px] text-ink-soft">
         {live ? <Hurry product={p} at={s.at} /> : <span>Pas dispo pour l&apos;instant</span>}
         {v && <Rating vendor={v} />}
       </span>

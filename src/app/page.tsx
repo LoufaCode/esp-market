@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { AISLES, CATEGORIES, discount, formatPrice, isLive, orderLines, photo } from "@/lib/catalog";
 import { actions, useStore, type State } from "@/lib/store";
+import { Carousel } from "@/components/Carousel";
 import { HomeHero } from "@/components/HomeHero";
 import { Jaay } from "@/components/Jaay";
 import { CarRoad, GiftShelf } from "@/components/Noel";
@@ -11,6 +12,9 @@ import { Row } from "@/components/Row";
 import { WishBox } from "@/components/Wish";
 import { isNoel } from "@/lib/saison";
 import type { Product } from "@/lib/types";
+
+/** Deux bandes côte à côte sur ordi : jamais deux fois la même couleur ensemble. */
+const BANDS = ["orange", "navy", "green", "red", "navy", "orange", "red", "green"];
 
 export default function Home() {
   const s = useStore();
@@ -30,12 +34,12 @@ export default function Home() {
 
       <section className={noel ? "" : "mt-8"}>
         <h2 className="sr-only">Catégories</h2>
-        <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-5 sm:gap-4 sm:px-0 lg:grid-cols-10 lg:gap-3">
+        <Carousel className="-mx-4 flex gap-4 px-4 pb-4 sm:-mx-2 sm:gap-5 sm:px-2">
           {CATEGORIES.map((c, i) => (
             <Link
               key={c.id}
               href={`/recherche?cat=${c.id}`}
-              className={`group w-[4.75rem] shrink-0 text-center text-sm sm:w-auto ${noel ? "ornament" : ""}`}
+              className={`group w-[6.75rem] shrink-0 snap-start text-center text-base font-medium sm:w-[10.5rem] sm:text-lg ${noel ? "ornament" : ""}`}
               style={{ "--cord": `${[28, 48, 36, 56, 32][i % 5]}px` } as React.CSSProperties}
             >
               <span className={noel ? "ball" : undefined}>
@@ -44,14 +48,14 @@ export default function Home() {
               <span className="mt-1.5 block group-hover:underline">{c.label}</span>
             </Link>
           ))}
-        </div>
+        </Carousel>
       </section>
 
       {noel && <GiftShelf />}
 
-      <Row title="Promos" href="/recherche?promo=1" items={promos} />
+      <Row title="Promos" href="/recherche?promo=1" items={promos} tone="orange" />
       <Row title="Dispo maintenant" href="/recherche?dispo=1" items={live} />
-      {gifts.length >= 3 && <Row title="Idées cadeaux" items={gifts} />}
+      {gifts.length >= 3 && <Row title="Idées cadeaux" items={gifts} tone="green" />}
 
       {live.length > 0 && (
       <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -60,7 +64,7 @@ export default function Home() {
         <Mini title="Pour tes cours" href="/recherche?cat=impression" more="Impression et reliure" items={study} />
         {open.length > 0 && (
           <section className="panel lift flex flex-col p-4">
-            <h2 className="font-bold">Ouvert en ce moment</h2>
+            <h2 className="text-xl font-bold">Ouvert en ce moment</h2>
             <ul className="mt-3 grid gap-3">
               {open.slice(0, 5).map((v) => (
                 <li key={v.id}>
@@ -83,22 +87,24 @@ export default function Home() {
       )}
 
       <section className="mt-12">
-        <h2 className="text-xl font-bold">Tous les rayons</h2>
-        <div className="rise-row mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {AISLES.map((a) => (
-            <section key={a.title} className="panel lift flex flex-col p-4">
-              <h3 className="font-bold">{a.title}</h3>
-              <div className="mt-3 grid grid-cols-4 gap-2.5 sm:grid-cols-2 sm:gap-3">
+        <h2 className="title">Tous les rayons</h2>
+        <div className="rise-row mt-4 grid gap-4 lg:grid-cols-2">
+          {AISLES.map((a, i) => (
+            <section key={a.title} className={`band min-w-0 band-${BANDS[i % BANDS.length]} sm:p-5`}>
+              <div className="mb-3 flex items-center justify-between gap-4">
+                <h3 className="text-xl font-bold sm:text-2xl">{a.title}</h3>
+                <Link href={`/recherche?cat=${a.cat}`} className="band-more">
+                  Voir le rayon
+                </Link>
+              </div>
+              <Carousel className="-mx-4 flex gap-3 px-4 sm:mx-0 sm:px-0">
                 {a.items.map((i) => (
-                  <Link key={i.q} href={`/recherche?q=${encodeURIComponent(i.q)}`} className="group min-w-0 text-xs">
-                    <ProductImage tiny src={photo(i.photo)} className="aspect-square rounded-lg sm:aspect-[5/4]" />
-                    <span className="mt-1 block truncate group-hover:underline">{i.label}</span>
+                  <Link key={i.q} href={`/recherche?q=${encodeURIComponent(i.q)}`} className="group w-[9.25rem] shrink-0 snap-start overflow-hidden rounded-xl bg-white text-ink sm:w-[11.5rem]">
+                    <ProductImage tiny src={photo(i.photo)} className="aspect-square" />
+                    <span className="block truncate px-3 py-2.5 font-medium group-hover:underline">{i.label}</span>
                   </Link>
                 ))}
-              </div>
-              <Link href={`/recherche?cat=${a.cat}`} className="more mt-auto pt-4">
-                Voir le rayon
-              </Link>
+              </Carousel>
             </section>
           ))}
         </div>
@@ -110,7 +116,7 @@ export default function Home() {
 
       {top.length >= 3 && (
         <section className="mt-12">
-          <h2 className="text-xl font-bold">Les plus commandés cette semaine</h2>
+          <h2 className="title">Les plus commandés cette semaine</h2>
           <ol className="mt-4 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-5 lg:gap-x-4">
             {top.map((p, i) => (
               <li key={p.id} className="border-t border-line py-3 lg:border-0 lg:py-0">
@@ -158,7 +164,7 @@ function ForYou({ s, live }: { s: State; live: Product[] }) {
   if (past.length)
     return (
       <section className="panel lift flex flex-col p-4">
-        <h2 className="font-bold">Reprendre la même chose</h2>
+        <h2 className="text-xl font-bold">Reprendre la même chose</h2>
         <ul className="mt-3 grid gap-3">
           {past.map((o) => {
             const first = o.items.find((i) => live.some((p) => p.id === i.productId));
@@ -192,13 +198,13 @@ function Mini({ title, items, href, more }: { title: string; items: Product[]; h
   if (!items.length) return null;
   return (
     <section className="panel lift flex flex-col p-4">
-      <h2 className="font-bold">{title}</h2>
+      <h2 className="text-xl font-bold">{title}</h2>
       <div className="mt-3 grid grid-cols-2 gap-3">
         {items.map((p) => (
-          <Link key={p.id} href={`/p/${p.id}`} className="group min-w-0 text-xs">
-            <ProductImage src={p.images[0]} alt="" className="aspect-[5/4] rounded-lg" />
+          <Link key={p.id} href={`/p/${p.id}`} className="group min-w-0 text-sm">
+            <ProductImage src={p.images[0]} alt="" className="aspect-square rounded-lg" />
             <span className="mt-1 block truncate group-hover:underline">{p.name}</span>
-            <Price value={p.price} className="text-sm" />
+            <Price value={p.price} className="text-base" />
           </Link>
         ))}
       </div>

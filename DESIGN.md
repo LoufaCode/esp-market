@@ -65,6 +65,10 @@ Modèle : la mise en page d'Amazon (concept « Amazon brand refresh » sur Dribb
 - Phrases qui expliquent ce qu'on voit déjà.
 - Le piège d'après : fond crème, titres à empattements et terre cuite. C'est devenu un cliché aussi.
 
+Tailles (mesurées sur Jumia le 19/12/2026 : photos 180 px, titres 32 px) : aucune photo cliquable sous 165 px sur ordi ni sous 105 px sur mobile, titres de section `.title` (32 px, 24 sur mobile), noms de produit 16 px. Une rangée coupée au bord dit qu'il y en a d'autres.
+
+Bandes de couleur `.band` (orange, bleu nuit, vert, rouge : le sarouel de Jaay) pour séparer les rayons et faire ressortir promos et cadeaux ; les photos restent sur des cartes blanches. Les autres rangées restent sur fond blanc, pour reposer l'œil.
+
 Règle du mouvement : toute l'année, l'animation répond à un geste. On défile : les blocs montent en place (`.rise`, `.rise-row`). On survole : la photo s'approche (`.zoom`), la carte se soulève (`.lift`). Seulement `transform` et `opacity`, jamais sur un formulaire ou une commande en cours.
 
 Déco de Noël (`src/components/Noel.tsx`, `src/app/noel.css`, images `public/noel/`) : guirlande sous le menu, nuit de neige sur l'accueil, catégories en boules, cadeaux à ouvrir, car rapide qui traverse au défilement, sapins au pied de page. Visible en décembre et le 1er janvier, retirée toute seule. Bouton « Arrêter la neige », et rien ne bouge si l'appareil demande moins d'animations.

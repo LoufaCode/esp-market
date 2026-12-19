@@ -11,7 +11,7 @@ export function WishBox() {
   return (
     <section className="rise mt-12 grid items-center gap-5 rounded-[18px] bg-madd-soft p-6 sm:p-9 lg:grid-cols-2 lg:gap-12">
       <div>
-        <h2 className="text-2xl font-bold sm:text-3xl">Il te manque quoi sur le campus ?</h2>
+        <h2 className="title">Il te manque quoi sur le campus ?</h2>
         <p className="mt-2 max-w-md">Écris-le. Les vendeurs voient les demandes et savent quoi proposer.</p>
       </div>
       <div>

@@ -65,7 +65,7 @@ export function Header() {
         </nav>
       </div>
       {!work && (
-        <nav aria-label="Catégories" className="no-scrollbar wrap flex gap-5 overflow-x-auto text-sm">
+        <nav aria-label="Catégories" className="no-scrollbar wrap flex gap-5 overflow-x-auto text-[15px]">
           <Link href="/recherche?dispo=1" className={tab(dispo)}>
             Dispo maintenant
           </Link>
