@@ -9,7 +9,7 @@ import { ProductCard } from "./ProductCard";
 export function Row({ title, href, items }: { title: string; href?: string; items: Product[] }) {
   if (!items.length) return null;
   return (
-    <section className="mt-12">
+    <section className="rise mt-12">
       <div className="mb-4 flex items-baseline justify-between gap-4">
         <h2 className="text-xl font-bold">{title}</h2>
         {href && (

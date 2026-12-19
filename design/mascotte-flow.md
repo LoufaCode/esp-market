@@ -118,3 +118,11 @@ Use the kangaroo from the reference image. Photorealistic photo of the same kang
 
 Remplace les versions photoréalistes ci-dessus. Style : dessin peint à la main comme sur les cars rapides, contours foncés, couleurs franches ; sarouel en tiaya (patchwork), bandana orange, badge ESP, poche qui sourit. Pas de signe religieux.
 Originaux dans `design/mascotte/dessin/`, versions détourées dans `public/mascotte/` : danse, danse-noel, cafe, cafe-noel, coucou, sac, cherche, dodo, telephone, bravo. Nouvelle pose : donner un original en référence et ne demander que le changement de pose, sur fond uni.
+
+# Noël
+
+Sapin et cadeaux : faits sur Flow (`design/noel/`), fond magenta uni pour le détourage. Le car rapide du site est dessiné en code ; pour un car peint comme Jaay, lancer ceci avec `design/mascotte/dessin/danse-noel` en référence, format 16:9 :
+
+```
+Same hand-painted Senegalese "car rapide" folk art style, dark outlines and flat bold colours as the reference. A full side view of a car rapide minibus facing right, blue lower half, yellow upper half, painted flowers and geometric borders, the words "ESP MARKET" on the side, no religious words or symbols. A decorated Christmas tree and wrapped gifts tied on the roof rack, some snow on the roof. The same kangaroo with a Santa hat leans out of the front window and waves. Whole vehicle visible, nothing cropped, isolated on a plain flat magenta #FF00FF background, no ground shadow.
+```

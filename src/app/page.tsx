@@ -5,6 +5,7 @@ import { AISLES, CATEGORIES, discount, formatPrice, isLive, orderLines, photo } 
 import { actions, useStore, type State } from "@/lib/store";
 import { HomeHero } from "@/components/HomeHero";
 import { Jaay } from "@/components/Jaay";
+import { CarRoad, GiftShelf } from "@/components/Noel";
 import { Price, ProductImage, Rating, ShopLogo } from "@/components/ProductCard";
 import { Row } from "@/components/Row";
 import { WishBox } from "@/components/Wish";
@@ -19,24 +20,34 @@ export default function Home() {
   const study = live.filter((p) => ["impression", "fournitures", "services"].includes(p.category)).slice(0, 4);
   const top = [...live].filter((p) => p.orders >= 3).sort((a, b) => b.orders - a.orders).slice(0, 5);
   const promos = live.filter((p) => discount(p) > 0).sort((a, b) => discount(b) - discount(a));
-  const gifts = isNoel(s.at) ? live.filter((p) => ["mode", "chaussures", "beaute", "maison"].includes(p.category)).sort((a, b) => a.price - b.price) : [];
+  const noel = isNoel(s.at);
+  const gifts = noel ? live.filter((p) => ["mode", "chaussures", "beaute", "maison"].includes(p.category)).sort((a, b) => a.price - b.price) : [];
   const open = s.vendors.filter((v) => v.selling);
 
   return (
     <div className="wrap pt-4">
       <HomeHero live={live} />
 
-      <section className="mt-8">
+      <section className={noel ? "" : "mt-8"}>
         <h2 className="sr-only">Catégories</h2>
         <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-5 sm:gap-4 sm:px-0 lg:grid-cols-10 lg:gap-3">
-          {CATEGORIES.map((c) => (
-            <Link key={c.id} href={`/recherche?cat=${c.id}`} className="group w-[4.75rem] shrink-0 text-center text-sm sm:w-auto">
-              <ProductImage src={photo(c.photo)} className="aspect-square rounded-xl" />
+          {CATEGORIES.map((c, i) => (
+            <Link
+              key={c.id}
+              href={`/recherche?cat=${c.id}`}
+              className={`group w-[4.75rem] shrink-0 text-center text-sm sm:w-auto ${noel ? "ornament" : ""}`}
+              style={{ "--cord": `${[28, 48, 36, 56, 32][i % 5]}px` } as React.CSSProperties}
+            >
+              <span className={noel ? "ball" : undefined}>
+                <ProductImage tiny src={photo(c.photo)} className={`aspect-square ${noel ? "rounded-full" : "rounded-xl"}`} />
+              </span>
               <span className="mt-1.5 block group-hover:underline">{c.label}</span>
             </Link>
           ))}
         </div>
       </section>
+
+      {noel && <GiftShelf />}
 
       <Row title="Promos" href="/recherche?promo=1" items={promos} />
       <Row title="Dispo maintenant" href="/recherche?dispo=1" items={live} />
@@ -48,7 +59,7 @@ export default function Home() {
         <Mini title="Petits prix" href="/recherche?max=500" more="Tout à moins de 500 FCFA" items={cheap} />
         <Mini title="Pour tes cours" href="/recherche?cat=impression" more="Impression et reliure" items={study} />
         {open.length > 0 && (
-          <section className="panel flex flex-col p-4">
+          <section className="panel lift flex flex-col p-4">
             <h2 className="font-bold">Ouvert en ce moment</h2>
             <ul className="mt-3 grid gap-3">
               {open.slice(0, 5).map((v) => (
@@ -73,14 +84,14 @@ export default function Home() {
 
       <section className="mt-12">
         <h2 className="text-xl font-bold">Tous les rayons</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rise-row mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {AISLES.map((a) => (
-            <section key={a.title} className="panel flex flex-col p-4">
+            <section key={a.title} className="panel lift flex flex-col p-4">
               <h3 className="font-bold">{a.title}</h3>
               <div className="mt-3 grid grid-cols-4 gap-2.5 sm:grid-cols-2 sm:gap-3">
                 {a.items.map((i) => (
                   <Link key={i.q} href={`/recherche?q=${encodeURIComponent(i.q)}`} className="group min-w-0 text-xs">
-                    <ProductImage src={photo(i.photo)} className="aspect-square rounded-lg sm:aspect-[5/4]" />
+                    <ProductImage tiny src={photo(i.photo)} className="aspect-square rounded-lg sm:aspect-[5/4]" />
                     <span className="mt-1 block truncate group-hover:underline">{i.label}</span>
                   </Link>
                 ))}
@@ -92,6 +103,8 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      {noel && <CarRoad />}
 
       <WishBox />
 
@@ -123,7 +136,7 @@ export default function Home() {
         return items.length >= 4 && <Row key={c.id} title={c.label} href={`/recherche?cat=${c.id}`} items={items} />;
       })}
 
-      <section className="relative mt-16 overflow-hidden rounded-[18px] bg-navy text-white">
+      <section className="rise relative mt-16 overflow-hidden rounded-[18px] bg-navy text-white">
         <div className="grid items-center sm:grid-cols-[1fr_auto]">
           <div className="p-6 sm:p-12">
             <h2 className="display text-4xl sm:text-5xl">Tu vends quelque chose ?</h2>
@@ -144,7 +157,7 @@ function ForYou({ s, live }: { s: State; live: Product[] }) {
   const past = s.orders.filter((o, i, all) => o.status === "done" && all.findIndex((x) => x.vendorId === o.vendorId && orderLines(x) === orderLines(o)) === i).slice(0, 3);
   if (past.length)
     return (
-      <section className="panel flex flex-col p-4">
+      <section className="panel lift flex flex-col p-4">
         <h2 className="font-bold">Reprendre la même chose</h2>
         <ul className="mt-3 grid gap-3">
           {past.map((o) => {
@@ -178,7 +191,7 @@ function ForYou({ s, live }: { s: State; live: Product[] }) {
 function Mini({ title, items, href, more }: { title: string; items: Product[]; href?: string; more?: string }) {
   if (!items.length) return null;
   return (
-    <section className="panel flex flex-col p-4">
+    <section className="panel lift flex flex-col p-4">
       <h2 className="font-bold">{title}</h2>
       <div className="mt-3 grid grid-cols-2 gap-3">
         {items.map((p) => (

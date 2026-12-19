@@ -6,6 +6,7 @@ import { useStore } from "@/lib/store";
 import { isNoel } from "@/lib/saison";
 import type { CategoryId, Product } from "@/lib/types";
 import { Jaay, type JaayPose } from "./Jaay";
+import { HeroFront, HeroScene, NoelSign, parallax } from "./Noel";
 import { Price, ProductImage } from "./ProductCard";
 
 /** Jaay parle de ce qui compte à cette heure-ci. */
@@ -19,6 +20,7 @@ function moment(hour: number): { title: string; text: string; cat: CategoryId; b
 export function HomeHero({ live }: { live: Product[] }) {
   const s = useStore();
   const m = moment(new Date(s.at).getUTCHours());
+  const noel = isNoel(s.at);
   const soon = live
     .filter((p) => p.until || (p.stock !== null && p.stock <= 5))
     .sort((a, b) => (a.until ?? "99").localeCompare(b.until ?? "99"))
@@ -27,22 +29,28 @@ export function HomeHero({ live }: { live: Product[] }) {
 
   return (
     <div className={`grid gap-4 ${side.length ? "lg:grid-cols-[1fr_330px]" : ""}`}>
-      <section className="relative grid min-h-[300px] grid-cols-[1fr_38%] overflow-hidden rounded-[18px] bg-madd text-navy sm:min-h-[400px] sm:grid-cols-[1.25fr_1fr]">
-        <div className="z-10 flex flex-col items-start justify-center py-7 pl-5 sm:py-10 sm:pl-12">
-          <h1 className="display text-[2.35rem] sm:text-6xl lg:text-[4.25rem]">{m.title}</h1>
-          <p className="mt-3 max-w-xs text-[15px] font-medium leading-snug sm:mt-4 sm:text-lg">{m.text}</p>
-          <Link href={`/recherche?cat=${m.cat}`} className="btn btn-navy mt-5 sm:mt-7 sm:px-6 sm:py-3.5">
+      <section
+        onPointerMove={noel ? parallax : undefined}
+        className={`relative grid grid-cols-[1fr_38%] overflow-hidden rounded-[18px] sm:grid-cols-[1.25fr_1fr] ${noel ? "night min-h-[490px] text-white sm:min-h-[500px]" : "min-h-[300px] bg-madd text-navy sm:min-h-[400px]"}`}
+      >
+        {noel && <HeroScene narrow={side.length > 0} />}
+        <div className={`z-10 flex flex-col items-start pl-5 sm:pl-12 ${noel ? "justify-start pb-8 pr-5 pt-12 max-sm:col-span-2 max-sm:col-start-1 max-sm:row-start-1 sm:justify-center sm:pb-24 sm:pr-0 sm:pt-7" : "justify-center py-7 sm:py-10"}`}>
+          {noel && <NoelSign />}
+          <h1 className={`display text-[2.35rem] ${noel && side.length > 0 ? "sm:text-[3.25rem]" : "sm:text-6xl lg:text-[4.25rem]"}`}>{m.title}</h1>
+          <p className="mt-3 max-w-xs sm:max-lg:max-w-60 text-[15px] font-medium leading-snug sm:mt-4 sm:text-lg">{m.text}</p>
+          <Link href={`/recherche?cat=${m.cat}`} className={`btn mt-5 sm:mt-7 sm:px-6 sm:py-3.5 ${noel ? "btn-madd" : "btn-navy"}`}>
             {m.button}
           </Link>
         </div>
-        <div className="relative">
+        <div className="max-sm:col-start-2 max-sm:row-start-1 relative">
           <Jaay
             first
-            pose={`${m.cat === "boissons" ? "cafe" : "danse"}${isNoel(s.at) ? "-noel" : ""}` as JaayPose}
+            pose={`${m.cat === "boissons" ? "cafe" : "danse"}${noel ? "-noel" : ""}` as JaayPose}
             alt={m.cat === "boissons" ? "Jaay, le kangourou d'ESP Market, savoure un café Touba" : "Jaay, le kangourou d'ESP Market, danse en tiaya patchwork et te salue"}
             className="hop absolute [--hop:45%] inset-x-[-100px] bottom-3 mx-auto h-[225px] w-auto max-w-none sm:bottom-4 sm:h-[370px]"
           />
         </div>
+        {noel && <HeroFront />}
       </section>
 
       {side.length > 0 && (

@@ -61,11 +61,13 @@ Modèle : la mise en page d'Amazon (concept « Amazon brand refresh » sur Dribb
 - Points verts qui clignotent, éléments qui flottent ou sautillent sans raison.
 - Cartes dans des cartes, tout dans des boîtes, même grille partout.
 - Petit texte en majuscules au-dessus de chaque titre, emojis, pastilles arrondies, rangée de trois icônes.
-- Dégradés, flou, reflets sur les boutons, compteurs qui défilent, apparition de chaque bloc au défilement.
+- Dégradés, flou, reflets sur les boutons, compteurs qui défilent.
 - Phrases qui expliquent ce qu'on voit déjà.
 - Le piège d'après : fond crème, titres à empattements et terre cuite. C'est devenu un cliché aussi.
 
-Règle du mouvement : ça bouge seulement quand il se passe quelque chose (la commande s'ouvre, un message s'affiche, Jaay arrive une fois).
+Règle du mouvement : toute l'année, l'animation répond à un geste. On défile : les blocs montent en place (`.rise`, `.rise-row`). On survole : la photo s'approche (`.zoom`), la carte se soulève (`.lift`). Seulement `transform` et `opacity`, jamais sur un formulaire ou une commande en cours.
+
+Déco de Noël (`src/components/Noel.tsx`, `src/app/noel.css`, images `public/noel/`) : guirlande sous le menu, nuit de neige sur l'accueil, catégories en boules, cadeaux à ouvrir, car rapide qui traverse au défilement, sapins au pied de page. Visible en décembre et le 1er janvier, retirée toute seule. Bouton « Arrêter la neige », et rien ne bouge si l'appareil demande moins d'animations.
 
 ### Jaay a un rôle
 

@@ -8,14 +8,14 @@ import { useStore } from "@/lib/store";
 import type { Product, Vendor } from "@/lib/types";
 
 /** Une vignette n'a pas besoin de la grande photo : trois fois moins lourd sur une connexion mobile. */
-const small = (url: string) => url.replace(/(images\.pexels\.com.*)w=900/, "$1w=400");
+const small = (url: string, width: number) => url.replace(/(images\.pexels\.com.*)w=900/, `$1w=${width}`);
 
-export function ProductImage({ src, alt = "", className = "", eager, big }: { src?: string | null; alt?: string; className?: string; eager?: boolean; big?: boolean }) {
+export function ProductImage({ src, alt = "", className = "", eager, big, tiny }: { src?: string | null; alt?: string; className?: string; eager?: boolean; big?: boolean; tiny?: boolean }) {
   return (
     <span className={`relative block overflow-hidden bg-page ${className}`}>
       {src && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={big ? imageUrl(src) : small(imageUrl(src))} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={big ? imageUrl(src) : small(imageUrl(src), tiny ? 260 : 400)} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" className="zoom absolute inset-0 h-full w-full object-cover" />
       )}
     </span>
   );

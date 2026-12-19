@@ -6,6 +6,7 @@ import { Bell, Home, LayoutGrid, Package, Store, User } from "lucide-react";
 import { CATEGORIES, isOpen } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { Logo } from "./Logo";
+import { Garland } from "./Noel";
 import { SearchBar } from "./SearchBar";
 
 function Badge({ n }: { n: number }) {
@@ -75,6 +76,7 @@ export function Header() {
           ))}
         </nav>
       )}
+      {!work && <Garland />}
     </header>
   );
 }

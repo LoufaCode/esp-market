@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@fontsource-variable/fredoka";
 @import "@fontsource-variable/dm-sans";
+@import "./noel.css";
 
 /* ESP Market. Fond blanc, photos sur gris clair, orange pour agir, bleu nuit pour le texte. Règles : DESIGN.md */
 @theme {
@@ -81,7 +82,16 @@ h3 {
     font-size: 0.95rem;
     line-height: 1.25;
     padding: 0.7rem 1.1rem;
-    transition: background-color 0.15s ease;
+    transition:
+      background-color 0.15s ease,
+      transform 0.25s var(--ease-out-soft),
+      box-shadow 0.25s ease;
+  }
+  @media (hover: hover) {
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgb(15 26 60 / 0.18);
+    }
   }
   .btn:active {
     transform: scale(0.98);
@@ -173,6 +183,49 @@ h3 {
   animation: hop 0.75s var(--ease-out-soft) both;
 }
 
+/* Les blocs montent en place quand on descend (navigateurs récents ; ailleurs ils sont simplement là). */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--from, 54px));
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rise,
+    .rise-row > * {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+    .rise {
+      animation-range: entry 0px entry 240px;
+    }
+    .rise-row > :nth-child(even) {
+      --from: 90px;
+    }
+  }
+}
+
+/* Survol : la photo s'approche, la carte se soulève. */
+.zoom {
+  transition: transform 0.6s var(--ease-out-soft);
+}
+@media (hover: hover) {
+  .group:hover .zoom {
+    transform: scale(1.09);
+  }
+  .lift {
+    transition:
+      translate 0.3s var(--ease-out-soft),
+      box-shadow 0.3s ease;
+  }
+  .lift:hover {
+    translate: 0 -6px;
+    box-shadow: 0 16px 34px rgb(15 26 60 / 0.14);
+  }
+}
+
 @keyframes sheet-up {
   from {
     transform: translateY(100%);
@@ -225,6 +278,7 @@ h3 {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
