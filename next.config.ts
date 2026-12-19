@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Polices et mascotte des images d'aperçu (src/lib/og.tsx).
+  outputFileTracingIncludes: { "/apercu/**": ["./assets/og/*"] },
   cacheComponents: true,
   partialPrefetching: true,
   // Base locale de développement (jamais chargée en ligne)

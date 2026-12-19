@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ProductView } from "@/components/ProductView";
-import { imageUrl } from "@/lib/backend";
 import { formatPrice } from "@/lib/catalog";
+import { productOg } from "@/lib/og";
 import { getCatalog } from "@/lib/server-catalog";
 
 /** Aperçu du lien dans WhatsApp : nom, prix et photo du produit. */
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/p/[id]">): Promis
   return {
     title: `${p.name}, ${formatPrice(p.price)} | ESP Market`,
     description,
-    openGraph: { title: `${p.name}, ${formatPrice(p.price)}`, description, images: p.images.slice(0, 1).map(imageUrl) },
+    openGraph: { title: `${p.name}, ${formatPrice(p.price)}`, description, siteName: "ESP Market", locale: "fr_SN", type: "website", images: [productOg(p, v)] },
   };
 }
 

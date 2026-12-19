@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ShopView } from "@/components/ShopView";
-import { imageUrl } from "@/lib/backend";
+import { shopOg, shopPhotos } from "@/lib/og";
 import { getCatalog } from "@/lib/server-catalog";
 
 export async function generateMetadata({ params }: PageProps<"/v/[slug]">): Promise<Metadata> {
@@ -10,9 +10,7 @@ export async function generateMetadata({ params }: PageProps<"/v/[slug]">): Prom
   const c = await getCatalog();
   const v = c.vendors.find((x) => x.slug === slug);
   if (!v) return { title: "Boutique | ESP Market" };
-  // Dans un partage WhatsApp : sa couverture, sinon son premier produit.
-  const img = v.cover ?? c.products.find((p) => p.vendorId === v.id && p.images[0])?.images[0] ?? v.logo;
-  return { title: `${v.shopName} | ESP Market`, description: v.bio, openGraph: { title: v.shopName, description: v.bio, images: img ? [imageUrl(img)] : [] } };
+  return { title: `${v.shopName} | ESP Market`, description: v.bio, openGraph: { title: v.shopName, description: v.bio, siteName: "ESP Market", locale: "fr_SN", type: "website", images: [shopOg(v, shopPhotos(c.products, v.id))] } };
 }
 
 /** Dit à Next que le titre dépend de l'adresse : il est calculé à chaque visite. */

@@ -13,7 +13,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3100"),
   title: "ESP Market, le marché des étudiants de l'ESP",
   description: "Ce que vendent les étudiants de l'ESP : à manger, à boire, impressions, fournitures. Commande en ligne, paie en main propre.",
-  openGraph: { siteName: "ESP Market", locale: "fr_SN", type: "website" },
+  openGraph: { siteName: "ESP Market", locale: "fr_SN", type: "website", images: [{ url: "/apercu.jpg", width: 1200, height: 630, alt: "ESP Market, le marché des étudiants de l'ESP" }] },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff" };
