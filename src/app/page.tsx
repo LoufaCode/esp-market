@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AISLES, CATEGORIES, discount, formatPrice, isLive, orderLines, photo } from "@/lib/catalog";
+import { AISLES, CATEGORIES, discount, formatPrice, isLive, orderLines, photo, priceLabel } from "@/lib/catalog";
 import { actions, useStore, type State } from "@/lib/store";
 import { Carousel } from "@/components/Carousel";
 import { HomeHero } from "@/components/HomeHero";
@@ -127,7 +127,7 @@ export default function Home() {
                   </span>
                   <span className="min-w-0 text-sm lg:mt-4 lg:block">
                     <span className="block font-medium group-hover:underline">{p.name}</span>
-                    <span className="block">{formatPrice(p.price)}</span>
+                    <span className="block">{priceLabel(p)}</span>
                     <span className="text-ink-soft">{p.orders} commandes</span>
                   </span>
                 </Link>
@@ -204,6 +204,7 @@ function Mini({ title, items, href, more }: { title: string; items: Product[]; h
           <Link key={p.id} href={`/p/${p.id}`} className="group min-w-0 text-sm">
             <ProductImage src={p.images[0]} alt="" className="aspect-square rounded-lg" />
             <span className="mt-1 block truncate group-hover:underline">{p.name}</span>
+            {p.priceFrom && <span>Dès </span>}
             <Price value={p.price} className="text-base" />
           </Link>
         ))}

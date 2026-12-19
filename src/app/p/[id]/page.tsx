@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ProductView } from "@/components/ProductView";
-import { formatPrice } from "@/lib/catalog";
+import { priceLabel } from "@/lib/catalog";
 import { productOg } from "@/lib/og";
 import { getCatalog } from "@/lib/server-catalog";
 
@@ -15,9 +15,9 @@ export async function generateMetadata({ params }: PageProps<"/p/[id]">): Promis
   const v = c.vendors.find((x) => x.id === p.vendorId);
   const description = `Vendu par ${v?.shopName}. ${p.description}`.trim();
   return {
-    title: `${p.name}, ${formatPrice(p.price)} | ESP Market`,
+    title: `${p.name}, ${priceLabel(p)} | ESP Market`,
     description,
-    openGraph: { title: `${p.name}, ${formatPrice(p.price)}`, description, siteName: "ESP Market", locale: "fr_SN", type: "website", images: [productOg(p, v)] },
+    openGraph: { title: `${p.name}, ${priceLabel(p)}`, description, siteName: "ESP Market", locale: "fr_SN", type: "website", images: [productOg(p, v)] },
   };
 }
 

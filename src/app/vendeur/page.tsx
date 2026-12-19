@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ago, formatPhone, formatPrice, isLive, isOpen, sellerStatus, wa } from "@/lib/catalog";
+import { ago, formatPhone, formatPrice, isLive, isOpen, priceLabel, sellerStatus, wa } from "@/lib/catalog";
 import { act, actions, useStore } from "@/lib/store";
 import { Gate } from "@/components/Gate";
 import { Jaay } from "@/components/Jaay";
@@ -328,7 +328,7 @@ function ProductLine({ product: p, shop: v }: { product: Product; shop: MyShop }
         <span className="min-w-0">
           <span className="block truncate font-medium group-hover:underline">{p.name}</span>
           <span className="block text-sm text-ink-soft">
-            {[formatPrice(p.price), p.stock !== null && `${p.stock} en stock`, p.orders > 0 && `${p.orders} client${p.orders > 1 ? "s" : ""} cette semaine`].filter(Boolean).join(", ")}
+            {[priceLabel(p), p.stock !== null && `${p.stock} en stock`, p.orders > 0 && `${p.orders} client${p.orders > 1 ? "s" : ""} cette semaine`].filter(Boolean).join(", ")}
           </span>
           <span className={`text-sm ${p.hidden ? "text-bad" : isLive(p, v) ? "text-ok" : "text-ink-soft"}`}>{state}</span>
         </span>

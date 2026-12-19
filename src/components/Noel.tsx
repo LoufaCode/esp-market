@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AISLES, formatPrice, isLive, photo } from "@/lib/catalog";
+import { AISLES, isLive, photo, priceLabel } from "@/lib/catalog";
 import { isNoel } from "@/lib/saison";
 import { useStore } from "@/lib/store";
 
@@ -363,7 +363,7 @@ export function GiftShelf() {
   const real = s.products
     .filter((p) => ["mode", "chaussures", "beaute", "maison", "tech"].includes(p.category) && isLive(p, s.vendors.find((v) => v.id === p.vendorId)))
     .slice(0, 4)
-    .map((p) => ({ label: p.name, sub: formatPrice(p.price), href: `/p/${p.id}`, img: p.images[0] }));
+    .map((p) => ({ label: p.name, sub: priceLabel(p), href: `/p/${p.id}`, img: p.images[0] }));
   const ideas = AISLES.filter((a) => ["beaute", "maison", "mode", "tech"].includes(a.cat)).map((a, i) => {
     const it = a.items[(new Date(s.at).getUTCDate() + i) % a.items.length];
     return { label: it.label, sub: "Voir cette idée", href: `/recherche?q=${encodeURIComponent(it.q)}`, img: photo(it.photo) };

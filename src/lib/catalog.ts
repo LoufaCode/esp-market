@@ -90,6 +90,8 @@ export const FEEDBACK: Record<FeedbackKind, { label: string; hint: string }> = {
 export const isLive = (p: Product, v?: Vendor) => p.available && !p.hidden && !p.expired && !!v?.selling && v.status === "active";
 
 export const formatPrice = (x: number) => `${x.toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ")} FCFA`;
+/** Un prix de départ (service au devis) s'annonce « Dès ». */
+export const priceLabel = (p: { price: number; priceFrom?: boolean }) => (p.priceFrom ? "Dès " : "") + formatPrice(p.price);
 
 export const formatUntil = (u: string) => u.replace(":00", " h").replace(":", " h ");
 

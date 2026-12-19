@@ -10,16 +10,20 @@ import { HeroFront, HeroScene, NoelSign, parallax } from "./Noel";
 import { Price, ProductImage } from "./ProductCard";
 
 /** Jaay parle de ce qui compte à cette heure-ci. */
-function moment(hour: number): { title: string; text: string; cat: CategoryId; button: string } {
+function moment(hour: number): { title: string; text: string; cat: CategoryId | null; button: string } {
   if (hour >= 5 && hour < 10) return { title: "Un café Touba avant le cours ?", text: "Commande maintenant, récupère-le avant d'entrer en classe.", cat: "boissons", button: "Voir les boissons" };
   if (hour >= 10 && hour < 15) return { title: "On mange quoi ce midi ?", text: "Commande avant la pause, c'est prêt quand tu arrives.", cat: "manger", button: "Voir les plats" };
   if (hour >= 15 && hour < 19) return { title: "Une petite faim ?", text: "Il reste de quoi tenir jusqu'à la fin des cours.", cat: "manger", button: "Voir ce qu'il reste" };
   return { title: "Un rapport à rendre demain ?", text: "Demande ton impression ce soir, récupère-la demain matin.", cat: "impression", button: "Voir les impressions" };
 }
 
+/** Rien à vendre dans le rayon du moment : on ne promet pas, on montre ce qu'il y a (ou on invite à vendre). */
+const REST = { title: "Tu cherches quoi aujourd'hui ?", text: "Regarde ce que les étudiants vendent sur le campus.", cat: null, button: "Voir tout" };
+
 export function HomeHero({ live }: { live: Product[] }) {
   const s = useStore();
-  const m = moment(new Date(s.at).getUTCHours());
+  const now = moment(new Date(s.at).getUTCHours());
+  const m = !live.length || live.some((p) => p.category === now.cat) ? now : REST;
   const noel = isNoel(s.at);
   const soon = live
     .filter((p) => p.until || (p.stock !== null && p.stock <= 5))
@@ -38,7 +42,7 @@ export function HomeHero({ live }: { live: Product[] }) {
           {noel && <NoelSign />}
           <h1 className={`display text-[2.35rem] ${noel && side.length > 0 ? "sm:text-[3.25rem]" : "sm:text-6xl lg:text-[4.25rem]"}`}>{m.title}</h1>
           <p className="mt-3 max-w-xs sm:max-lg:max-w-60 text-[15px] font-medium leading-snug sm:mt-4 sm:text-lg">{m.text}</p>
-          <Link href={`/recherche?cat=${m.cat}`} className={`btn mt-5 sm:mt-7 sm:px-6 sm:py-3.5 ${noel ? "btn-madd" : "btn-navy"}`}>
+          <Link href={m.cat ? `/recherche?cat=${m.cat}` : "/recherche"} className={`btn mt-5 sm:mt-7 sm:px-6 sm:py-3.5 ${noel ? "btn-madd" : "btn-navy"}`}>
             {m.button}
           </Link>
         </div>
@@ -65,6 +69,7 @@ export function HomeHero({ live }: { live: Product[] }) {
                     <ProductImage src={p.images[0]} alt="" eager className="h-[76px] w-[76px] shrink-0 rounded-xl" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium group-hover:underline">{p.name}</span>
+                      {p.priceFrom && <span className="text-sm">Dès </span>}
                       <Price value={p.price} />
                       <span className="block text-xs text-bad">
                         {p.stock !== null && p.stock <= 5 ? `Plus que ${p.stock}` : left && p.until ? `Jusqu'à ${formatUntil(p.until)}, encore ${left}` : ""}
