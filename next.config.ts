@@ -7,7 +7,8 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${dev ? "https:" : supabase}`,
+  // Photos des rayons : src/lib/photos.ts. Même règle en développement, pour voir tout de suite une image bloquée.
+  `img-src 'self' data: blob: ${supabase} https://images.pexels.com https://upload.wikimedia.org https://thumb.wikimedia.org`,
   "font-src 'self' data:",
   `connect-src 'self' ${supabase} ${supabase.replace("https:", "wss:")}${dev ? " ws:" : ""}`,
   "frame-ancestors 'none'",

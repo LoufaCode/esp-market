@@ -17,13 +17,15 @@ function moment(hour: number): { title: string; text: string; cat: CategoryId | 
   return { title: "Un rapport à rendre demain ?", text: "Demande ton impression ce soir, récupère-la demain matin.", cat: "impression", button: "Voir les impressions" };
 }
 
-/** Rien à vendre dans le rayon du moment : on ne promet pas, on montre ce qu'il y a (ou on invite à vendre). */
+/** Rien à vendre dans le rayon du moment : on ne promet pas, on montre ce qu'il y a. */
 const REST = { title: "Tu cherches quoi aujourd'hui ?", text: "Regarde ce que les étudiants vendent sur le campus.", cat: null, button: "Voir tout" };
+/** Rien à vendre du tout : on invite à ouvrir la première boutique. */
+const EMPTY = { title: "Tu vends quelque chose ?", text: "Ouvre ta boutique. C'est gratuit, et tu gères tout depuis ton téléphone.", cat: null, button: "Ouvrir ma boutique" };
 
 export function HomeHero({ live }: { live: Product[] }) {
   const s = useStore();
   const now = moment(new Date(s.at).getUTCHours());
-  const m = !live.length || live.some((p) => p.category === now.cat) ? now : REST;
+  const m = live.some((p) => p.category === now.cat) ? now : s.ready && !live.length ? EMPTY : REST;
   const noel = isNoel(s.at);
   const soon = live
     .filter((p) => p.until || (p.stock !== null && p.stock <= 5))
@@ -42,7 +44,7 @@ export function HomeHero({ live }: { live: Product[] }) {
           {noel && <NoelSign />}
           <h1 className={`display text-[2.35rem] ${noel && side.length > 0 ? "sm:text-[3.25rem]" : "sm:text-6xl lg:text-[4.25rem]"}`}>{m.title}</h1>
           <p className="mt-3 max-w-xs sm:max-lg:max-w-60 text-[15px] font-medium leading-snug sm:mt-4 sm:text-lg">{m.text}</p>
-          <Link href={m.cat ? `/recherche?cat=${m.cat}` : "/recherche"} className={`btn mt-5 sm:mt-7 sm:px-6 sm:py-3.5 ${noel ? "btn-madd" : "btn-navy"}`}>
+          <Link href={m === EMPTY ? "/vendeur" : m.cat ? `/recherche?cat=${m.cat}` : "/recherche"} className={`btn mt-5 sm:mt-7 sm:px-6 sm:py-3.5 ${noel ? "btn-madd" : "btn-navy"}`}>
             {m.button}
           </Link>
         </div>
