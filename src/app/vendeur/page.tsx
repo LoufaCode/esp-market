@@ -4,7 +4,9 @@ import Link from "next/link";
 import { ago, formatPhone, formatPrice, isLive, isOpen, priceLabel, sellerStatus, wa } from "@/lib/catalog";
 import { act, actions, useStore } from "@/lib/store";
 import { Gate } from "@/components/Gate";
+import { ChatButton } from "@/components/Chat";
 import { Jaay } from "@/components/Jaay";
+import { PushButton } from "@/components/Push";
 import { ProductImage, ShopLogo } from "@/components/ProductCard";
 import { ShareButton } from "@/components/Share";
 import { ShopForm } from "@/components/ShopForm";
@@ -104,6 +106,7 @@ function Dashboard({ shop: v }: { shop: MyShop }) {
           {v.status === "active" && (
             <section>
               <h2 className="text-xl font-bold">Commandes</h2>
+              <PushButton className="mt-3" />
               {open.length ? (
                 <ul className="mt-3 grid gap-3">
                   {open.map((o) => (
@@ -261,7 +264,7 @@ function reportBuyer(o: Order) {
 }
 
 function SellerOrder({ order: o, shop: v }: { order: Order; shop: MyShop }) {
-  const { at } = useStore();
+  const { at, chat } = useStore();
   const n = NEXT[o.status]!;
   return (
     <li className={`panel p-4 ${o.status === "sent" ? "!border-madd" : ""}`}>
@@ -287,9 +290,14 @@ function SellerOrder({ order: o, shop: v }: { order: Order; shop: MyShop }) {
         <button className="btn btn-madd btn-sm" onClick={() => act("set_order_status", { p_order: o.id, p_status: n.to })}>
           {n.label}
         </button>
+        {chat && (
+          <ChatButton order={o.id} text={n.message(o, v)} className="btn btn-ghost btn-sm">
+            Écrire
+          </ChatButton>
+        )}
         {o.phone && (
           <a className="btn btn-ghost btn-sm" href={wa(o.phone, n.message(o, v))} target="_blank" rel="noreferrer">
-            Écrire au client
+            {chat ? "WhatsApp" : "Écrire au client"}
           </a>
         )}
         <button

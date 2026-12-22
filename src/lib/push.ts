@@ -1,0 +1,43 @@
+"use client";
+
+import { rpc } from "./backend";
+
+/** Clé publique des notifications. Sans elle, le bouton ne s'affiche pas. */
+export const PUSH_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim();
+export type PushState = "impossible" | "install" | "refused" | "off" | "on";
+
+const known = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+
+export async function pushState(): Promise<PushState> {
+  if (!PUSH_KEY) return "impossible";
+  // iPhone : seulement si le site est sur l'écran d'accueil.
+  if (!known()) return /iPhone|iPad/.test(navigator.userAgent) ? "install" : "impossible";
+  if (Notification.permission === "denied") return "refused";
+  const sub = await (await navigator.serviceWorker.getRegistration("/"))?.pushManager.getSubscription();
+  return sub ? "on" : "off";
+}
+
+const bytes = (k: string) => Uint8Array.from(atob(k.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+
+export async function turnOn() {
+  if ((await Notification.requestPermission()) !== "granted") return;
+  await navigator.serviceWorker.register("/sw.js");
+  const reg = await navigator.serviceWorker.ready;
+  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(PUSH_KEY!) });
+  const { endpoint, keys } = sub.toJSON();
+  try {
+    await rpc("save_push", { p_endpoint: endpoint, p_p256dh: keys!.p256dh, p_auth: keys!.auth });
+  } catch (e) {
+    await sub.unsubscribe();
+    throw e;
+  }
+}
+
+/** Aussi à la déconnexion : le téléphone prêté ne reçoit plus les messages du compte. */
+export async function turnOff() {
+  if (!PUSH_KEY || !known()) return;
+  const sub = await (await navigator.serviceWorker.getRegistration("/"))?.pushManager.getSubscription();
+  if (!sub) return;
+  await sub.unsubscribe();
+  await rpc("forget_push", { p_endpoint: sub.endpoint }).catch(() => {});
+}

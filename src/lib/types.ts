@@ -24,6 +24,8 @@ export type Vendor = {
   /** Commandes récupérées depuis l'ouverture. */
   sales: number;
   createdAt: number;
+  /** Délai de réponse habituel en minutes, null sans assez de réponses. */
+  reply?: number | null;
 };
 
 export type Delivery = { places: string[]; when: string; fee: number; min: number };
@@ -88,6 +90,32 @@ export type Order = {
 };
 
 export type Notice = { id: number; kind: string; title: string; href: string; productId: string | null; read: boolean; createdAt: number };
+export type Thread = {
+  id: string;
+  shopId: string;
+  /** Je suis le vendeur dans cette discussion. */
+  selling: boolean;
+  stopped: boolean;
+  name: string;
+  lastAt: number | null;
+  /** Dernier message lu par l'autre personne. */
+  seen: number;
+  unread: number;
+  last: { body: string; photo: boolean; mine: boolean } | null;
+};
+export type Message = { id: number; mine: boolean; body: string; image: string | null; productId: string | null; at: number };
+export type Conversation = Thread & { messages: Message[] };
+export type ReportedThread = {
+  id: string;
+  why: string;
+  bySeller: boolean;
+  buyerId: string;
+  buyer: string;
+  shopId: string;
+  shopName: string;
+  at: number;
+  messages: { id: number; seller: boolean; body: string; image: string | null; at: number }[];
+};
 export type User = { id: string; name: string; phone: string | null; admin: boolean; blocked: boolean };
 export type ShopChange = { shopName: string; whatsapp: string };
 export type MyShop = Vendor & { whatsapp: string; reason: string | null; change: ShopChange | null; views: number; revenue: number };

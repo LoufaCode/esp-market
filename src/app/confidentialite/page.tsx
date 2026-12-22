@@ -11,19 +11,21 @@ export default function Privacy() {
         <li>Ton nom, ton e-mail et l&apos;adresse de ta photo Google : pour te reconnaître quand tu reviens. On n&apos;a jamais ton mot de passe.</li>
         <li>Ton prénom et ton numéro WhatsApp : pour tes commandes.</li>
         <li>Tes commandes, tes avis, tes suivis, tes signalements et tes messages dans la boîte à avis : pour faire marcher le site.</li>
+        <li>Tes messages avec une boutique ou un client : pour que vous puissiez vous parler. Vous êtes les deux seuls à les lire sur le site. Si l&apos;un de vous signale la discussion, l&apos;administrateur peut la lire pour régler le problème.</li>
+        <li>Si tu actives les notifications : l&apos;adresse technique de ton appareil, pour te prévenir. Tu peux les couper dans « Compte ».</li>
         <li>Si tu vends : ta boutique, tes produits, tes images, et la date où tu as accepté les règles.</li>
       </ul>
       <p>Ne mets rien de sensible (santé, religion, pièce d&apos;identité) dans une commande ou un message.</p>
       <h2>Qui voit ton numéro</h2>
-      <p>Seulement la personne avec qui tu passes une commande. Si tu vends, une personne connectée qui veut t&apos;écrire le voit aussi. Il n&apos;est jamais affiché dans le catalogue. L&apos;administrateur du site voit celui des vendeurs pour les vérifier.</p>
+      <p>Seulement la personne avec qui tu passes une commande. Il n&apos;est jamais affiché dans le catalogue. L&apos;administrateur du site voit celui des vendeurs pour les vérifier.</p>
       <h2>Où sont tes données</h2>
-      <p>Chez Supabase, en Irlande. Le site est hébergé par Vercel, aux États-Unis, et la connexion passe par Google. Les messages partent dans WhatsApp, avec ses propres règles.</p>
+      <p>Chez Supabase, en Irlande. Le site est hébergé par Vercel, aux États-Unis, et la connexion passe par Google. Si tu choisis WhatsApp, ces messages-là suivent ses propres règles. Les notifications passent par le service de ton navigateur (Google, Apple, Mozilla ou Microsoft).</p>
       <h2>Compter les visites</h2>
       <p>On compte combien de personnes viennent chaque jour. Ton navigateur tire un numéro au hasard, sans lien avec ton nom, et il change tous les jours : on ne peut pas te suivre d&apos;un jour à l&apos;autre. Tu peux refuser ici, le site marche pareil.</p>
       <MeasureChoice />
       <p>Ton navigateur garde aussi ta connexion et les derniers produits que tu as regardés. Ces produits restent sur ton appareil.</p>
       <h2>Combien de temps</h2>
-      <p>Tant que tu as un compte. Dans « Compte », tu peux le supprimer toi-même : ton profil, ta boutique et tes images sont effacés. Tes commandes passées restent chez le vendeur, sans ton nom ni ton numéro.</p>
+      <p>Les photos envoyées dans les messages sont effacées après 30 jours, les messages après six mois. Le reste, tant que tu as un compte. Dans « Compte », tu peux le supprimer toi-même : ton profil, ta boutique et tes images sont effacés. Tes commandes passées restent chez le vendeur, sans ton nom ni ton numéro.</p>
       <h2>Tes droits</h2>
       <p>La loi sénégalaise sur les données personnelles (loi 2008-12) te permet de voir tes données, de les corriger, de les faire effacer ou de t&apos;opposer à leur usage. Écris à <Contact />. Si la réponse ne te convient pas, tu peux saisir la <a href="https://www.cdp.sn" target="_blank" rel="noreferrer">Commission de protection des données personnelles</a>.</p>
     </Doc>

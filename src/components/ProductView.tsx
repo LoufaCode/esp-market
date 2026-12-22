@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { Bike } from "lucide-react";
+import { Bike, MessageCircle } from "lucide-react";
 import { categoryOf, discount, formatPrice, formatUntil, isLive } from "@/lib/catalog";
 import { actions, useStore } from "@/lib/store";
 import type { Product, Vendor } from "@/lib/types";
+import { ChatButton, ReplyTime } from "./Chat";
 import { FollowButton } from "./FollowButton";
 import { Jaay } from "./Jaay";
 import { DiscountTag, Hurry, Price, ProductImage, Rating, ShopLogo } from "./ProductCard";
@@ -87,6 +88,16 @@ export function ProductView() {
             )}
           </div>
 
+          {s.chat && s.shop?.id !== v.id && (
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <ChatButton shop={v.id} product={p.id}>
+                <MessageCircle size={18} /> Poser une question
+              </ChatButton>
+              <span className="text-sm text-ink-soft">
+                <ReplyTime minutes={v.reply} />
+              </span>
+            </div>
+          )}
           <VideoLink key={p.id} url={p.video} name={p.name} />
           {!!p.options?.length && <p className="mt-5 text-sm"><b>Au choix :</b> {p.options.join(", ")}</p>}
           {p.description && <p className="mt-6 whitespace-pre-line border-t border-line pt-5 leading-relaxed">{p.description}</p>}

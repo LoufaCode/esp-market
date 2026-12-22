@@ -5,7 +5,7 @@ import { callRpc, createDb, runAs } from "./local-db.mjs";
 
 let db;
 const id = (n) => `00000000-0000-4000-8000-00000000000${n}`;
-const ADMIN = id(1), AWA = id(2), BABA = id(3), COUMBA = id(4);
+const ADMIN = id(1), AWA = id(2), BABA = id(3), COUMBA = id(4), STRANGER = "00000000-0000-4000-8000-0000000000aa";
 const photo = (u) => `${u}/11111111-1111-4111-8111-111111111111.webp`;
 const as = (user, sql, params) => runAs(db, user, sql, params);
 const rpc = (user, fn, args) => callRpc(db, user, fn, args);
@@ -18,7 +18,7 @@ let awaShop, jus, fataya;
 
 before(async () => {
   db = await createDb();
-  for (const [u, n] of [[ADMIN, "Loufa"], [AWA, "Awa"], [BABA, "Baba"], [COUMBA, "Coumba"]])
+  for (const [u, n] of [[ADMIN, "Loufa"], [AWA, "Awa"], [BABA, "Baba"], [COUMBA, "Coumba"], [STRANGER, "Omar"]])
     await db.query("insert into auth.users values ($1, $2)", [u, JSON.stringify({ given_name: n })]);
   await db.query("update public.profiles set role = 'admin' where id = $1", [ADMIN]);
 });
@@ -33,9 +33,9 @@ test("aucune table n'est lisible ni modifiable directement", async () => {
     }
 });
 
-test("un visiteur ne peut appeler que les trois fonctions publiques", async () => {
+test("un visiteur ne peut appeler que les fonctions publiques", async () => {
   const { rows } = await db.query(`select p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'execute') order by 1`);
-  assert.deepEqual(rows.map((r) => r.proname), ["catalog", "shop_reviews", "track"]);
+  assert.deepEqual(rows.map((r) => r.proname), ["catalog", "forget_push", "shop_reviews", "take_push", "track"]);
   await refused(as(BABA, "select private.admin()"), /permission denied/);
 });
 
@@ -377,4 +377,98 @@ test("vidéo d'un produit : TikTok, YouTube, Instagram, et rien d'autre", async 
   for (const bad of ["javascript:alert(1)", "https://evil.com/@a/video/7300000000000000000", "https://www.tiktok.com.evil.com/@a/video/7300000000000000000"]) await assert.rejects(save(bad));
   await save("");
   assert.equal(await seen(), null);
+});
+
+// ───────── Messagerie ─────────
+const chatShop = async (name, wa) => {
+  const [seller, buyer] = [crypto.randomUUID(), crypto.randomUUID()];
+  for (const [u, n] of [[seller, "Awa"], [buyer, "Baba"]]) await db.query("insert into auth.users values ($1, $2)", [u, JSON.stringify({ given_name: n })]);
+  await rpc(seller, "save_shop", { p: shop(name, wa) });
+  const sid = (await rpc(seller, "my_state")).shop.id;
+  await rpc(ADMIN, "admin_shop", { p_shop: sid, p_status: "active" });
+  return { seller, buyer, sid };
+};
+const older = (t, s) => db.query("update public.messages set created_at = created_at - $2 * interval '1 second' where thread_id = $1", [t, s]);
+
+test("messagerie : écrire, lire, et personne d'autre ne voit", async () => {
+  const { seller, buyer, sid } = await chatShop("Chat Un", "77 000 01 01");
+  await refused(rpc(seller, "open_thread", { p_shop: sid }), /ta boutique/);
+  const t = await rpc(buyer, "open_thread", { p_shop: sid });
+  assert.equal(await rpc(buyer, "open_thread", { p_shop: sid }), t);
+  assert.equal((await rpc(seller, "my_threads")).length, 0, "une discussion vide ne se voit pas");
+  await rpc(buyer, "send_message", { p_thread: t, p_body: "  C'est encore dispo ?  " });
+  const [x] = await rpc(seller, "my_threads");
+  assert.deepEqual([x.name, x.unread, x.selling, x.last.body], ["Baba", 1, true, "C'est encore dispo ?"]);
+  assert.equal((await rpc(seller, "read_thread", { p_thread: t })).messages[0].mine, false);
+  assert.equal((await rpc(seller, "my_threads"))[0].unread, 0);
+  assert.ok((await rpc(buyer, "read_thread", { p_thread: t })).seen > 0, "« Vu » pour l'acheteur");
+  for (const [fn, args] of [["read_thread", {}], ["send_message", { p_body: "coucou" }], ["report_thread", { p_why: "pour voir" }]])
+    await refused(rpc(STRANGER, fn, { p_thread: t, ...args }), /introuvable/);
+  await refused(rpc(null, "my_threads"), /permission denied/);
+  await refused(rpc(STRANGER, "admin_threads"), /admin/i);
+  assert.equal((await rpc(ADMIN, "admin_threads")).length, 0, "l'admin ne voit pas une discussion non signalée");
+});
+
+test("messagerie : vide, photo d'un autre, rafale refusées", async () => {
+  const { seller, buyer, sid } = await chatShop("Chat Deux", "77 000 01 02");
+  const t = await rpc(buyer, "open_thread", { p_shop: sid });
+  await refused(rpc(buyer, "send_message", { p_thread: t, p_body: "   " }), /Écris/);
+  await refused(rpc(buyer, "send_message", { p_thread: t, p_body: "", p_image: photo(seller) }), /non autorisée/);
+  await rpc(buyer, "send_message", { p_thread: t, p_image: photo(buyer) });
+  for (let i = 0; i < 9; i++) await rpc(buyer, "send_message", { p_thread: t, p_body: `${i}` });
+  await refused(rpc(buyer, "send_message", { p_thread: t, p_body: "encore" }), /Attends sa réponse/);
+  await db.query("insert into storage.objects (bucket_id, name) values ('messages', $1)", [photo(buyer)]);
+  const sees = async (u) => (await as(u, "select 1 from storage.objects where bucket_id = 'messages'")).length;
+  assert.deepEqual([await sees(buyer), await sees(seller), await sees(STRANGER), await sees(ADMIN)], [1, 1, 0, 0]);
+  await rpc(seller, "report_thread", { p_thread: t, p_why: "Il m'insulte" });
+  assert.equal(await sees(ADMIN), 1);
+  assert.equal((await rpc(ADMIN, "admin_threads"))[0].bySeller, true);
+  await refused(rpc(buyer, "send_message", { p_thread: t, p_body: "?" }), /arrêtée/);
+  await rpc(ADMIN, "admin_close_thread", { p_thread: t, p_reopen: true });
+  assert.equal(await sees(ADMIN), 0);
+  await rpc(seller, "send_message", { p_thread: t, p_body: "On reprend" });
+});
+
+test("messagerie : le vendeur écrit à son client, pas à un inconnu", async () => {
+  const { seller, buyer, sid } = await chatShop("Chat Trois", "77 000 01 03");
+  const p = await rpc(seller, "save_product", { p: product(seller) });
+  const o = await rpc(buyer, "place_order", order(sid, [{ id: p, qty: 1 }]));
+  const t = await rpc(seller, "open_thread", { p_order: o.id });
+  assert.equal(await rpc(buyer, "open_thread", { p_shop: sid }), t, "la même discussion des deux côtés");
+  await refused(rpc(STRANGER, "open_thread", { p_order: o.id }), /introuvable/);
+});
+
+test("délai de réponse : rien avant cinq réponses, puis la médiane", async () => {
+  const { seller, buyer, sid } = await chatShop("Chat Quatre", "77 000 01 04");
+  const t = await rpc(buyer, "open_thread", { p_shop: sid });
+  const reply = async () => (await rpc(null, "catalog")).vendors.find((v) => v.id === sid)?.reply;
+  for (let i = 0; i < 5; i++) {
+    assert.equal(await reply(), null);
+    await rpc(buyer, "send_message", { p_thread: t, p_body: "?" });
+    await older(t, 300);
+    await rpc(seller, "send_message", { p_thread: t, p_body: "Oui" });
+    await rpc(seller, "send_message", { p_thread: t, p_body: "Viens" });
+  }
+  assert.ok([5, 6].includes(await reply()), `${await reply()}`);
+});
+
+test("notifications : ticket à usage unique, une seule alerte par rafale", async () => {
+  const { seller, buyer, sid } = await chatShop("Chat Cinq", "77 000 01 05");
+  const sent = async () => (await db.query("select body from net.sent")).rows;
+  const n = (await sent()).length;
+  const t = await rpc(buyer, "open_thread", { p_shop: sid });
+  await rpc(buyer, "send_message", { p_thread: t, p_body: "Salut" });
+  assert.equal((await sent()).length, n, "pas d'appareil, pas d'envoi");
+  await refused(rpc(seller, "save_push", { p_endpoint: "https://evil.com/fcm.googleapis.com/x", p_p256dh: "k".repeat(87), p_auth: "a".repeat(22) }), /pas pris en charge/);
+  await rpc(seller, "save_push", { p_endpoint: "https://fcm.googleapis.com/fcm/send/abc", p_p256dh: "k".repeat(87), p_auth: "a".repeat(22) });
+  await rpc(seller, "read_thread", { p_thread: t });
+  await rpc(buyer, "send_message", { p_thread: t, p_body: "Tu es là ?" });
+  await rpc(buyer, "send_message", { p_thread: t, p_body: "Allo" });
+  const now = await sent();
+  assert.equal(now.length, n + 1);
+  const ticket = now.at(-1).body.ticket;
+  const job = await rpc(null, "take_push", { p_ticket: ticket });
+  assert.deepEqual([job.title, job.href, job.subs.length], ["Baba t'a écrit", `/messages/${t}`, 1]);
+  assert.equal(JSON.stringify(job).includes("Allo"), false, "le texte ne part pas dans la notification");
+  assert.equal(await rpc(null, "take_push", { p_ticket: ticket }), null);
 });

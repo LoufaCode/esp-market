@@ -94,11 +94,58 @@ export async function uploadPhoto(userId: string, blob: Blob) {
   return path;
 }
 
+/** Photo d'un message : dossier privé, lisible seulement par les deux personnes. */
+export async function uploadChatPhoto(userId: string, blob: Blob) {
+  const path = `${userId}/${crypto.randomUUID()}.${blob.type === "image/webp" ? "webp" : "jpg"}`;
+  if (MODE === "supabase") {
+    const { error } = await sb().storage.from("messages").upload(path, blob, { contentType: blob.type });
+    if (error) throw new UserError("La photo n'est pas partie. Réessaie, ou envoie ton message sans elle.");
+  } else await fetch(`/api/local?photo=${encodeURIComponent(path)}`, { method: "POST", body: blob });
+  return path;
+}
+
+const opened = new Map<string, Promise<string>>();
+/** Adresse temporaire de la photo, vide si elle n'est plus là. */
+export function chatPhoto(path: string): Promise<string> {
+  if (MODE !== "supabase") return Promise.resolve(imageUrl(path));
+  let p = opened.get(path);
+  if (!p) {
+    p = sb()
+      .storage.from("messages")
+      .createSignedUrl(path, 86400)
+      .then(({ data }) => {
+        if (!data) opened.delete(path);
+        return data?.signedUrl ?? "";
+      });
+    opened.set(path, p);
+  }
+  return p;
+}
+
+/** Après 30 jours, les photos des messages libèrent la place. */
+export async function cleanChatPhotos() {
+  if (MODE !== "supabase") return;
+  const old = await rpc<string[]>("old_chat_photos");
+  if (old.length) await sb().storage.from("messages").remove(old);
+}
+
+/** Canal privé : la base refuse d'écouter celui de quelqu'un d'autre. */
+export function listen(userId: string, cb: () => void) {
+  if (MODE !== "supabase") return () => {};
+  const c = sb().channel(`user:${userId}`, { config: { private: true } }).on("broadcast", { event: "message" }, cb);
+  void sb()
+    .realtime.setAuth()
+    .then(() => c.subscribe());
+  return () => void sb().removeChannel(c);
+}
+
 /** Compte supprimé : ses photos partent aussi, pas seulement ses produits. */
 export async function removeAllPhotos(userId: string) {
   if (MODE !== "supabase") return;
-  const { data } = await sb().storage.from("photos").list(userId, { limit: 1000 });
-  if (data?.length) await sb().storage.from("photos").remove(data.map((f) => `${userId}/${f.name}`));
+  for (const box of ["photos", "messages"]) {
+    const { data } = await sb().storage.from(box).list(userId, { limit: 1000 });
+    if (data?.length) await sb().storage.from(box).remove(data.map((f) => `${userId}/${f.name}`));
+  }
 }
 
 /** Ménage : une photo remplacée ou un produit supprimé ne garde pas de place. */

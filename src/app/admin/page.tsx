@@ -5,11 +5,12 @@ import { useCallback, useEffect, useState } from "react";
 import { rpc } from "@/lib/backend";
 import { CATEGORIES, FEEDBACK, ago, formatPhone, formatPrice, wa } from "@/lib/catalog";
 import { act, useStore } from "@/lib/store";
+import { ChatPhoto } from "@/components/Chat";
 import { Gate } from "@/components/Gate";
 import { DayBars, Ranking } from "@/components/Chart";
 import { ShopLogo } from "@/components/ProductCard";
 import { Stars } from "@/components/Reviews";
-import type { AdminAbuse, AdminState, AdminStats } from "@/lib/types";
+import type { AdminAbuse, AdminState, AdminStats, ReportedThread } from "@/lib/types";
 
 export default function AdminPage() {
   return <Gate why="Connecte-toi avec le compte administrateur.">{(u) => (u.admin ? <Admin /> : <p className="wrap py-16 text-center">Cette page est réservée à l&apos;administration.</p>)}</Gate>;
@@ -24,8 +25,9 @@ function Admin() {
   const [a, setA] = useState<AdminState | null>(null);
   const [m, setM] = useState<AdminStats | null>(null);
   const [x, setX] = useState<AdminAbuse | null>(null);
+  const [talks, setTalks] = useState<ReportedThread[]>([]);
   const [tab, setTab] = useState<Tab>("traiter");
-  const load = useCallback(() => Promise.all([rpc<AdminState>("admin_state").then(setA, () => {}), rpc<AdminStats>("admin_stats").then(setM, () => {}), rpc<AdminAbuse>("admin_abuse").then(setX, () => {})]), []);
+  const load = useCallback(() => Promise.all([rpc<AdminState>("admin_state").then(setA, () => {}), rpc<AdminStats>("admin_stats").then(setM, () => {}), rpc<AdminAbuse>("admin_abuse").then(setX, () => {}), rpc<ReportedThread[]>("admin_threads").then(setTalks, () => {})]), []);
   useEffect(() => {
     void load();
   }, [load]);
@@ -39,7 +41,7 @@ function Admin() {
   const changes = a.shops.filter((s) => s.change);
   const contested = x?.reviews.filter((r) => r.reported) ?? [];
   const buyers = x?.buyers ?? [];
-  const todo = pending.length + changes.length + a.reports.length + contested.length + buyers.length;
+  const todo = pending.length + changes.length + a.reports.length + contested.length + buyers.length + talks.length;
   const unread = m?.feedback.filter((f) => f.open).length ?? 0;
   const tabs: [Tab, string, number][] = [["traiter", "À traiter", todo], ["chiffres", "Chiffres", 0], ["clients", "Avis clients", 0], ["avis", "Boîte à avis", unread], ["boutiques", "Boutiques", 0]];
 
@@ -118,6 +120,35 @@ function Admin() {
               ))}
               {contested.map((r) => (
                 <ReviewLine key={r.id} r={r} at={at} run={run} />
+              ))}
+              {talks.map((t) => (
+                <li key={t.id} className="flex flex-wrap items-center gap-3 py-4 text-sm">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-base font-semibold">Discussion signalée : {t.shopName} et {t.buyer}</p>
+                    <p>
+                      Par {t.bySeller ? "la boutique" : "le client"}, {ago(t.at, at)}. « {t.why} »
+                    </p>
+                    <details className="mt-1">
+                      <summary className="cursor-pointer underline">Lire la discussion</summary>
+                      <ul className="mt-2 grid gap-1.5">
+                        {t.messages.map((m) => (
+                          <li key={m.id} className="break-words">
+                            <b>{m.seller ? t.shopName : t.buyer} :</b> {m.body}
+                            {m.image && <ChatPhoto path={m.image} />}
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  </div>
+                  <Block run={run} id={t.buyerId} name={t.buyer} />
+                  <Suspend run={run} id={t.shopId} label="Suspendre la boutique" />
+                  <button className="btn btn-ghost btn-sm" onClick={() => run("admin_close_thread", { p_thread: t.id, p_reopen: true })}>
+                    Rouvrir
+                  </button>
+                  <button className="btn btn-navy btn-sm" onClick={() => run("admin_close_thread", { p_thread: t.id })}>
+                    Classer
+                  </button>
+                </li>
               ))}
               {buyers.map((b) => (
                 <li key={b.id} className="flex flex-wrap items-center gap-3 py-4 text-sm">

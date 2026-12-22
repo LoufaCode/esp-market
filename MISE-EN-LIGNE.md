@@ -5,7 +5,7 @@
 ## 1. La base (Supabase)
 
 1. Sur [supabase.com](https://supabase.com), crée un **nouveau** projet `esp-market` (gratuit). Ne réutilise pas celui de The Crusher.
-2. Menu **SQL Editor** : colle tout `supabase/migrations/0001_base.sql`, clique **Run**. Puis pareil avec `0002_fonctions.sql`, `0003_logo_et_regles.sql`, `0004_rayons.sql`, `0005_apporter_avis_chiffres.sql` et `0006_abus.sql`.
+2. Menu **SQL Editor** : colle tout `supabase/migrations/0001_base.sql`, clique **Run**. Puis pareil avec `0002_fonctions.sql`, `0003_logo_et_regles.sql`, `0004_rayons.sql`, `0005_apporter_avis_chiffres.sql`, `0006_abus.sql`, `0007_video.sql` et `0008_messages.sql`.
 3. Menu **Project Settings > API Keys** : repère l'**URL du projet** et la clé **publishable**. Ces deux-là sont publiques. La clé **secret** ne sert pas : ne la copie nulle part.
 
 ## 2. La connexion Google
@@ -22,6 +22,13 @@ Projet `esp-market` > **Settings > Environment Variables**, environnement **Prod
 
 - `NEXT_PUBLIC_SUPABASE_URL` : l'URL du projet
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` : la clé publishable
+
+Pour les notifications sur téléphone (gratuites), deux de plus. La commande `npx web-push generate-vapid-keys` les fabrique :
+
+- `NEXT_PUBLIC_VAPID_PUBLIC_KEY` : la clé publique
+- `VAPID_PRIVATE_KEY` : la clé privée. Ne la montre à personne, et ne la change plus : sinon chacun doit réactiver ses notifications.
+
+Sans elles, la messagerie marche, mais le bouton « Me prévenir » ne s'affiche pas.
 
 Pour essayer d'abord sur ton PC, mets les deux mêmes lignes dans un fichier `.env.local` (il n'est jamais envoyé sur GitHub).
 

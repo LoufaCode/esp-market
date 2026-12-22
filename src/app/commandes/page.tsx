@@ -5,8 +5,10 @@ import { useState } from "react";
 import { Star } from "lucide-react";
 import { ago, buyerStatus, formatPrice, isLive, isOpen, orderMessage, wa } from "@/lib/catalog";
 import { act, actions, useStore } from "@/lib/store";
+import { ChatButton } from "@/components/Chat";
 import { Gate } from "@/components/Gate";
 import { Jaay } from "@/components/Jaay";
+import { PushButton } from "@/components/Push";
 import { ProductImage } from "@/components/ProductCard";
 import { Stars } from "@/components/Reviews";
 import type { Order } from "@/lib/types";
@@ -32,6 +34,7 @@ function Orders() {
   return (
     <div className="wrap max-w-3xl pt-5">
       <h1 className="text-2xl font-bold sm:text-3xl">Mes commandes</h1>
+      {open.length > 0 && <PushButton className="mt-4" />}
       {open.length > 0 && (
         <ul className="mt-5 grid gap-4">
           {open.map((o) => (
@@ -56,7 +59,7 @@ function Orders() {
 const STEPS = ["sent", "accepted", "ready"] as const;
 
 function OpenOrder({ order: o }: { order: Order }) {
-  const { at } = useStore();
+  const { at, chat } = useStore();
   const step = STEPS.indexOf(o.status as (typeof STEPS)[number]);
   return (
     <li className="panel p-4 sm:p-5">
@@ -91,8 +94,9 @@ function OpenOrder({ order: o }: { order: Order }) {
             {o.delivery ? "Je l'ai reçue" : "J'ai récupéré"}
           </button>
         )}
-        <a href={wa(o.phone, o.status === "sent" ? orderMessage(o) : `Salut, c'est pour ma commande n° ${o.code} sur ESP Market.`)} target="_blank" rel="noreferrer" className="btn btn-ghost">
-          Écrire sur WhatsApp
+        {chat && <ChatButton order={o.id}>Écrire</ChatButton>}
+        <a href={wa(o.phone, o.status === "sent" ? orderMessage(o) : `Salut, c'est pour ma commande n° ${o.code} sur ESP Market.`)} target="_blank" rel="noreferrer" className={chat ? "btn hover:underline" : "btn btn-ghost"}>
+          {chat ? "WhatsApp" : "Écrire sur WhatsApp"}
         </a>
         {o.status !== "ready" && (
           <button className="btn text-bad hover:underline" onClick={() => confirm("Annuler cette commande ?") && act("set_order_status", { p_order: o.id, p_status: "cancelled" }, "Commande annulée")}>

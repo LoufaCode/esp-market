@@ -8,6 +8,7 @@ import { formatPhone, formatPrice, isLive, orderMessage, wa } from "@/lib/catalo
 import { act, actions, askLogin, useStore, type Ordering } from "@/lib/store";
 import type { Order, Product, User, Vendor } from "@/lib/types";
 import { Jaay } from "./Jaay";
+import { PushButton } from "./Push";
 import { ProductImage } from "./ProductCard";
 import { Field } from "./ShopForm";
 import { WhatsAppIcon } from "./icons";
@@ -89,6 +90,7 @@ function Sheet({ start, vendor: v, products, user }: { start: Ordering; vendor: 
         <a href={wa(sent.phone, orderMessage(sent))} target="_blank" rel="noreferrer" className="btn btn-wa mt-6 w-full max-w-xs py-3.5">
           <WhatsAppIcon /> Envoyer sur WhatsApp
         </a>
+        <PushButton className="mt-2 w-full max-w-xs" />
         <Link href="/commandes" onClick={actions.closeOrder} className="btn btn-ghost mt-2 w-full max-w-xs">
           Suivre ma commande
         </Link>

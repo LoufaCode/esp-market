@@ -2,9 +2,9 @@
 
 /** État du site côté navigateur : le catalogue public, et « mes » données quand on est connecté. */
 import { createContext, useContext, useSyncExternalStore } from "react";
-import { MODE, UserError, hasSession, onAuth, rpc } from "./backend";
+import { MODE, UserError, cleanChatPhotos, hasSession, listen, onAuth, rpc } from "./backend";
 import { normalize } from "./catalog";
-import type { Catalog, Mine, Product } from "./types";
+import type { Catalog, Mine, Product, Thread } from "./types";
 
 export type Toast = { id: number; text: string; bad?: boolean };
 export type State = Catalog &
@@ -17,10 +17,16 @@ export type State = Catalog &
     ordering: Ordering | null;
     /** Derniers produits regardés sur cet appareil. */
     seen: string[];
+    threads: Thread[];
+    /** La base connaît la messagerie. Sinon les boutons gardent WhatsApp. */
+    chat: boolean;
+    /** Ce qu'on s'apprête à écrire, préparé depuis un produit ou une commande. */
+    draft: Draft | null;
   };
+export type Draft = { thread: string; product?: string; text?: string };
 export type Ordering = { productId: string; qty?: Record<string, number>; pickup?: string; note?: string; place?: string | null };
 
-const NOBODY = { user: null, follows: [], alerts: [], notices: [], orders: [], shop: null, shopProducts: [], shopOrders: [] };
+const NOBODY = { user: null, follows: [], alerts: [], notices: [], orders: [], shop: null, shopProducts: [], shopOrders: [], threads: [] as Thread[] };
 
 /** Dakar est à l'heure UTC toute l'année. */
 const clock = (at: number) => new Date(at).toISOString().slice(11, 16);
@@ -34,6 +40,8 @@ export const initialState = (c: Catalog): State => ({
   toast: null,
   ordering: null,
   seen: [],
+  chat: false,
+  draft: null,
 });
 
 export const InitialState = createContext<State>(initialState({ vendors: [], products: [], wishes: [], at: 0 }));
@@ -71,11 +79,16 @@ export function refresh(): Promise<void> {
     do {
       again = false;
       const [c, mine] = await Promise.all([rpc<Omit<Catalog, "at">>("catalog"), MODE === "absent" ? null : loadMine()]);
+      const threads = mine && (await rpc<Thread[]>("my_threads").catch(() => null));
+      follow(mine?.user.id ?? null);
       const at = Date.now();
       set({
         ...c,
         ...NOBODY,
         ...mine,
+        threads: threads ?? [],
+        // « reply » vient de la même mise à jour de la base que la messagerie.
+        chat: threads !== null ? true : c.vendors.some((v) => "reply" in v),
         at,
         products: withClock(c.products, at),
         shopProducts: withClock(mine?.shopProducts ?? [], at),
@@ -100,6 +113,44 @@ async function loadMine(): Promise<Mine | null> {
     throw e;
   }
 }
+
+const messageSubs = new Set<() => void>();
+/** Appelé dès qu'un message arrive ou qu'il est lu. */
+export function onMessage(cb: () => void) {
+  messageSubs.add(cb);
+  return () => void messageSubs.delete(cb);
+}
+let followed: string | null = null;
+let unfollow = () => {};
+/** Écoute les signaux de la personne connectée, et range ses vieilles photos une fois par visite. */
+function follow(user: string | null) {
+  if (user === followed) return;
+  unfollow();
+  followed = user;
+  unfollow = user
+    ? listen(user, () => {
+        void refreshThreads();
+        messageSubs.forEach((f) => f());
+      })
+    : () => {};
+  if (user) void cleanChatPhotos().catch(() => {});
+}
+export async function refreshThreads() {
+  const threads = await rpc<Thread[]>("my_threads").catch(() => null);
+  if (threads && state?.user) set({ threads });
+}
+/** Renvoie la discussion à ouvrir, ou rien si la base refuse. */
+export async function openChat(o: { shop?: string; order?: string; product?: string; text?: string }): Promise<string | undefined> {
+  if (!(await logged())) return;
+  try {
+    const thread = await rpc<string>("open_thread", { p_shop: o.shop ?? null, p_order: o.order ?? null });
+    set({ draft: { thread, product: o.product, text: o.text } });
+    return thread;
+  } catch (e) {
+    toast(e instanceof UserError ? e.message : "Ça n'a pas marché. Vérifie ta connexion et réessaie.", true);
+  }
+}
+export const dropDraft = () => set({ draft: null });
 
 let started = false;
 export function start(seed: State) {

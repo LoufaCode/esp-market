@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Bell, Home, LayoutGrid, Package, Store, User } from "lucide-react";
+import { Bell, Home, LayoutGrid, MessageCircle, Package, Store, User } from "lucide-react";
 import { CATEGORIES, isOpen } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { Logo } from "./Logo";
@@ -24,6 +24,8 @@ function useCounts() {
     unread: s.notices.filter((n) => !n.read).length,
     orders: s.orders.filter(isOpen).length,
     toAnswer: s.shopOrders.filter((o) => o.status === "sent").length,
+    messages: s.threads.reduce((n, t) => n + t.unread, 0),
+    chat: s.chat,
     user: s.user,
   };
 }
@@ -42,13 +44,16 @@ function Bar({ path, q }: { path: string; q: { get(name: string): string | null 
   const onSearch = path.startsWith("/recherche");
   const cat = onSearch ? q.get("cat") : null;
   const dispo = onSearch && q.get("dispo") === "1";
-  const work = path.startsWith("/vendeur") || path.startsWith("/admin");
+  const work = path.startsWith("/vendeur") || path.startsWith("/admin") || path.startsWith("/messages");
   const icons = [
+    ...(c.chat ? [{ href: "/messages", label: "Messages", icon: MessageCircle, n: c.messages }] : []),
     { href: "/suivis", label: "Suivis", icon: Bell, n: c.unread },
     { href: "/commandes", label: "Commandes", icon: Package, n: c.orders },
     { href: "/vendeur", label: "Vendre", icon: Store, n: c.toAnswer },
     { href: c.user ? "/compte" : "/connexion", label: c.user ? c.user.name || "Compte" : "Connexion", icon: User, n: 0 },
   ];
+  // Sur téléphone, le reste est en bas.
+  const icon = (href: string) => (/^\/(messages|compte|connexion)/.test(href) ? "flex" : "hidden sm:flex");
   const tab = (on: boolean) => `shrink-0 border-b-2 py-2 ${on ? "border-madd font-semibold" : "border-transparent text-ink-soft hover:text-ink"}`;
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white">
@@ -56,12 +61,13 @@ function Bar({ path, q }: { path: string; q: { get(name: string): string | null 
         <Link href="/" aria-label="ESP Market, accueil" className="shrink-0">
           <Logo size={34} />
         </Link>
-        <div className="order-last w-full md:order-none md:w-auto md:flex-1">
+        {/* Dans une discussion, sur téléphone, la place va aux messages. */}
+        <div className={`order-last w-full md:order-none md:block md:w-auto md:flex-1 ${path.startsWith("/messages/") ? "hidden" : ""}`}>
           <SearchBar key={q.get("q") ?? ""} initial={onSearch ? (q.get("q") ?? "") : ""} />
         </div>
         <nav aria-label="Mon espace" className="ml-auto flex items-center gap-5 text-xs md:ml-0">
-          {icons.map(({ href, label, icon: Icon, n }, i) => (
-            <Link key={href} href={href} className={`flex-col items-center gap-0.5 hover:text-madd-dark ${i === 3 ? "flex" : "hidden sm:flex"} ${path.startsWith(href) ? "font-semibold" : ""}`}>
+          {icons.map(({ href, label, icon: Icon, n }) => (
+            <Link key={href} href={href} className={`flex-col items-center gap-0.5 hover:text-madd-dark ${icon(href)} ${path.startsWith(href) ? "font-semibold" : ""}`}>
               <span className="relative">
                 <Icon size={22} strokeWidth={1.8} />
                 <Badge n={n} />
@@ -92,7 +98,7 @@ function Bar({ path, q }: { path: string; q: { get(name: string): string | null 
 export function BottomNav() {
   const path = usePathname();
   const c = useCounts();
-  if (path.startsWith("/p/")) return null; // la fiche produit a sa propre barre « Commander »
+  if (/^\/(p|messages)\/./.test(path)) return null; // la fiche produit et la discussion ont leur propre barre
   const items = [
     { href: "/", label: "Accueil", icon: Home, on: path === "/", n: 0 },
     { href: "/recherche", label: "Catalogue", icon: LayoutGrid, on: path.startsWith("/recherche"), n: 0 },

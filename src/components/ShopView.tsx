@@ -3,6 +3,7 @@
 import { useParams } from "next/navigation";
 import { isLive, wa } from "@/lib/catalog";
 import { act, logged, useStore } from "@/lib/store";
+import { ChatButton, ReplyTime } from "./Chat";
 import { FollowButton } from "./FollowButton";
 import { Jaay } from "./Jaay";
 import { ProductGrid, ProductImage, Rating, ShopLogo } from "./ProductCard";
@@ -45,7 +46,7 @@ export function ShopView() {
         </div>
         <div className="flex gap-2">
           <FollowButton vendorId={v.id} className="flex-1" />
-          <button
+          {s.chat ? (s.shop?.id !== v.id && <ChatButton shop={v.id} className="btn btn-ghost flex-1">Écrire</ChatButton>) : <button
             className="btn btn-ghost flex-1"
             onClick={async () => {
               if (!(await logged())) return;
@@ -54,10 +55,15 @@ export function ShopView() {
             }}
           >
             Écrire
-          </button>
+          </button>}
           <ShareButton title={v.shopName} />
         </div>
       </div>
+      {v.reply && (
+        <p className="mt-4 text-sm text-ink-soft">
+          <ReplyTime minutes={v.reply} />
+        </p>
+      )}
       {v.bio && <p className="mt-4 max-w-2xl">{v.bio}</p>}
       <div className="max-w-2xl">
         <DeliveryLine vendor={v} />

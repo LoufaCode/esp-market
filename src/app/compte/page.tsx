@@ -5,12 +5,15 @@ import { useRouter } from "next/navigation";
 import { formatPhone } from "@/lib/catalog";
 import { removeAllPhotos, signOut } from "@/lib/backend";
 import { act, refresh, useStore } from "@/lib/store";
+import { turnOff } from "@/lib/push";
 import { Gate } from "@/components/Gate";
+import { PushButton } from "@/components/Push";
 
 export default function AccountPage() {
   const router = useRouter();
   const s = useStore();
   const leave = async () => {
+    await turnOff().catch(() => {});
     await signOut();
     await refresh();
     router.push("/");
@@ -25,6 +28,7 @@ export default function AccountPage() {
           <ul className="mt-6 divide-y divide-line border-y border-line">
             {[
               ["/commandes", "Mes commandes"],
+              ...(s.chat ? [["/messages", "Mes messages"]] : []),
               ["/suivis", "Mes suivis"],
               ["/vendeur", s.shop ? "Ma boutique" : "Ouvrir une boutique"],
               ["/avis", "Donner mon avis sur le site"],
@@ -37,6 +41,7 @@ export default function AccountPage() {
               </li>
             ))}
           </ul>
+          <PushButton always className="mt-6 mr-2" />
           <button className="btn btn-ghost mt-6" onClick={leave}>
             Se déconnecter
           </button>

@@ -10,13 +10,14 @@ import { FooterForest } from "./Noel";
 
 export function Footer() {
   const path = usePathname();
-  const { shop } = useStore();
+  const { shop, chat } = useStore();
+  if (/^\/messages\/./.test(path)) return null;
   // Pas là où Jaay est déjà présent : une fois par écran.
-  const invite = !shop && path !== "/" && !/^\/(vendeur|admin|connexion|commandes|suivis)/.test(path);
+  const invite = !shop && path !== "/" && !/^\/(vendeur|admin|connexion|commandes|suivis|messages)/.test(path);
   const columns: [string, [string, string][]][] = [
     ["Acheter", [["/recherche?dispo=1", "Dispo maintenant"], ...CATEGORIES.slice(0, 4).map((c): [string, string] => [`/recherche?cat=${c.id}`, c.label]), ["/recherche", "Tout le catalogue"]]],
     ["Vendre", [["/vendeur", shop ? "Ma boutique" : "Ouvrir ma boutique"], ["/regles", "Règles des vendeurs"]]],
-    ["Mon espace", [["/commandes", "Mes commandes"], ["/suivis", "Mes suivis"], ["/compte", "Mon compte"]]],
+    ["Mon espace", [["/commandes", "Mes commandes"], ["/suivis", "Mes suivis"], ...(chat ? [["/messages", "Mes messages"] as [string, string]] : []), ["/compte", "Mon compte"]]],
     ["Besoin d'aide", [["/aide", "Comment ça marche"], ["/aide#probleme", "Un problème avec une commande"], ["/avis", "Donner mon avis"], ["/mentions-legales", "Nous écrire"]]],
   ];
   return (
