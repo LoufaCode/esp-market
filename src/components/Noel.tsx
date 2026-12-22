@@ -359,10 +359,17 @@ export function parallax(e: React.PointerEvent<HTMLElement>) {
 
 /* ---------- Quatre cadeaux à ouvrir ---------- */
 
+const IDEAS = [
+  { label: "Ta boutique", sub: "Ouvre-la pour 0 F", href: "/vendeur", img: "/mascotte/bravo-s.webp" },
+  { label: "Un vœu", sub: "Il te manque quoi ?", href: "#voeu", img: "/mascotte/dodo-s.webp" },
+  { label: "Une affiche", sub: "Pour ton groupe", href: "#affiches", img: "/mascotte/coucou-s.webp" },
+  { label: "Ton avis", sub: "Il change le site", href: "/avis", img: "/mascotte/cafe-noel-s.webp" },
+];
+
 export function GiftShelf({ items }: { items: Product[] }) {
   const [open, setOpen] = useState<number[]>([]);
-  if (items.length < 4) return null; // un cadeau cache un vrai produit, ou rien
-  const gifts = items.slice(0, 4).map((p) => ({ label: p.name, sub: priceLabel(p), href: `/p/${p.id}`, img: imageUrl(p.images[0]) }));
+  // Un cadeau cache un vrai produit. Tant qu'il n'y en a pas, il cache quelque chose de vrai à faire sur le site.
+  const gifts = items.length < 4 ? IDEAS : items.slice(0, 4).map((p) => ({ label: p.name, sub: priceLabel(p), href: `/p/${p.id}`, img: imageUrl(p.images[0]) }));
   return (
     <section className="rise mt-14">
       <h2 className="display text-center text-3xl sm:text-5xl">Ouvre un cadeau</h2>

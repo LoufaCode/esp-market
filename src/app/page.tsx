@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { CATEGORIES, discount, formatPrice, isLive, orderLines, photo } from "@/lib/catalog";
+import { CATEGORIES, discount, formatPrice, isLive, orderLines } from "@/lib/catalog";
 import { actions, useStore, type State } from "@/lib/store";
 import { Carousel } from "@/components/Carousel";
 import { HomeHero } from "@/components/HomeHero";
 import { Jaay } from "@/components/Jaay";
 import { CarRoad, GiftShelf } from "@/components/Noel";
+import { Goods, HowItWorks, Posters } from "@/components/Marque";
 import { ProductCard, ProductImage, Rating, ShopLogo } from "@/components/ProductCard";
 import { Row } from "@/components/Row";
 import { WishBox } from "@/components/Wish";
@@ -58,7 +59,7 @@ export default function Home() {
               style={{ "--cord": `${[28, 48, 36, 56, 32][i % 5]}px` } as React.CSSProperties}
             >
               <span className={noel ? "ball" : undefined}>
-                <ProductImage tiny src={photo(c.photo)} className={`aspect-square ${noel ? "rounded-full" : "rounded-xl"}`} />
+                <ProductImage tiny src={`/rayons/${c.id}.webp`} className={`aspect-square ${noel ? "rounded-full" : "rounded-xl"}`} />
               </span>
               <span className="mt-1.5 block group-hover:underline">{c.label}</span>
             </Link>
@@ -69,13 +70,17 @@ export default function Home() {
       <Again s={s} live={live} />
       <Row title="Promos" href="/recherche?promo=1" items={promos} tone="navy" />
       <Row title="Les plus commandés cette semaine" items={top} />
-      <GiftShelf items={gifts} />
+      {noel && s.ready && (gifts.length > 0 || !live.length) && <GiftShelf items={gifts} />}
       <Row title="Moins de 500 FCFA" href="/recherche?max=500" items={cheap} />
       <Shops items={open} />
 
+      <HowItWorks />
+
       {feed.length > 0 && <Feed items={feed} title={shown.size ? "Et aussi sur le campus" : "En vente sur le campus"} />}
 
+      <Posters />
       <WishBox />
+      <Goods />
 
       {noel && <CarRoad />}
 

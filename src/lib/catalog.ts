@@ -1,21 +1,19 @@
-import { PHOTOS, type PhotoId } from "./photos";
 import type { CategoryId, FeedbackKind, Order, OrderStatus, Product, Vendor } from "./types";
 
-export const CATEGORIES: { id: CategoryId; label: string; photo: PhotoId }[] = [
-  { id: "manger", label: "Manger", photo: "fataya" },
-  { id: "boissons", label: "Boissons", photo: "bissap" },
-  { id: "mode", label: "Mode", photo: "tote" },
-  { id: "chaussures", label: "Chaussures", photo: "baskets" },
-  { id: "beaute", label: "Beauté", photo: "parfum" },
-  { id: "maison", label: "Maison", photo: "lampe" },
-  { id: "tech", label: "Tech", photo: "ecouteurs" },
-  { id: "impression", label: "Impression", photo: "impression" },
-  { id: "fournitures", label: "Fournitures", photo: "casio" },
-  { id: "services", label: "Services", photo: "cours" },
+export const CATEGORIES: { id: CategoryId; label: string }[] = [
+  { id: "manger", label: "Manger" },
+  { id: "boissons", label: "Boissons" },
+  { id: "mode", label: "Mode" },
+  { id: "chaussures", label: "Chaussures" },
+  { id: "beaute", label: "Beauté" },
+  { id: "maison", label: "Maison" },
+  { id: "tech", label: "Tech" },
+  { id: "impression", label: "Impression" },
+  { id: "fournitures", label: "Fournitures" },
+  { id: "services", label: "Services" },
 ];
 
 export const categoryOf = (id: CategoryId) => CATEGORIES.find((c) => c.id === id)!;
-export const photo = (id: PhotoId) => PHOTOS[id].src;
 
 export const SHOP_COLORS = ["#ff6b1a", "#d63a2f", "#d6336c", "#f48fb1", "#7048e8", "#4c2a85", "#1c64f2", "#0f1a3c", "#0aa2c0", "#0f766e", "#2e8540", "#9ccc3c", "#ffc233", "#b7791f", "#7a4a2b", "#282828"];
 
