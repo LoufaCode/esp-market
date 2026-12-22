@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePath } from "@/lib/path";
 import { CATEGORIES } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { Jaay } from "./Jaay";
@@ -9,7 +9,7 @@ import { Logo } from "./Logo";
 import { FooterForest } from "./Noel";
 
 export function Footer() {
-  const path = usePathname();
+  const path = usePath();
   const { shop, chat } = useStore();
   if (/^\/messages\/./.test(path)) return null;
   // Pas là où Jaay est déjà présent : une fois par écran.

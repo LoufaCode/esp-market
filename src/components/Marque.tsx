@@ -71,11 +71,11 @@ export function HowItWorks() {
 /* ---------- Les affiches, à envoyer telles quelles dans un groupe ---------- */
 
 const POSTERS = [
-  { id: "tu-paies-quand-tu-las", alt: "Affiche : tu paies quand tu l'as, en main propre, sur le campus." },
-  { id: "fini-de-remonter", alt: "Affiche : fini de remonter 200 messages. Prix, stock et avis au même endroit." },
-  { id: "tu-vends-a-manger", alt: "Affiche : tu vends à manger ? On te cherche." },
+  { id: "tu-paies-quand-tu-las", alt: "Affiche : tu paies quand tu l'as." },
+  { id: "prix-svp", alt: "Affiche : « Prix svp ? » Plus jamais." },
+  { id: "le-campus-a-faim", alt: "Affiche : tu cuisines ? Le campus a faim." },
   { id: "jaay-ak-jend", alt: "Affiche : Jaay ak jënd ci ESP !" },
-  { id: "ouvre-ta-boutique", alt: "Affiche : ouvre ta boutique. 0 F pour ouvrir, 0 F par vente, pendant tout le lancement." },
+  { id: "ouvre-ta-boutique", alt: "Affiche : 0 F pour ouvrir ta boutique, gratuit pendant le lancement." },
 ];
 
 /** Le menu de partage du téléphone quand il accepte les images, sinon l'image s'enregistre. */

@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Bell, Home, LayoutGrid, MessageCircle, Package, Store, User } from "lucide-react";
 import { CATEGORIES, isOpen } from "@/lib/catalog";
+import { usePath } from "@/lib/path";
 import { useStore } from "@/lib/store";
 import { Logo } from "./Logo";
 import { Garland } from "./Noel";
@@ -31,7 +32,7 @@ function useCounts() {
 }
 
 export function Header() {
-  return <Bar path={usePathname()} q={useSearchParams()} />;
+  return <Bar path={usePath()} q={useSearchParams()} />;
 }
 
 /** Avant de connaître l'adresse exacte : le même en-tête, pour que la page ne bouge pas. */
@@ -96,7 +97,7 @@ function Bar({ path, q }: { path: string; q: { get(name: string): string | null 
 
 /** Onglets en bas sur téléphone. */
 export function BottomNav() {
-  const path = usePathname();
+  const path = usePath();
   const c = useCounts();
   if (/^\/(p|messages)\/./.test(path)) return null; // la fiche produit et la discussion ont leur propre barre
   const items = [
