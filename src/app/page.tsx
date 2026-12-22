@@ -8,7 +8,7 @@ import { Carousel } from "@/components/Carousel";
 import { HomeHero } from "@/components/HomeHero";
 import { Jaay } from "@/components/Jaay";
 import { CarRoad, GiftShelf } from "@/components/Noel";
-import { Goods, HowItWorks, Posters } from "@/components/Marque";
+import { Goods, HowItWorks, Handover } from "@/components/Marque";
 import { ProductCard, ProductImage, Rating, ShopLogo } from "@/components/ProductCard";
 import { Row } from "@/components/Row";
 import { WishBox } from "@/components/Wish";
@@ -78,7 +78,7 @@ export default function Home() {
 
       {feed.length > 0 && <Feed items={feed} title={shown.size ? "Et aussi sur le campus" : "En vente sur le campus"} />}
 
-      <Posters />
+      <Handover />
       <WishBox />
       <Goods />
 

@@ -31,7 +31,7 @@ export default function AccountPage() {
               ...(s.chat ? [["/messages", "Mes messages"]] : []),
               ["/suivis", "Mes suivis"],
               ["/vendeur", s.shop ? "Ma boutique" : "Ouvrir une boutique"],
-              ["/avis", "Donner mon avis sur le site"],
+              ["/avis", "Écrire à l'équipe"],
               ...(u.admin ? [["/admin", "Administration"]] : []),
             ].map(([href, label]) => (
               <li key={href}>

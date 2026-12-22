@@ -1,3 +1,4 @@
+import { Doc } from "@/components/Doc";
 import { PHOTOS } from "@/lib/photos";
 
 /** Photos retravaillées pour les rayons, les affiches et les maquettes (Pexels). */
@@ -7,32 +8,39 @@ export const metadata = { title: "Crédits photos | ESP Market" };
 
 export default function Credits() {
   return (
-    <div className="wrap max-w-3xl pt-5">
-      <section>
-        <h1 className="text-2xl font-bold">Crédits photos</h1>
-        <p className="mt-2 text-sm text-ink-soft">Photos des boutiques d&apos;essai (Pexels et Wikimedia Commons). Les photos des produits appartiennent à leurs vendeurs.</p>
-        <ul className="mt-4 divide-y divide-line text-sm">
-          {Object.entries(PHOTOS).map(([id, p]) => (
-            <li key={id} className="flex items-center gap-3 py-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.src} alt="" className="h-10 w-10 rounded-lg object-cover" loading="lazy" />
-              <a href={p.page} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate hover:underline">
-                {p.author || "Auteur inconnu"}
-              </a>
-              <span className="text-ink-soft">{p.license}</span>
-            </li>
-          ))}
-        </ul>
-        <h2 className="mt-8 font-bold">Rayons, affiches et maquettes</h2>
-        <p className="mt-2 text-sm text-ink-soft">Photos de Pexels, détourées ou recolorées par ESP Market.</p>
-        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          {REWORKED.map((id) => (
-            <a key={id} href={`https://www.pexels.com/photo/${id}/`} target="_blank" rel="noreferrer" className="hover:underline">
-              Photo {id}
-            </a>
-          ))}
-        </p>
-      </section>
-    </div>
+    <Doc
+      href="/credits"
+      title="Crédits photos"
+      lead="Merci aux photographes qui partagent leur travail."
+      pose="danse"
+      tone="orange"
+      top={
+        <>
+          <p className="mt-8 max-w-2xl text-ink-soft">Photos libres de Pexels et de Wikimedia Commons. Touche une photo pour voir sa page. Celles des produits appartiennent à leurs vendeurs.</p>
+          <ul className="mt-5 grid grid-cols-3 gap-2.5 sm:grid-cols-5 sm:gap-4 lg:grid-cols-8">
+            {Object.entries(PHOTOS).map(([id, p]) => (
+              <li key={id} className="min-w-0">
+                <a href={p.page} target="_blank" rel="noreferrer" className="group block">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.src} alt="" className="aspect-square w-full rounded-xl bg-page object-cover" loading="lazy" />
+                  <span className="mt-1.5 block truncate text-sm font-medium group-hover:underline">{p.author || "Auteur inconnu"}</span>
+                  <span className="block truncate text-xs text-ink-soft">{p.license}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      }
+    >
+      <h2>Rayons, affiches et maquettes</h2>
+      <p>Photos de Pexels, détourées ou recolorées par ESP Market.</p>
+      <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        {REWORKED.map((id) => (
+          <a key={id} href={`https://www.pexels.com/photo/${id}/`} target="_blank" rel="noreferrer">
+            Photo {id}
+          </a>
+        ))}
+      </p>
+    </Doc>
   );
 }

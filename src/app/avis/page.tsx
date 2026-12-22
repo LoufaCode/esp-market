@@ -10,7 +10,7 @@ import { FEEDBACK } from "@/lib/catalog";
 import type { Feedback, FeedbackKind } from "@/lib/types";
 
 export default function FeedbackPage() {
-  return <Gate why="Connecte-toi pour donner ton avis.">{() => <Box />}</Gate>;
+  return <Gate why="Connecte-toi pour nous écrire : on te répondra sur le site.">{() => <Box />}</Gate>;
 }
 
 function Box() {
@@ -29,8 +29,8 @@ function Box() {
       <div className="flex items-center gap-5">
         <Jaay pose={sent ? "bravo" : "telephone"} className="w-20 shrink-0 sm:w-24" />
         <div>
-          <h1 className="text-2xl font-bold sm:text-3xl">{sent ? "Merci, c'est bien reçu." : "Ton avis sur le site"}</h1>
-          <p className="mt-1 text-ink-soft">{sent ? "Si on te répond, tu le verras ici et dans tes notifications." : "On lit tout. C'est comme ça que le site s'améliore."}</p>
+          <h1 className="text-2xl font-bold sm:text-3xl">{sent ? "Merci, c'est bien reçu." : "Écris-nous"}</h1>
+          <p className="mt-1 text-ink-soft">{sent ? "Si on te répond, tu le verras ici et dans tes notifications." : "Une question, un souci, une idée : on lit tout, et on te répond ici."}</p>
         </div>
       </div>
       <form

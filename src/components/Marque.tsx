@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Share2 } from "lucide-react";
-import { Carousel } from "./Carousel";
 
 /* ---------- Comment ça marche : une conversation qui se joue dans un téléphone ---------- */
 
@@ -68,59 +66,20 @@ export function HowItWorks() {
   );
 }
 
-/* ---------- Les affiches, à envoyer telles quelles dans un groupe ---------- */
+/* ---------- La remise en main propre : Jaay tend le sac ---------- */
 
-const POSTERS = [
-  { id: "tu-paies-quand-tu-las", alt: "Affiche : tu paies quand tu l'as." },
-  { id: "prix-svp", alt: "Affiche : « Prix svp ? » Plus jamais." },
-  { id: "le-campus-a-faim", alt: "Affiche : tu cuisines ? Le campus a faim." },
-  { id: "jaay-ak-jend", alt: "Affiche : Jaay ak jënd ci ESP !" },
-  { id: "ouvre-ta-boutique", alt: "Affiche : 0 F pour ouvrir ta boutique, gratuit pendant le lancement." },
-];
-
-/** Le menu de partage du téléphone quand il accepte les images, sinon l'image s'enregistre. */
-async function send(id: string) {
-  const name = `esp-market-${id}.jpg`;
-  const blob = await (await fetch(`/affiches/${id}.jpg`)).blob();
-  const file = new File([blob], name, { type: "image/jpeg" });
-  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
-    await navigator.share({ files: [file] }).catch((e) => {
-      if (e.name !== "AbortError") throw e;
-    });
-    return "";
-  }
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  return "L'affiche est enregistrée. Tu peux la mettre dans ton groupe.";
-}
-
-export function Posters() {
-  const [note, setNote] = useState("");
+export function Handover() {
   return (
-    <section id="affiches" className="mt-14 scroll-mt-32">
-      <h2 className="display text-3xl sm:text-5xl">Fais passer le mot</h2>
-      <p className="mt-2 text-ink-soft">Choisis une affiche et envoie-la dans ton groupe.</p>
-      <Carousel className="-mx-4 mt-5 flex gap-4 px-4 pb-3 sm:-mx-2 sm:gap-5 sm:px-2">
-        {POSTERS.map((p) => (
-          <figure key={p.id} className="w-[15.5rem] shrink-0 snap-start sm:w-[19rem]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/affiches/${p.id}.webp`} alt={p.alt} width={640} height={800} loading="lazy" className="lift w-full rounded-[18px]" />
-            <button
-              className="btn btn-ghost mt-3 w-full"
-              aria-label={`Partager. ${p.alt}`}
-              onClick={() => send(p.id).then(setNote, () => setNote("L'envoi n'a pas marché. Réessaie."))}
-            >
-              <Share2 size={18} /> Partager
-            </button>
-          </figure>
-        ))}
-      </Carousel>
-      <p role="status" className="min-h-5 text-sm font-medium">
-        {note}
-      </p>
+    <section className="rise relative mt-14 overflow-hidden rounded-[18px] bg-[#ffe3cf] text-navy lg:min-h-[30rem]">
+      <div className="p-6 pb-0 sm:p-12 sm:pb-0 lg:w-[46%] lg:pb-12 lg:pt-24">
+        <h2 className="display text-[2.75rem] sm:text-7xl">Jaay ak jënd ci ESP !</h2>
+        <p className="mt-4 max-w-sm text-lg">Ce que tu cherches est peut-être dans la salle d&apos;à côté.</p>
+        <Link href="/aide" className="btn btn-navy mt-6">
+          Comment ça marche
+        </Link>
+      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/marque/remise.webp" alt="Jaay tend à un étudiant un sac orange : « Je l'ai pris sur ESP Market »" width={1160} height={905} loading="lazy" className="ml-auto mt-5 w-full max-w-xl lg:absolute lg:bottom-[-3rem] lg:right-0 lg:mt-0 lg:w-[54%] lg:max-w-none" />
     </section>
   );
 }

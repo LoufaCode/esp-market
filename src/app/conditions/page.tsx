@@ -1,11 +1,29 @@
 import Link from "next/link";
-import { Contact, Doc } from "@/components/Doc";
+import { HandCoins, Handshake, PackageCheck, Undo2 } from "lucide-react";
+import { Cards, Contact, Doc } from "@/components/Doc";
 
 export const metadata = { title: "Conditions d'utilisation | ESP Market" };
 
 export default function Terms() {
   return (
-    <Doc href="/conditions" title="Conditions d'utilisation" lead="Tu les acceptes en te connectant." dated>
+    <Doc
+      href="/conditions"
+      title="Conditions d'utilisation"
+      lead="Tu les acceptes en te connectant. L'essentiel tient en quatre points."
+      pose="cherche"
+      tone="peach"
+      dated
+      top={
+        <Cards
+          items={[
+            { icon: <Handshake size={22} />, title: "Entre vous deux", text: "La vente se fait entre le vendeur et l'acheteur. On vous met en contact." },
+            { icon: <HandCoins size={22} />, title: "Sans commission", text: "ESP Market n'encaisse rien et ne prend rien sur les ventes." },
+            { icon: <PackageCheck size={22} />, title: "Tu paies à la remise", text: "Un paiement fait en avance est à tes risques." },
+            { icon: <Undo2 size={22} />, title: "Tu peux changer d'avis", text: "Sept jours ouvrables, sauf pour ce qui se mange ou est fait pour toi." },
+          ]}
+        />
+      }
+    >
       <h2>1. Ce qu&apos;est ESP Market</h2>
       <p>Un site qui met en contact des étudiants qui vendent et des étudiants qui achètent. La vente se fait entre le vendeur et l&apos;acheteur. ESP Market ne vend rien, n&apos;encaisse rien et ne prend pas de commission. Certains vendeurs proposent d&apos;apporter la commande : c&apos;est eux qui le font, pas ESP Market, et les frais affichés leur reviennent.</p>
       <p>C&apos;est un projet d&apos;étudiants, indépendant. Ce n&apos;est pas un site officiel de l&apos;École supérieure polytechnique.</p>
@@ -30,12 +48,12 @@ export default function Terms() {
       <h2>7. Avis, photos et messages</h2>
       <p>Tu gardes tes droits sur ce que tu publies. Tu nous autorises à l&apos;afficher sur ESP Market et dans les partages du site, tant que tu le laisses en ligne. Un avis porte sur une vraie commande. Pas d&apos;insultes, pas de mensonges, pas d&apos;informations privées sur quelqu&apos;un.</p>
       <h2>8. Ce qu&apos;on peut faire</h2>
-      <p>On vérifie les boutiques avant leur ouverture, mais on ne contrôle pas chaque produit. Quand un contenu nous est signalé, on l&apos;examine. On peut masquer un produit, suspendre une boutique ou bloquer un compte qui ne respecte pas ces règles ou la loi. Tu peux contester en nous écrivant.</p>
+      <p>On vérifie les boutiques avant leur ouverture, mais on ne contrôle pas chaque produit. Quand un contenu nous est signalé, on l&apos;examine. On peut masquer un produit, suspendre une boutique ou bloquer un compte qui ne respecte pas ces règles ou la loi. Tu peux contester : <Contact />.</p>
       <p>Il est interdit de contourner la sécurité du site, d&apos;en copier les données en masse ou de se faire passer pour quelqu&apos;un.</p>
       <h2>9. Notre responsabilité</h2>
       <p>On fait de notre mieux pour que le site marche et soit sûr, sans pouvoir garantir qu&apos;il ne s&apos;arrête jamais. La qualité d&apos;un produit, un retard ou un désaccord relèvent du vendeur et de l&apos;acheteur. Rien ici ne retire les droits que la loi te donne.</p>
       <h2>10. Changements, désaccords et loi</h2>
-      <p>Si ces conditions changent de façon importante, on le dira sur le site. En cas de désaccord, écris-nous d&apos;abord : <Contact />. La loi applicable est celle du Sénégal, et à défaut d&apos;accord, les tribunaux sénégalais sont compétents.</p>
+      <p>Si ces conditions changent de façon importante, on le dira sur le site. En cas de désaccord, <Contact /> d&apos;abord. La loi applicable est celle du Sénégal, et à défaut d&apos;accord, les tribunaux sénégalais sont compétents.</p>
     </Doc>
   );
 }

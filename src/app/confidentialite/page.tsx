@@ -1,11 +1,28 @@
+import { BadgeX, EyeOff, Trash2 } from "lucide-react";
 import { MeasureChoice } from "@/components/Consent";
-import { Contact, Doc } from "@/components/Doc";
+import { Cards, Contact, Doc } from "@/components/Doc";
 
 export const metadata = { title: "Tes données | ESP Market" };
 
 export default function Privacy() {
   return (
-    <Doc href="/confidentialite" title="Tes données" lead="Pas de publicité, pas de revente." dated>
+    <Doc
+      href="/confidentialite"
+      title="Tes données"
+      lead="Ce qu'on garde, pourquoi, et qui le voit."
+      pose="dodo"
+      tone="navy"
+      dated
+      top={
+        <Cards
+          items={[
+            { icon: <BadgeX size={22} />, title: "Rien à vendre", text: "Pas de publicité, et tes données ne sont jamais revendues." },
+            { icon: <EyeOff size={22} />, title: "Ton numéro reste caché", text: "Seule la personne avec qui tu passes une commande le voit. Si tu vends, l'équipe du site aussi." },
+            { icon: <Trash2 size={22} />, title: "Tu peux partir", text: "Dans « Compte », tu supprimes ton compte toi-même, quand tu veux." },
+          ]}
+        />
+      }
+    >
       <h2>Ce qu&apos;on garde, et pourquoi</h2>
       <ul>
         <li>Ton nom, ton e-mail et l&apos;adresse de ta photo Google : pour te reconnaître quand tu reviens. On n&apos;a jamais ton mot de passe.</li>
@@ -27,7 +44,7 @@ export default function Privacy() {
       <h2>Combien de temps</h2>
       <p>Les photos envoyées dans les messages sont effacées après 30 jours, les messages après six mois. Le reste, tant que tu as un compte. Dans « Compte », tu peux le supprimer toi-même : ton profil, ta boutique et tes images sont effacés. Tes commandes passées restent chez le vendeur, sans ton nom ni ton numéro.</p>
       <h2>Tes droits</h2>
-      <p>La loi sénégalaise sur les données personnelles (loi 2008-12) te permet de voir tes données, de les corriger, de les faire effacer ou de t&apos;opposer à leur usage. Écris à <Contact />. Si la réponse ne te convient pas, tu peux saisir la <a href="https://www.cdp.sn" target="_blank" rel="noreferrer">Commission de protection des données personnelles</a>.</p>
+      <p>La loi sénégalaise sur les données personnelles (loi 2008-12) te permet de voir tes données, de les corriger, de les faire effacer ou de t&apos;opposer à leur usage. Pour ça, <Contact />. Si la réponse ne te convient pas, tu peux saisir la <a href="https://www.cdp.sn" target="_blank" rel="noreferrer">Commission de protection des données personnelles</a>.</p>
     </Doc>
   );
 }

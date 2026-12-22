@@ -18,7 +18,7 @@ export function Footer() {
     ["Acheter", [["/recherche?dispo=1", "Dispo maintenant"], ...CATEGORIES.slice(0, 4).map((c): [string, string] => [`/recherche?cat=${c.id}`, c.label]), ["/recherche", "Tout le catalogue"]]],
     ["Vendre", [["/vendeur", shop ? "Ma boutique" : "Ouvrir ma boutique"], ["/regles", "Règles des vendeurs"]]],
     ["Mon espace", [["/commandes", "Mes commandes"], ["/suivis", "Mes suivis"], ...(chat ? [["/messages", "Mes messages"] as [string, string]] : []), ["/compte", "Mon compte"]]],
-    ["Besoin d'aide", [["/aide", "Comment ça marche"], ["/aide#probleme", "Un problème avec une commande"], ["/avis", "Donner mon avis"], ["/mentions-legales", "Nous écrire"]]],
+    ["Besoin d'aide", [["/aide", "Comment ça marche"], ["/aide#probleme", "Un problème avec une commande"], ["/avis", "Nous écrire"]]],
   ];
   return (
     <footer className="mt-20 bg-navy pb-20 text-sm text-white sm:pb-0">

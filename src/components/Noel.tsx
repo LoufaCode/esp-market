@@ -362,7 +362,7 @@ export function parallax(e: React.PointerEvent<HTMLElement>) {
 const IDEAS = [
   { label: "Ta boutique", sub: "Ouvre-la pour 0 F", href: "/vendeur", img: "/mascotte/bravo-s.webp" },
   { label: "Un vœu", sub: "Il te manque quoi ?", href: "#voeu", img: "/mascotte/dodo-s.webp" },
-  { label: "Une affiche", sub: "Pour ton groupe", href: "#affiches", img: "/mascotte/coucou-s.webp" },
+  { label: "Le mode d'emploi", sub: "En quatre images", href: "/aide", img: "/mascotte/coucou-s.webp" },
   { label: "Ton avis", sub: "Il change le site", href: "/avis", img: "/mascotte/cafe-noel-s.webp" },
 ];
 
