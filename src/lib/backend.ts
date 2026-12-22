@@ -46,6 +46,11 @@ export async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Pr
   return data as T;
 }
 
+/** Sans session, inutile de demander « mes données » : la base refuserait. */
+export async function hasSession() {
+  return MODE !== "supabase" || !!(await sb().auth.getSession()).data.session;
+}
+
 /** Retient d'où l'on vient : Google ramène sur /connexion, qui renvoie à la bonne page. */
 export async function signIn(next: string) {
   const to = `${window.location.origin}/connexion?next=${encodeURIComponent(next)}`;

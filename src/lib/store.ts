@@ -2,7 +2,7 @@
 
 /** État du site côté navigateur : le catalogue public, et « mes » données quand on est connecté. */
 import { createContext, useContext, useSyncExternalStore } from "react";
-import { MODE, UserError, onAuth, rpc } from "./backend";
+import { MODE, UserError, hasSession, onAuth, rpc } from "./backend";
 import { normalize } from "./catalog";
 import type { Catalog, Mine, Product } from "./types";
 
@@ -92,6 +92,7 @@ export function refresh(): Promise<void> {
 
 /** Un visiteur n'a pas le droit d'appeler my_state : ce refus veut dire « pas connecté ». */
 async function loadMine(): Promise<Mine | null> {
+  if (!(await hasSession())) return null;
   try {
     return await rpc<Mine | null>("my_state");
   } catch (e) {

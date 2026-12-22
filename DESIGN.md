@@ -26,6 +26,8 @@ on ne livre pas de A à Z, on **relie deux personnes**.
 | Approprié | Dit ce qu'on fait | Sac = acheter, sourire/pont = mettre en contact |
 | Intemporel | Toujours bien dans 10 ans | Pas d'effet à la mode, typo arrondie classique |
 
+« ESP » s'écrit en capitales : c'est notre école, on la voit en premier.
+
 Fichiers : `public/logo.svg` (logo complet), `src/app/icon.svg` (icône seule, onglet et écran d'accueil),
 composant `src/components/Logo.tsx`.
 
@@ -40,8 +42,8 @@ On the front of the bag, two round dots (one for the seller, one for the buyer) 
 so the bag looks like a cheerful face. The smile line is also the "bridge" connecting the two people.
 Style: flat, bold, geometric, rounded corners, thick consistent strokes, no gradients, no shadows, no 3D, no text inside the icon.
 Colors: warm mango-orange bag (#FF6B1A) with a deep ink outline/details (#1F1A2E) on a cream background (#FFF6EC).
-To the right of the icon, the wordmark "espmarket" in lowercase, in a rounded friendly geometric font (like Fredoka or Nunito, bold):
-"esp" in deep ink (#1F1A2E) and "market" in mango-orange (#FF6B1A).
+To the right of the icon, the wordmark "ESPmarket", "ESP" in capitals and "market" in lowercase, in a rounded friendly geometric font (like Fredoka or Nunito, bold):
+"ESP" in deep ink (#1F1A2E) and "market" in mango-orange (#FF6B1A).
 It must stay readable at 32 px and work in one single color (black on white). Centered, lots of white space, high resolution, square format.
 Also show the icon alone on an orange rounded-square app tile.
 ```
@@ -53,7 +55,7 @@ Modèle : la mise en page d'Amazon (concept « Amazon brand refresh » sur Dribb
 - Fond blanc, photos sur gris très clair, cadres fins seulement quand ils servent à regrouper. Les couleurs sont dans `src/app/globals.css`.
 - Orange = l'action principale de la page, une seule. Texte bleu nuit sur les boutons orange (plus lisible que blanc). Vert = en vente. Rouge = il en reste peu, ou annuler.
 - Fredoka (la police du logo) pour les très gros titres (`.display`), DM Sans pour tout le reste.
-- Accueil : Jaay et une seule proposition selon l'heure, les produits bientôt finis, les catégories en photo, les promos et les rangées de vrais produits, puis « Tous les rayons » (tuiles qui lancent une recherche : sans vendeur, on propose de demander). Pas de faux produit pour remplir.
+- Accueil (22/12/2026) : Jaay et une seule proposition selon l'heure, **une seule** rangée de catégories, puis les vrais produits. Un produit n'apparaît qu'une fois sur la page. Dessous de 12 produits, pas de rangées : tout va dans le fil, qui continue quand on descend (`src/lib/vitrine.ts` : chaque boutique à son tour). Pas de faux produit ni de rayon vide pour remplir.
 - Vraies photos partout. Crédits sur `/credits`.
 
 ### Ce qu'on ne fait plus (les tics des sites faits par une IA)
@@ -67,7 +69,7 @@ Modèle : la mise en page d'Amazon (concept « Amazon brand refresh » sur Dribb
 
 Tailles (mesurées sur Jumia le 19/12/2026 : photos 180 px, titres 32 px) : aucune photo cliquable sous 165 px sur ordi ni sous 105 px sur mobile, titres de section `.title` (32 px, 24 sur mobile), noms de produit 16 px. Une rangée coupée au bord dit qu'il y en a d'autres.
 
-Bandes de couleur `.band` (orange, bleu nuit, vert, rouge : le sarouel de Jaay) pour séparer les rayons et faire ressortir promos et cadeaux ; les photos restent sur des cartes blanches. Les autres rangées restent sur fond blanc, pour reposer l'œil.
+Bande de couleur `.band` : une seule par page au plus (bleu nuit, promos). L'orange est réservé au logo, aux boutons et aux petits repères, jamais un grand fond.
 
 Règle du mouvement : toute l'année, l'animation répond à un geste. On défile : les blocs montent en place (`.rise`, `.rise-row`). On survole : la photo s'approche (`.zoom`), la carte se soulève (`.lift`). Seulement `transform` et `opacity`, jamais sur un formulaire ou une commande en cours.
 

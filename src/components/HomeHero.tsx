@@ -22,29 +22,24 @@ const REST = { title: "Tu cherches quoi aujourd'hui ?", text: "Regarde ce que le
 /** Rien à vendre du tout : on invite à ouvrir la première boutique. */
 const EMPTY = { title: "Tu vends quelque chose ?", text: "Ouvre ta boutique. C'est gratuit, et tu gères tout depuis ton téléphone.", cat: null, button: "Ouvrir ma boutique" };
 
-export function HomeHero({ live }: { live: Product[] }) {
+export function HomeHero({ live, side }: { live: Product[]; side: Product[] }) {
   const s = useStore();
   const now = moment(new Date(s.at).getUTCHours());
   const m = live.some((p) => p.category === now.cat) ? now : s.ready && !live.length ? EMPTY : REST;
   const noel = isNoel(s.at);
-  const soon = live
-    .filter((p) => p.until || (p.stock !== null && p.stock <= 5))
-    .sort((a, b) => (a.until ?? "99").localeCompare(b.until ?? "99"))
-    .slice(0, 3);
-  const side = soon.length ? soon : [...live].sort((a, b) => b.createdAt - a.createdAt).slice(0, 3);
 
   return (
     <div className={`grid gap-4 ${side.length ? "lg:grid-cols-[1fr_330px]" : ""}`}>
       <section
         onPointerMove={noel ? parallax : undefined}
-        className={`relative grid grid-cols-[1fr_38%] overflow-hidden rounded-[18px] sm:grid-cols-[1.25fr_1fr] ${noel ? "night min-h-[490px] text-white sm:min-h-[500px]" : "min-h-[300px] bg-madd text-navy sm:min-h-[400px]"}`}
+        className={`relative grid grid-cols-[1fr_38%] overflow-hidden rounded-[18px] sm:grid-cols-[1.25fr_1fr] ${noel ? "night min-h-[490px] text-white sm:min-h-[500px]" : "min-h-[300px] bg-navy text-white sm:min-h-[400px]"}`}
       >
         {noel && <HeroScene narrow={side.length > 0} />}
         <div className={`z-10 flex flex-col items-start pl-5 sm:pl-12 ${noel ? "justify-start pb-8 pr-5 pt-12 max-sm:col-span-2 max-sm:col-start-1 max-sm:row-start-1 sm:justify-center sm:pb-24 sm:pr-0 sm:pt-7" : "justify-center py-7 sm:py-10"}`}>
           {noel && <NoelSign />}
           <h1 className={`display text-[2.35rem] ${noel && side.length > 0 ? "sm:text-[3.25rem]" : "sm:text-6xl lg:text-[4.25rem]"}`}>{m.title}</h1>
           <p className="mt-3 max-w-xs sm:max-lg:max-w-60 text-[15px] font-medium leading-snug sm:mt-4 sm:text-lg">{m.text}</p>
-          <Link href={m === EMPTY ? "/vendeur" : m.cat ? `/recherche?cat=${m.cat}` : "/recherche"} className={`btn mt-5 sm:mt-7 sm:px-6 sm:py-3.5 ${noel ? "btn-madd" : "btn-navy"}`}>
+          <Link href={m === EMPTY ? "/vendeur" : m.cat ? `/recherche?cat=${m.cat}` : "/recherche"} className={`btn mt-5 sm:mt-7 sm:px-6 sm:py-3.5 btn-madd`}>
             {m.button}
           </Link>
         </div>
@@ -61,7 +56,7 @@ export function HomeHero({ live }: { live: Product[] }) {
 
       {side.length > 0 && (
         <section className="panel flex flex-col p-4 sm:p-5">
-          <h2 className="text-lg font-bold">{soon.length ? "Bientôt fini" : "Vient d'arriver"}</h2>
+          <h2 className="text-lg font-bold">Bientôt fini</h2>
           <ul className="mt-2 flex-1 divide-y divide-line">
             {side.map((p) => {
               const left = p.until ? timeLeft(p.until, s.at) : null;

@@ -11,6 +11,8 @@ const csp = [
   `img-src 'self' data: blob: ${supabase} https://images.pexels.com https://upload.wikimedia.org https://thumb.wikimedia.org`,
   "font-src 'self' data:",
   `connect-src 'self' ${supabase} ${supabase.replace("https:", "wss:")}${dev ? " ws:" : ""}`,
+  // Vidéos des produits (src/lib/video.ts), chargées seulement au clic.
+  "frame-src https://www.tiktok.com https://www.youtube-nocookie.com https://www.instagram.com",
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",

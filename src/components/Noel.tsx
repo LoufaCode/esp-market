@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AISLES, isLive, photo, priceLabel } from "@/lib/catalog";
+import { imageUrl } from "@/lib/backend";
+import { priceLabel } from "@/lib/catalog";
 import { isNoel } from "@/lib/saison";
 import { useStore } from "@/lib/store";
+import type { Product } from "@/lib/types";
 
 /* La déco de Noël : tout ce fichier s'éteint seul après le 1er janvier (src/lib/saison.ts). */
 
@@ -219,11 +221,11 @@ function Snow({ density = 1, className = "" }: { density?: number; className?: s
 
 const LIGHTS = [[38, 17], [60, 25], [45, 33], [68, 37], [30, 41], [53, 45], [41, 54], [72, 52], [24, 60], [60, 63], [47, 70], [80, 68], [17, 74], [35, 79], [66, 79], [88, 77]];
 
-function Tree({ className = "", lights, style }: { className?: string; lights?: boolean; style?: Vars }) {
+function Tree({ className = "", lights, style, big }: { className?: string; lights?: boolean; style?: Vars; big?: boolean }) {
   return (
     <span className={`tree ${className}`} style={style} aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/noel/sapin.webp" alt="" width={593} height={760} className="h-full w-full max-w-none" />
+      <img src="/noel/sapin.webp" srcSet="/noel/sapin-s.webp 260w, /noel/sapin.webp 593w" sizes={big ? "(max-width: 639px) 120px, 300px" : "130px"} alt="" width={593} height={760} className="h-full w-full max-w-none" />
       {lights && (
         <>
           <i className="star-glow" />
@@ -313,7 +315,7 @@ export function HeroScene({ narrow }: { narrow: boolean }) {
         <Drift className="h-[26%]" fill="#b9cdf2" d="M0 46q180-44 400-12t420-8 380 2v72H0Z" />
         <Tree className="bottom-[14%] right-[1%] h-[30%] sm:h-[36%]" />
       </div>
-      <Tree lights className={`layer bottom-[8%] right-[38%] h-[31%] sm:right-[29%] sm:h-[58%] ${narrow ? "" : "lg:right-[27%] lg:h-[80%]"}`} style={{ "--d": 14 } as Vars} />
+      <Tree big lights className={`layer bottom-[8%] right-[38%] h-[31%] sm:right-[29%] sm:h-[58%] ${narrow ? "" : "lg:right-[27%] lg:h-[80%]"}`} style={{ "--d": 14 } as Vars} />
       <div className="layer absolute inset-0" style={{ "--d": 20 } as Vars}>
         <Drift className="h-[19%]" fill="#f7faff" d="M0 34q210 30 430 2t410 6 360-14v72H0Z" />
       </div>
@@ -357,18 +359,10 @@ export function parallax(e: React.PointerEvent<HTMLElement>) {
 
 /* ---------- Quatre cadeaux à ouvrir ---------- */
 
-export function GiftShelf() {
-  const s = useStore();
+export function GiftShelf({ items }: { items: Product[] }) {
   const [open, setOpen] = useState<number[]>([]);
-  const real = s.products
-    .filter((p) => ["mode", "chaussures", "beaute", "maison", "tech"].includes(p.category) && isLive(p, s.vendors.find((v) => v.id === p.vendorId)))
-    .slice(0, 4)
-    .map((p) => ({ label: p.name, sub: priceLabel(p), href: `/p/${p.id}`, img: p.images[0] }));
-  const ideas = AISLES.filter((a) => ["beaute", "maison", "mode", "tech"].includes(a.cat)).map((a, i) => {
-    const it = a.items[(new Date(s.at).getUTCDate() + i) % a.items.length];
-    return { label: it.label, sub: "Voir cette idée", href: `/recherche?q=${encodeURIComponent(it.q)}`, img: photo(it.photo) };
-  });
-  const gifts = real.length === 4 ? real : ideas;
+  if (items.length < 4) return null; // un cadeau cache un vrai produit, ou rien
+  const gifts = items.slice(0, 4).map((p) => ({ label: p.name, sub: priceLabel(p), href: `/p/${p.id}`, img: imageUrl(p.images[0]) }));
   return (
     <section className="rise mt-14">
       <h2 className="display text-center text-3xl sm:text-5xl">Ouvre un cadeau</h2>
@@ -446,7 +440,7 @@ function Car() {
       </defs>
       <g>
         {/* le chargement : sapin couché, cadeaux */}
-        <image href="/noel/sapin.webp" width="150" height="192" transform="translate(64 -44) rotate(-84 75 96)" />
+        <image href="/noel/sapin-s.webp" width="150" height="192" transform="translate(64 -44) rotate(-84 75 96)" />
         <image href="/noel/cadeau-2-bas.webp" x="262" y="-10" width="64" height="69" />
         <image href="/noel/cadeau-2-haut.webp" x="262" y="-10" width="64" height="69" />
         <image href="/noel/cadeau-3-bas.webp" x="322" y="0" width="54" height="59" />

@@ -6,7 +6,7 @@ import { Carousel } from "./Carousel";
 import { ProductCard } from "./ProductCard";
 
 /** Une rangée de produits qui défile. `tone` : sur une bande de couleur, pour les rangées à remarquer. */
-export function Row({ title, href, items, tone: wanted }: { title: string; href?: string; items: Product[]; tone?: "orange" | "green" }) {
+export function Row({ title, href, items, tone: wanted }: { title: string; href?: string; items: Product[]; tone?: "navy" | "green" }) {
   if (!items.length) return null;
   const tone = items.length >= 3 ? wanted : undefined; // une bande presque vide fait triste
   const cols = tone && items.length < 5 ? { 3: "sm:auto-cols-[calc((100%-2rem)/3)]", 4: "sm:auto-cols-[calc((100%-3rem)/4)]" }[items.length] : "sm:auto-cols-[calc((100%-2rem)/3)] lg:auto-cols-[calc((100%-4rem)/5)]";

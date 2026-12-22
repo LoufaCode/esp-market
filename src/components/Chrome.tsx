@@ -29,8 +29,15 @@ function useCounts() {
 }
 
 export function Header() {
-  const path = usePathname();
-  const q = useSearchParams();
+  return <Bar path={usePathname()} q={useSearchParams()} />;
+}
+
+/** Avant de connaître l'adresse exacte : le même en-tête, pour que la page ne bouge pas. */
+export function HeaderShell() {
+  return <Bar path="/" q={new URLSearchParams()} />;
+}
+
+function Bar({ path, q }: { path: string; q: { get(name: string): string | null } }) {
   const c = useCounts();
   const onSearch = path.startsWith("/recherche");
   const cat = onSearch ? q.get("cat") : null;
@@ -77,16 +84,6 @@ export function Header() {
         </nav>
       )}
       {!work && <Garland />}
-    </header>
-  );
-}
-
-export function HeaderShell() {
-  return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white">
-      <div className="wrap flex h-[103px] items-start pt-3">
-        <Logo size={34} />
-      </div>
     </header>
   );
 }

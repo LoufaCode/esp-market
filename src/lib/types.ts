@@ -45,6 +45,8 @@ export type Product = {
   options?: string[];
   /** Service au devis : le prix est un point de départ. */
   priceFrom?: boolean;
+  /** Adresse TikTok, YouTube ou Instagram. */
+  video?: string | null;
   available: boolean;
   /** « 14:00 » : en vente chaque jour jusqu'à cette heure. */
   until: string | null;

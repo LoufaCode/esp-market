@@ -7,6 +7,7 @@ import { UserError, removePhotos, uploadPhoto } from "@/lib/backend";
 import { CATEGORIES } from "@/lib/catalog";
 import { shrink } from "@/lib/image";
 import { act, toast, useStore } from "@/lib/store";
+import { resolveVideo } from "@/lib/video";
 import type { CategoryId, Product } from "@/lib/types";
 import { ChipInput } from "./DeliveryFields";
 import { ProductImage } from "./ProductCard";
@@ -27,6 +28,7 @@ export function ProductForm({ product }: { product?: Product }) {
     oldPrice: product?.oldPrice ? String(product.oldPrice) : "",
     category: (product?.category ?? "manger") as CategoryId,
     description: product?.description ?? "",
+    video: product?.video ?? "",
     priceFrom: product?.priceFrom ?? false,
     options: product?.options ?? ([] as string[]),
     available: product?.available ?? true,
@@ -55,6 +57,8 @@ export function ProductForm({ product }: { product?: Product }) {
     if (!valid || busy || !user) return;
     setBusy(true);
     try {
+      const video = d.video.trim() ? await resolveVideo(d.video) : null;
+      if (d.video.trim() && !video) throw new UserError("Ce lien vidéo n'est pas reconnu. Copie-le depuis TikTok, YouTube ou Instagram.");
       const images: string[] = [];
       for (const p of pics) images.push(p.blob ? await uploadPhoto(user.id, p.blob) : p.src);
       setPics(images.map((src) => ({ src })));
@@ -68,6 +72,7 @@ export function ProductForm({ product }: { product?: Product }) {
           category: d.category,
           images,
           description: d.description,
+          video,
           options: d.options,
           priceFrom: d.priceFrom,
           available: d.available,
@@ -145,6 +150,9 @@ export function ProductForm({ product }: { product?: Product }) {
         </div>
         <Field label="Description">
           <textarea className="field min-h-24" maxLength={600} value={d.description} onChange={(e) => up({ description: e.target.value })} placeholder={service ? "Ce que tu fais, en combien de temps, ce que le client doit t'envoyer" : "Ce qu'il y a dedans, l'état, la matière…"} />
+        </Field>
+        <Field label="Lien d'une vidéo TikTok, YouTube ou Instagram (facultatif)">
+          <input className="field" type="text" inputMode="url" maxLength={300} value={d.video} onChange={(e) => up({ video: e.target.value })} placeholder="https://vm.tiktok.com/…" />
         </Field>
         <div>
           <p className="mb-1.5 text-sm font-medium">Tailles, goûts ou couleurs au choix (facultatif)</p>

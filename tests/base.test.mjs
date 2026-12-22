@@ -362,3 +362,19 @@ test("robot : le compteur de visites a un plafond", async () => {
   await rpc(null, "track", { p_visitor: X, p_product: fataya });
   assert.equal(await n(), before);
 });
+
+test("vidéo d'un produit : TikTok, YouTube, Instagram, et rien d'autre", async () => {
+  const V = "00000000-0000-4000-8000-000000000077";
+  await db.query("insert into auth.users values ($1, $2)", [V, JSON.stringify({ given_name: "Vidéo" })]);
+  await rpc(V, "save_shop", { p: shop("Vidéo Shop", "77 000 00 77") });
+  const pid = await rpc(V, "save_product", { p: product(V) });
+  const save = (video) => rpc(V, "save_product", { p: product(V, { id: pid, video }) });
+  const seen = async () => (await rpc(V, "my_state")).shopProducts[0].video;
+  for (const ok of ["https://www.tiktok.com/@esp.market/video/7300000000000000000", "https://www.youtube.com/shorts/abcdefghijk", "https://www.instagram.com/reel/Cabc_123/"]) {
+    await save(ok);
+    assert.equal(await seen(), ok);
+  }
+  for (const bad of ["javascript:alert(1)", "https://evil.com/@a/video/7300000000000000000", "https://www.tiktok.com.evil.com/@a/video/7300000000000000000"]) await assert.rejects(save(bad));
+  await save("");
+  assert.equal(await seen(), null);
+});

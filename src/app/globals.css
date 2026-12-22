@@ -1,6 +1,4 @@
 @import "tailwindcss";
-@import "@fontsource-variable/fredoka";
-@import "@fontsource-variable/dm-sans";
 @import "./noel.css";
 
 /* ESP Market. Fond blanc, photos sur gris clair, orange pour agir, bleu nuit pour le texte. Règles : DESIGN.md */
@@ -19,8 +17,8 @@
   --color-bad: #c4203a;
   --color-wa: #0f7f43;
 
-  --font-sans: "DM Sans Variable", system-ui, sans-serif;
-  --font-logo: "Fredoka Variable", ui-rounded, sans-serif;
+  --font-sans: var(--police-texte), system-ui, sans-serif;
+  --font-logo: var(--police-titre), ui-rounded, sans-serif;
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -67,24 +65,17 @@ h3 {
       font-size: 2rem;
     }
   }
-  /* Bandes de couleur : les couleurs du sarouel de Jaay, photos sur cartes blanches. */
+  /* Une bande de couleur, au plus une par page, pour la rangée à remarquer. */
   .band {
     border-radius: 18px;
     padding: 1.1rem 1rem;
     color: white;
-  }
-  .band-orange {
-    background: var(--color-madd);
-    color: var(--color-navy);
   }
   .band-navy {
     background: var(--color-navy);
   }
   .band-green {
     background: var(--color-ok);
-  }
-  .band-red {
-    background: var(--color-bad);
   }
   .band-more {
     flex-shrink: 0;

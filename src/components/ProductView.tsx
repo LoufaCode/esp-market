@@ -14,6 +14,7 @@ import { ReportButton } from "./ReportButton";
 import { Reviews } from "./Reviews";
 import { Row } from "./Row";
 import { ShareButton } from "./Share";
+import { VideoLink } from "./VideoLink";
 
 export function Missing({ title }: { title: string }) {
   return (
@@ -86,6 +87,7 @@ export function ProductView() {
             )}
           </div>
 
+          <VideoLink key={p.id} url={p.video} name={p.name} />
           {!!p.options?.length && <p className="mt-5 text-sm"><b>Au choix :</b> {p.options.join(", ")}</p>}
           {p.description && <p className="mt-6 whitespace-pre-line border-t border-line pt-5 leading-relaxed">{p.description}</p>}
 

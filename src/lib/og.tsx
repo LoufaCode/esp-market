@@ -75,8 +75,8 @@ function Brand({ size }: { size: number }) {
   return (
     <div style={{ display: "flex", alignItems: "center", fontFamily: "Fredoka", fontSize: size, letterSpacing: -0.5 }}>
       <Bag size={size * 1.25} />
-      <span style={{ marginLeft: size * 0.25, color: INK }}>esp</span>
-      <span style={{ color: ORANGE }}>market</span>
+      <span style={{ marginLeft: size * 0.25, color: INK }}>ESP</span>
+      <span style={{ marginLeft: 2, color: ORANGE }}>market</span>
     </div>
   );
 }
