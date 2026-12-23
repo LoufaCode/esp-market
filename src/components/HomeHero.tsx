@@ -14,7 +14,7 @@ function moment(hour: number): { title: string; text: string; cat: CategoryId | 
   if (hour >= 5 && hour < 10) return { title: "Un café Touba avant le cours ?", text: "Commande maintenant, récupère-le avant d'entrer en classe.", cat: "boissons", button: "Voir les boissons" };
   if (hour >= 10 && hour < 15) return { title: "On mange quoi ce midi ?", text: "Commande avant la pause, c'est prêt quand tu arrives.", cat: "manger", button: "Voir les plats" };
   if (hour >= 15 && hour < 19) return { title: "Une petite faim ?", text: "Il reste de quoi tenir jusqu'à la fin des cours.", cat: "manger", button: "Voir ce qu'il reste" };
-  return { title: "Un rapport à rendre demain ?", text: "Demande ton impression ce soir, récupère-la demain matin.", cat: "impression", button: "Voir les impressions" };
+  return { title: "On mange quoi ce soir ?", text: "Regarde ce que les étudiants vendent à manger sur le campus.", cat: "manger", button: "Voir à manger" };
 }
 
 /** Rien à vendre dans le rayon du moment : on ne promet pas, on montre ce qu'il y a. */

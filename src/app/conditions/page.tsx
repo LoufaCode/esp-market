@@ -39,7 +39,7 @@ export default function Terms() {
       <p>Ce droit ne s&apos;applique pas :</p>
       <ul>
         <li>à ce qui se mange, se boit ou s&apos;abîme vite ;</li>
-        <li>à ce qui est fait pour toi : impression, reliure, couture, gravure ;</li>
+        <li>à ce qui est fait pour toi : couture, retouche, gravure ;</li>
         <li>à un cours ou un service déjà commencé avec ton accord.</li>
       </ul>
       <p>Si le produit est abîmé, dangereux ou différent de l&apos;annonce, tu peux toujours demander au vendeur de l&apos;échanger ou de te rembourser.</p>

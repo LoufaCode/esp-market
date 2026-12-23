@@ -10,7 +10,6 @@ type SeedProduct = {
 export const SHOPS = [
   { id: "aissatou", slug: "madd-and-co", shopName: "Madd & Co", firstName: "Aïssatou", promo: "DIC1 Informatique", bio: "Madd et jus frais, tous les midis.", whatsapp: "221770000001", color: "#ff6b1a" },
   { id: "mame", slug: "chez-mame", shopName: "Chez Mame", firstName: "Mame Diarra", promo: "DUT2 Gestion", bio: "Fataya, nems et thiakry faits le matin.", whatsapp: "221770000002", color: "#d6336c" },
-  { id: "ibrahima", slug: "print-express", shopName: "Print Express", firstName: "Ibrahima", promo: "DIT1 Génie civil", bio: "Impression, reliure et scan.", whatsapp: "221770000003", color: "#1c64f2" },
   { id: "fatou", slug: "fatou-style", shopName: "Fatou Style", firstName: "Fatou", promo: "DIC2 Télécoms", bio: "Sacs en wax et bijoux faits main.", whatsapp: "221770000004", color: "#7048e8" },
   { id: "moussa", slug: "tech-campus", shopName: "Tech Campus", firstName: "Moussa", promo: "L3 Réseaux", bio: "Chargeurs, écouteurs, calculatrices.", whatsapp: "221770000005", color: "#2e8540" },
   { id: "khady", slug: "khady-cours", shopName: "Khady Cours", firstName: "Khady", promo: "DIC3 Génie civil", bio: "Cours de RDM et de maths.", whatsapp: "221770000006", color: "#b7791f" },
@@ -26,8 +25,6 @@ export const PRODUCTS: SeedProduct[] = [
   { shop: "mame", name: "Beignets et fataya", price: 500, category: "manger", pic: "beignets", description: "Assiette de beignets et de petits fataya.", available: true, orders: 16 },
   { shop: "mame", name: "Thiakry 25 cl", price: 300, category: "manger", pic: "thiakry", description: "Thiakry crémeux.", available: true, stock: 4, orders: 15 },
   { shop: "mame", name: "Nems (x4)", price: 500, category: "manger", pic: "nems", description: "Nems croustillants.", available: false, orders: 6 },
-  { shop: "ibrahima", name: "Impression noir et blanc", price: 25, unit: "/ page", category: "impression", pic: "impression", description: "A4, recto ou recto-verso. Envoie ton PDF sur WhatsApp.", available: true, orders: 44 },
-  { shop: "ibrahima", name: "Reliure spirale", price: 500, category: "impression", pic: "reliure", description: "Pour tes rapports de stage et de TP.", available: true, orders: 9 },
   { shop: "fatou", name: "Tote bag en wax", price: 3500, oldPrice: 4500, category: "mode", pic: "tote", description: "Doublé, tient un ordinateur 15 pouces.", available: true, stock: 3, orders: 11 },
   { shop: "fatou", name: "Bijoux en perles", price: 1500, category: "mode", pic: "bijoux", description: "Bracelets et boucles d'oreilles faits main.", available: true, orders: 7 },
   { shop: "moussa", name: "Chargeur USB-C 30 W", price: 3500, category: "tech", pic: "chargeur", description: "Charge rapide, câble inclus.", available: true, orders: 14 },

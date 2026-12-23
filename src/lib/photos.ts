@@ -90,30 +90,6 @@ export const PHOTOS = {
     "license": "Licence Pexels",
     "author": "Pexels"
   },
-  "impression": {
-    "src": "https://images.pexels.com/photos/36861985/pexels-photo-36861985.jpeg?auto=compress&cs=tinysrgb&w=900",
-    "page": "https://www.pexels.com/photo/36861985/",
-    "license": "Licence Pexels",
-    "author": "Pexels"
-  },
-  "impression-2": {
-    "src": "https://images.pexels.com/photos/7821905/pexels-photo-7821905.jpeg?auto=compress&cs=tinysrgb&w=900",
-    "page": "https://www.pexels.com/photo/7821905/",
-    "license": "Licence Pexels",
-    "author": "Pexels"
-  },
-  "reliure": {
-    "src": "https://images.pexels.com/photos/272980/pexels-photo-272980.jpeg?auto=compress&cs=tinysrgb&w=900",
-    "page": "https://www.pexels.com/photo/272980/",
-    "license": "Licence Pexels",
-    "author": "Pexels"
-  },
-  "reliure-2": {
-    "src": "https://images.pexels.com/photos/273034/pexels-photo-273034.jpeg?auto=compress&cs=tinysrgb&w=900",
-    "page": "https://www.pexels.com/photo/273034/",
-    "license": "Licence Pexels",
-    "author": "Pexels"
-  },
   "tote": {
     "src": "https://images.pexels.com/photos/16117897/pexels-photo-16117897.jpeg?auto=compress&cs=tinysrgb&w=900",
     "page": "https://www.pexels.com/photo/16117897/",

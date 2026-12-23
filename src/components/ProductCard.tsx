@@ -22,7 +22,7 @@ export function ProductImage({ src, alt = "", className = "", eager, big, tiny }
 }
 
 /** Logos dessinés pour les boutiques d'essai ; sans logo, une boutique garde ses initiales. */
-const SHOP_LOGOS = new Set(["madd-and-co", "chez-mame", "print-express", "fatou-style", "tech-campus", "khady-cours", "cafe-touba-cheikh"]);
+const SHOP_LOGOS = new Set(["madd-and-co", "chez-mame", "fatou-style", "tech-campus", "khady-cours", "cafe-touba-cheikh"]);
 
 export function ShopLogo({ vendor, size = 40 }: { vendor: Pick<Vendor, "shopName" | "color"> & { slug?: string; logo?: string | null }; size?: number }) {
   if (vendor.logo)

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ImagePlus, X } from "lucide-react";
 import { UserError, removePhotos, uploadPhoto } from "@/lib/backend";
-import { CATEGORIES } from "@/lib/catalog";
+import { CATEGORIES, categoryOf } from "@/lib/catalog";
 import { shrink } from "@/lib/image";
 import { act, toast, useStore } from "@/lib/store";
 import { resolveVideo } from "@/lib/video";
@@ -26,7 +26,7 @@ export function ProductForm({ product }: { product?: Product }) {
     price: product ? String(product.price) : "",
     unit: product?.unit ?? "",
     oldPrice: product?.oldPrice ? String(product.oldPrice) : "",
-    category: (product?.category ?? "manger") as CategoryId,
+    category: (product ? categoryOf(product.category).id : "manger") as CategoryId,
     description: product?.description ?? "",
     video: product?.video ?? "",
     priceFrom: product?.priceFrom ?? false,
@@ -39,7 +39,7 @@ export function ProductForm({ product }: { product?: Product }) {
   const price = Number(d.price);
   const old = Number(d.oldPrice);
   const badOld = !!d.oldPrice && old <= price;
-  const service = d.category === "services" || d.category === "impression";
+  const service = d.category === "services";
   const valid = d.name.trim().length >= 2 && price >= 5 && pics.length > 0 && !badOld;
 
   const pick = async (e: React.ChangeEvent<HTMLInputElement>) => {
