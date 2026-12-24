@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { CATEGORIES, discount, formatPrice, isLive, orderLines } from "@/lib/catalog";
 import { actions, useStore, type State } from "@/lib/store";
 import { Carousel } from "@/components/Carousel";
+import { Film } from "@/components/Film";
 import { HomeHero } from "@/components/HomeHero";
 import { Jaay } from "@/components/Jaay";
 import { CarRoad, GiftShelf } from "@/components/Noel";
@@ -67,6 +68,8 @@ export default function Home() {
         </Carousel>
       </section>
 
+      {/* Peu de produits : on explique d'abord. Ensuite, les produits passent devant. */}
+      {live.length < ROWS_FROM && <Film />}
       <Again s={s} live={live} />
       <Row title="Promos" href="/recherche?promo=1" items={promos} tone="navy" />
       <Row title="Les plus commandés cette semaine" items={top} />
@@ -74,6 +77,7 @@ export default function Home() {
       <Row title="Moins de 500 FCFA" href="/recherche?max=500" items={cheap} />
       <Shops items={open} />
 
+      {live.length >= ROWS_FROM && <Film />}
       <HowItWorks />
 
       {feed.length > 0 && <Feed items={feed} title={shown.size ? "Et aussi sur le campus" : "En vente sur le campus"} />}

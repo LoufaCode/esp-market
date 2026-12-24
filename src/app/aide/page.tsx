@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Ban, MapPin, MessageCircle, ShieldAlert, Undo2, Wallet } from "lucide-react";
 import { Cards, Contact, Doc } from "@/components/Doc";
+import { Film } from "@/components/Film";
 
 export const metadata = { title: "Comment ça marche | ESP Market", description: "Commander, récupérer, payer, et quoi faire en cas de problème." };
 
@@ -49,6 +50,8 @@ export default function Help() {
               <Step n={4} title="Paie quand tu l'as" text="Vous vous retrouvez sur le campus. Tu regardes, puis tu paies." />
             </li>
           </ol>
+
+          <Film title="Tu préfères regarder ?" />
 
           <Cards
             title="Pour que ça se passe bien"
