@@ -89,7 +89,7 @@ export function Handover() {
 const GOODS = [
   { id: "sacs", w: 1000, h: 1000, alt: "Deux sacs en papier ESP Market, un orange avec le sourire du logo et un en kraft", cls: "col-span-2 aspect-[3/2] [&_img]:object-[50%_60%] md:row-span-2 md:aspect-auto" },
   { id: "tote", w: 800, h: 635, alt: "Un tote bag « Je l'ai pris sur ESP Market »", cls: "aspect-square" },
-  { id: "badge", w: 800, h: 715, alt: "Un badge de livreur avec Jaay", cls: "aspect-square" },
+  { id: "badges", w: 900, h: 900, alt: "Six badges à épingle ESP Market accrochés sur un sac à dos", cls: "aspect-square" },
   { id: "bouteille", w: 800, h: 727, alt: "Une bouteille avec l'étiquette ESP Market", cls: "aspect-square" },
   { id: "autocollants", w: 900, h: 900, alt: "Une planche d'autocollants ESP Market", cls: "aspect-square" },
 ];
