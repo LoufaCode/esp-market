@@ -25,7 +25,7 @@ function Onboarding({ logged }: { logged: boolean }) {
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-14">
         <div className="grid min-h-[260px] grid-cols-[1fr_auto] overflow-hidden rounded-[18px] bg-navy text-white lg:flex lg:flex-col lg:justify-between">
           <div className="self-center p-6 sm:p-10 lg:self-auto">
-            <h1 className="display text-4xl sm:text-6xl">Ta boutique sur le campus</h1>
+            <h1 className="display text-4xl sm:text-6xl">Ta boutique à l&apos;ESP</h1>
             <p className="mt-4 max-w-md text-white/80">
               Tu ajoutes tes produits, les commandes arrivent ici et sur ton WhatsApp. Tu es payé en main propre, et ESP Market ne prend rien.
             </p>
@@ -87,7 +87,7 @@ function Dashboard({ shop: v }: { shop: MyShop }) {
 
       {v.status === "pending" && (
         <Note pose="telephone" title="Ta boutique attend sa validation">
-          On vérifie chaque vendeur avant de le montrer au campus. En attendant, ajoute tes produits : ils seront visibles dès que c&apos;est validé.
+          On vérifie chaque vendeur avant de le montrer à toute l&apos;école. En attendant, ajoute tes produits : ils seront visibles dès que c&apos;est validé.
         </Note>
       )}
       {v.status === "suspended" && (
@@ -218,7 +218,7 @@ function Dashboard({ shop: v }: { shop: MyShop }) {
           </section>
           {s.wishes.length > 0 && (
             <section>
-              <h2 className="font-bold">Le campus cherche</h2>
+              <h2 className="font-bold">L&apos;ESP cherche</h2>
               <ul className="mt-2 divide-y divide-line text-sm">
                 {s.wishes.slice(0, 6).map((w) => (
                   <li key={w.id} className="flex justify-between gap-3 py-2">

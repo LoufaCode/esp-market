@@ -238,7 +238,7 @@ function Admin() {
         <aside className="grid content-start gap-8 text-sm">
           {wishes.length > 0 && (
             <section>
-              <h2 className="text-base font-bold">Demandes du campus</h2>
+              <h2 className="text-base font-bold">Demandes des étudiants</h2>
               <ul className="mt-2 divide-y divide-line">
                 {wishes.map((w) => (
                   <li key={w.id} className="flex justify-between gap-3 py-2">

@@ -118,3 +118,10 @@ S'il n'a rien à dire sur un écran, il n'y est pas.
 - Mode nuit : `src/lib/theme.ts` (nuit si l'appareil est en sombre, ou de 19 h à 7 h ; le bouton Jour / Nuit du menu a le dernier mot) et `src/app/nuit.css`. Fonds : `bg-paper` / `bg-page`, jamais `bg-white`. Bordure de ce qui est choisi : `border-select`. Grands aplats : `tone-yellow` / `tone-peach`. `text-navy` seulement sur une couleur vive.
 - Photo d'accueil : une version jour et une version nuit, avec bonnets pendant Noël (`isNoel`). Cadrages : `design/accueil/cadrages-variantes.py`.
 - Film (`Film.tsx`) : le lecteur vertical au milieu de quatre moments ; toucher un moment lance la vidéo à cet endroit.
+
+## Vidéo et ton de Jaay (24/12/2026)
+
+- Une seule vidéo, jamais entourée de vignettes qui ressemblent à d'autres vidéos. Cadre à ampoules, rayons derrière, Jaay à côté qui commente (`LINES` dans `Film.tsx`).
+- Jaay est insolent : il s'agace quand on cherche ou achète ailleurs. On vise des habitudes, jamais une personne.
+- On parle à toute l'ESP : écrire « à l'ESP », pas « sur le campus ».
+- À Noël, le car ferme la page d'accueil : pas d'autres sapins en dessous.

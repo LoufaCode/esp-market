@@ -6,7 +6,6 @@ import { CATEGORIES } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { Jaay } from "./Jaay";
 import { Logo } from "./Logo";
-import { FooterForest } from "./Noel";
 
 export function Footer() {
   const path = usePath();
@@ -22,7 +21,6 @@ export function Footer() {
   ];
   return (
     <footer className="mt-20 bg-navy pb-20 text-sm text-white sm:pb-0">
-      {!invite && <FooterForest />}
       {invite && (
         <div className="bg-madd text-navy">
           <div className="wrap relative flex min-h-44 items-center">

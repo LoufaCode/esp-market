@@ -58,7 +58,7 @@ export function HomeHero({ live }: { live: Product[] }) {
           ))}
         </h1>
         <div className="hero-more">
-          <p>Commande ici, on te le remet sur le campus.</p>
+          <p>Commande ici, on te le remet à l&apos;ESP.</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link href={empty ? "/vendeur" : food ? `/recherche?cat=${now.cat}` : "/recherche"} className="btn btn-madd btn-big group">
               {empty ? "Ouvrir ma boutique" : food ? now.button : "Voir ce qui se vend"}

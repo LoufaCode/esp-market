@@ -378,15 +378,6 @@ header:has(.garland) ~ main:has(.hero) {
   }
 }
 
-/* Lisière du pied de page */
-.forest {
-  position: relative;
-  height: clamp(110px, 17vw, 210px);
-  margin-bottom: -1px;
-  overflow: hidden;
-  background: var(--color-paper);
-}
-
 [data-calme] :is(.glow, .sparks, .star-glow, .twinkle, .car-body) {
   animation: none;
 }

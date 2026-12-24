@@ -14,7 +14,7 @@ const CHAT: { me?: boolean; text: string }[] = [
 const STEPS = [
   ["Tu trouves", "Prix, photos et stock sont déjà là. Pas besoin de demander « prix svp »."],
   ["Tu poses ta question", "Tu écris au vendeur sur le site, et tu vois quand il a lu."],
-  ["Tu paies quand tu l'as", "Vous vous retrouvez sur le campus. Tu regardes, puis tu paies."],
+  ["Tu paies quand tu l'as", "Vous vous retrouvez à l'ESP. Tu regardes, puis tu paies."],
 ];
 
 export function HowItWorks() {
@@ -84,21 +84,21 @@ export function Handover() {
   );
 }
 
-/* ---------- La marque sur le campus : des maquettes, et on le dit ---------- */
+/* ---------- La marque à l'ESP : des maquettes, et on le dit ---------- */
 
 const GOODS = [
   { id: "sacs", w: 1000, h: 1000, alt: "Deux sacs en papier ESP Market, un orange avec le sourire du logo et un en kraft", cls: "col-span-2 aspect-[3/2] [&_img]:object-[50%_60%] md:row-span-2 md:aspect-auto" },
   { id: "tote", w: 800, h: 635, alt: "Un tote bag « Je l'ai pris sur ESP Market »", cls: "aspect-square" },
   { id: "badges", w: 900, h: 900, alt: "Six badges à épingle ESP Market accrochés sur un sac à dos", cls: "aspect-square" },
   { id: "bouteille", w: 800, h: 727, alt: "Une bouteille avec l'étiquette ESP Market", cls: "aspect-square" },
-  { id: "autocollants", w: 900, h: 900, alt: "Une planche d'autocollants ESP Market", cls: "aspect-square" },
+  { id: "autocollants-2", w: 900, h: 900, alt: "Une planche d'autocollants ESP Market", cls: "aspect-square" },
 ];
 
 export function Goods() {
   return (
     <section className="mt-14">
       <h2 className="display text-3xl sm:text-5xl">Bientôt dans tes mains ?</h2>
-      <p className="mt-2 max-w-xl text-ink-soft">Des sacs, des badges, des autocollants : voilà ce qu&apos;on imagine pour le campus. Ce sont des maquettes, rien n&apos;est encore imprimé.</p>
+      <p className="mt-2 max-w-xl text-ink-soft">Des sacs, des badges, des autocollants : voilà ce qu&apos;on imagine pour l&apos;ESP. Ce sont des maquettes, rien n&apos;est encore imprimé.</p>
       <div className="rise-row mt-5 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
         {GOODS.map((g) => (
           <div key={g.id} className={`goods overflow-hidden rounded-[18px] ${g.cls}`}>

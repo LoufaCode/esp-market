@@ -114,7 +114,7 @@ function Wish({ text }: { text: string }) {
       <Jaay pose={sent ? "bravo" : "cherche"} className="w-36 sm:w-44" />
       <div className="max-w-sm text-center sm:text-left">
         <p className="text-2xl font-bold">{sent ? "C'est noté." : "Personne ne vend ça pour l'instant."}</p>
-        <p className="mt-2 text-ink-soft">{sent ? "Les vendeurs voient ta demande dans leur espace." : "Dis-le aux vendeurs du campus, l'un d'eux s'y mettra peut-être."}</p>
+        <p className="mt-2 text-ink-soft">{sent ? "Les vendeurs voient ta demande dans leur espace." : "Dis-le aux vendeurs de l'ESP, l'un d'eux s'y mettra peut-être."}</p>
         {!sent && (
           <button className="btn btn-madd mt-4" onClick={async () => (await logged()) && (await act("add_wish", { p_text: text.slice(0, 60) })) && setSent(true)}>
             Demander « {text.slice(0, 60)} »

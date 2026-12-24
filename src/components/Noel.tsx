@@ -440,19 +440,3 @@ export function CarRoad() {
     </section>
   );
 }
-
-/** Une lisière de sapins dans la neige, posée sur le pied de page. */
-export function FooterForest() {
-  if (!useNoel()) return null;
-  return (
-    <div aria-hidden="true" className="forest">
-      {[2, 9, 21, 34, 47, 58, 72, 83, 93].map((x, i) => (
-        <Tree key={x} lights={i % 4 === 1} className={`bottom-1 ${i % 2 ? "max-sm:hidden" : ""}`} style={{ left: `${x}%`, height: `${52 + ((i * 29) % 46)}%` }} />
-      ))}
-      <svg viewBox="0 0 1200 40" preserveAspectRatio="none" className="absolute inset-x-0 -bottom-px h-7 w-full sm:h-10">
-        <path d="M0 22q150-30 330-8t300-4 270 4 300-8v34H0Z" fill="#dfe9fb" />
-        <path d="M0 30q190-18 400-4t410-2 390-4v20H0Z" fill="#0f1a3c" />
-      </svg>
-    </div>
-  );
-}

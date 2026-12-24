@@ -1,80 +1,91 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { Play } from "lucide-react";
+import { isNoel } from "@/lib/saison";
+import { useStore } from "@/lib/store";
+import { Jaay, type JaayPose } from "./Jaay";
 
-/** Les moments du film : on touche, la vidéo part de là. Le troisième est le lecteur lui-même. */
-const MOMENTS = [
-  { id: "cherche", at: 0, label: "Il cherche", alt: "Un étudiant cherche sur son téléphone" },
-  { id: "vendeuse", at: 7, label: "Elle le vend", alt: "Une vendeuse sert du riz, il passe derrière sans la voir" },
-  { id: "", at: 10.2, label: "La mallette", alt: "" },
-  { id: "commande", at: 22.8, label: "Il commande", alt: "Le plat s'affiche sur ESP Market" },
-  { id: "remise", at: 26.3, label: "Elle lui remet", alt: "La vendeuse lui remet son plat" },
+/** Ce que Jaay lâche pendant le film : à partir de quelle seconde, avec quelle tête. */
+const LINES: [number, JaayPose, string][] = [
+  [0, "cherche", "Regarde-le. Il demande à tout le monde, sauf à moi."],
+  [7, "cherche", "Elle est juste derrière toi, mon grand."],
+  [10.2, "cafe", "Chut. C'est mon passage."],
+  [18.2, "telephone", "Tu vois ? C'était pas compliqué."],
+  [26.3, "sac", "Lui, il mange. Et toi ?"],
+  [30.2, "cafe", "Zéro franc. Tu attends quoi ?"],
+  [34.4, "bravo", "Ñoo ci bon."],
 ];
 
-/** La vidéo de présentation (3,8 Mo), au milieu de ses propres images. Rien ne se charge avant le clic, à part les images. */
+type State = "wait" | "play" | "pause" | "end";
+
+/** La vidéo de présentation (3,8 Mo), dans un cadre d'ampoules, et Jaay qui la commente. Rien ne se charge avant le clic. */
 export function Film({ title = "ESP Market, c'est quoi ?" }: { title?: string }) {
   const video = useRef<HTMLVideoElement>(null);
-  const [from, setFrom] = useState<number | null>(null);
-  const [now, setNow] = useState(-1);
-  const play = (at: number) => {
-    const el = video.current;
-    if (!el) return setFrom(at);
-    el.currentTime = at;
-    void el.play();
-  };
+  const [state, setState] = useState<State>("wait");
+  const [line, setLine] = useState(0);
+  const noel = isNoel(useStore().at);
+
+  let [, pose, says] = LINES[line];
+  if (state === "wait") [pose, says] = ["cafe", "39 secondes. T'as mis plus de temps à chercher un chargeur."];
+  if (state === "pause") [pose, says] = ["cafe", "Je t'ai pas dit d'arrêter."];
+  if (state === "end") [pose, says] = ["sac", "Bon. Tu achètes quoi ?"];
+  if (noel && pose === "cafe") pose = "cafe-noel";
+
   return (
-    <section className="film mt-14 overflow-hidden rounded-[18px] bg-navy text-white">
-      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4 px-5 pt-8 sm:px-10 sm:pt-11">
-        <h2 className="display text-4xl sm:text-6xl xl:text-7xl">{title}</h2>
-        <p className="max-w-xs text-lg text-white/80">Jaay t&apos;explique en 39 secondes. Il a ramené une mallette.</p>
-      </div>
-      <div className="film-strip">
-        {MOMENTS.map((m, i) =>
-          m.id ? (
-            <button key={m.at} onClick={() => play(m.at)} data-on={now === i || undefined} className="film-moment group">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/video/moment-${m.id}.webp`} alt={m.alt} width={540} height={960} loading="lazy" />
-              <span className="film-label">
-                <Play size={15} className="shrink-0 fill-current" aria-hidden="true" />
-                {m.label}
-              </span>
-            </button>
-          ) : (
-            <div key={m.at} className="film-player">
-              {from !== null ? (
-                <video
-                  ref={video}
-                  src="/video/presentation.mp4"
-                  poster="/video/presentation.webp"
-                  controls
-                  autoPlay
-                  playsInline
-                  onLoadedMetadata={(e) => {
-                    e.currentTarget.currentTime = from;
-                    e.currentTarget.play().catch(() => {}); // refusé par le navigateur : les commandes restent là
-                  }}
-                  onTimeUpdate={(e) => {
-                    const t = e.currentTarget.currentTime + 0.1;
-                    setNow(MOMENTS.findLastIndex((x) => t >= x.at));
-                  }}
-                >
-                  <track kind="captions" src="/video/presentation.vtt" srcLang="fr" label="Français" />
-                </video>
-              ) : (
-                <button onClick={() => play(0)} aria-label="Lire la vidéo de présentation" className="group relative block h-full w-full">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/video/presentation.webp" alt="Jaay, lunettes noires et oreillette, pose une mallette devant un étudiant" width={608} height={1080} loading="lazy" />
-                  <span className="absolute inset-0 grid place-items-center">
-                    <span className="ping grid h-20 w-20 place-items-center rounded-full bg-madd text-[#0f1a3c] transition-transform group-hover:scale-110 lg:h-24 lg:w-24">
-                      <Play size={38} className="ml-1 fill-current" aria-hidden="true" />
-                    </span>
+    <section className="film mt-14 rounded-[18px] bg-navy text-white" data-state={state}>
+      <div className="film-grid">
+        <h2 className="film-title display">{title}</h2>
+        <div className="film-frame">
+          <svg viewBox="0 0 320 544" aria-hidden="true" className="film-bulbs">
+            {[0, 1].map((n) => (
+              <rect key={n} x="8" y="8" width="304" height="528" rx="20" pathLength={76} strokeDasharray="0 2" strokeDashoffset={n} />
+            ))}
+          </svg>
+          <div className="film-screen">
+            {state === "wait" ? (
+              <button onClick={() => setState("play")} aria-label="Lire la vidéo de présentation" className="group relative block h-full w-full">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/video/presentation.webp" alt="Jaay, lunettes noires et oreillette, pose une mallette devant un étudiant" width={608} height={1080} loading="lazy" />
+                <span className="absolute inset-0 grid place-items-center">
+                  <span className="ping grid h-20 w-20 place-items-center rounded-full bg-madd text-[#0f1a3c] transition-transform group-hover:scale-110 lg:h-24 lg:w-24">
+                    <Play size={38} className="ml-1 fill-current" aria-hidden="true" />
                   </span>
-                </button>
-              )}
-            </div>
-          ),
-        )}
+                </span>
+              </button>
+            ) : (
+              <video
+                ref={video}
+                src="/video/presentation.mp4"
+                poster="/video/presentation.webp"
+                controls
+                autoPlay
+                playsInline
+                onPlay={() => setState("play")}
+                onPause={(e) => !e.currentTarget.ended && !e.currentTarget.seeking && setState("pause")}
+                onEnded={() => setState("end")}
+                onTimeUpdate={(e) => {
+                  const t = e.currentTarget.currentTime;
+                  setLine(Math.max(0, LINES.findLastIndex(([at]) => t >= at)));
+                }}
+              >
+                <track kind="captions" src="/video/presentation.vtt" srcLang="fr" label="Français" />
+              </video>
+            )}
+          </div>
+        </div>
+        <div className="film-jaay">
+          <div key={says} className="film-says">
+            <p>{says}</p>
+            {state === "end" && (
+              <Link href="/recherche" className="btn btn-madd mt-3">
+                Voir ce qui est en vente
+              </Link>
+            )}
+          </div>
+          <Jaay key={pose} pose={pose} className="film-pose" />
+        </div>
       </div>
     </section>
   );

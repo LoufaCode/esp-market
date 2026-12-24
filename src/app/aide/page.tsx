@@ -16,7 +16,7 @@ const FAQ = [
   { q: "Combien coûte la livraison ?", a: <>Chaque boutique décide. Les frais s&apos;affichent avant que tu envoies la commande. Fais-toi livrer dans une salle ou devant un bâtiment, pas dans ta chambre.</> },
   { q: "Je peux rendre un produit ?", a: <>Souvent oui, sauf ce qui se mange ou ce qui est fait pour toi. Le détail est dans les <Link href="/conditions">conditions d&apos;utilisation</Link>.</> },
   { q: "Qui voit mon numéro ?", a: <>Seulement le vendeur chez qui tu commandes. Tout est expliqué dans <Link href="/confidentialite">Tes données</Link>.</> },
-  { q: "Et si je veux vendre ?", a: <><Link href="/vendeur">Ouvre ta boutique</Link>, ajoute tes produits, et on la vérifie avant de la montrer au campus. C&apos;est gratuit. Lis d&apos;abord les <Link href="/regles">règles des vendeurs</Link>.</> },
+  { q: "Et si je veux vendre ?", a: <><Link href="/vendeur">Ouvre ta boutique</Link>, ajoute tes produits, et on la vérifie avant de la montrer à toute l&apos;ESP. C&apos;est gratuit. Lis d&apos;abord les <Link href="/regles">règles des vendeurs</Link>.</> },
   { q: "J'ai une idée pour le site", a: <>On veut l&apos;entendre : <Contact />.</> },
 ];
 
@@ -47,7 +47,7 @@ export default function Help() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/marque/remise.webp" alt="Jaay remet un sac ESP Market à un étudiant" width={1160} height={905} className="w-full" />
               </div>
-              <Step n={4} title="Paie quand tu l'as" text="Vous vous retrouvez sur le campus. Tu regardes, puis tu paies." />
+              <Step n={4} title="Paie quand tu l'as" text="Vous vous retrouvez à l'ESP. Tu regardes, puis tu paies." />
             </li>
           </ol>
 
@@ -58,7 +58,7 @@ export default function Help() {
             items={[
               { icon: <Wallet size={22} />, title: "Jamais d'avance", text: "Tu paies avec le produit en main, en espèces ou comme vous en convenez." },
               { icon: <ShieldAlert size={22} />, title: "Garde ton code secret", text: "Personne n'a besoin de ton code Wave ou Orange Money. Personne." },
-              { icon: <MapPin size={22} />, title: "Un endroit passant", text: "Retrouvez-vous sur le campus, en journée, là où il y a du monde." },
+              { icon: <MapPin size={22} />, title: "Un endroit passant", text: "Retrouvez-vous à l'école, en journée, là où il y a du monde." },
             ]}
           />
 

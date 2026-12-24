@@ -99,101 +99,181 @@ html .sheet-a4 {
   background: #070d22;
 }
 
-/* ---------- Le film, au milieu de ses images ---------- */
-.film-strip {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.6rem;
-  padding: 1.5rem 1.25rem 1.5rem;
-}
-.film-player {
-  order: -1;
-  grid-column: 1 / -1;
-  aspect-ratio: 9 / 16;
-  width: 100%;
-  max-width: 21rem;
-  margin-inline: auto;
+/* ---------- Le film : un écran entouré d'ampoules, et Jaay qui commente ---------- */
+.film {
+  position: relative;
+  isolation: isolate;
   overflow: hidden;
-  border-radius: 18px;
+  container-type: inline-size;
+}
+/* Des rayons derrière l'écran, comme sur une affiche de cirque. */
+.film::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: 150rem;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: repeating-conic-gradient(rgb(255 255 255 / 0.055) 0 9deg, transparent 9deg 18deg);
+}
+.film-grid {
+  display: grid;
+  justify-items: center;
+  gap: 1.5rem;
+  padding: 2rem 1.25rem 0;
+}
+.film-title {
+  justify-self: start;
+  font-size: 2.25rem;
+}
+.film-frame {
+  position: relative;
+  width: min(19rem, 100%);
+  aspect-ratio: 320 / 544;
+  border-radius: 1.7rem;
+  background: var(--color-madd);
+}
+.film-bulbs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.film-bulbs rect {
+  fill: none;
+  stroke: #fff3cf;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+.film-bulbs rect + rect {
+  opacity: 0.35;
+}
+.film-screen {
+  position: absolute;
+  inset: 2.94% 5%;
+  overflow: hidden;
+  border-radius: 0.9rem;
   background: black;
 }
-.film-player :is(img, video),
-.film-moment img {
+.film-screen :is(img, video) {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.film-moment {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 9 / 14;
-  border-radius: 12px;
-}
-.film-moment img {
-  transition:
-    scale 0.7s var(--ease-out-soft),
-    filter 0.3s;
-}
-.film-label {
-  position: absolute;
-  inset: auto 0 0;
+.film-jaay {
   display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 2rem 0.5rem 0.5rem;
-  background: linear-gradient(transparent, rgb(6 10 26 / 0.85));
-  font-size: 0.75rem;
+  align-items: flex-end;
+  gap: 1rem;
+  width: 100%;
+  max-width: 24rem;
+  min-height: 11.5rem;
+}
+.film-pose {
+  order: -1;
+  flex: none;
+  width: 7.2rem;
+  height: 10.6rem;
+  object-fit: contain;
+  object-position: bottom;
+  margin-bottom: 0.75rem;
+}
+.film-says {
+  position: relative;
+  align-self: center;
+  padding: 0.8rem 1.1rem;
+  border-radius: 1.1rem;
+  background: white;
+  color: #0f1a3c;
+  font-size: 1.05rem;
   font-weight: 700;
-  line-height: 1.15;
-  text-align: left;
+  line-height: 1.25;
 }
-.film-moment[data-on] {
-  outline: 3px solid var(--color-madd);
-  outline-offset: 2px;
+.film-says::after {
+  content: "";
+  position: absolute;
+  left: -0.4rem;
+  bottom: 1.4rem;
+  width: 1rem;
+  height: 1rem;
+  rotate: 45deg;
+  background: white;
 }
-@media (max-width: 767px) {
-  .film-label {
-    padding-inline: 0.3rem;
-    font-size: clamp(0.6rem, 2.7vw, 0.75rem);
+@container (min-width: 54rem) {
+  .film-grid {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 4cqi, 5rem);
+    padding: 2.5rem clamp(1.5rem, 4cqi, 5rem);
   }
-  .film-label svg {
-    display: none;
+  .film-title {
+    font-size: clamp(2.75rem, 5.4cqi, 6rem);
   }
-}
-@media (min-width: 768px) {
-  .film-strip {
-    --h: clamp(24rem, 36vw, 41rem);
-    display: flex;
-    gap: 1rem;
-    height: calc(var(--h) + 4.5rem);
-    padding: 2rem 2.5rem 2.5rem;
+  .film-frame {
+    width: clamp(18rem, 23cqi, 25rem);
   }
-  .film-player {
+  .film-jaay {
+    flex-direction: column;
+    align-items: center;
+    align-self: end;
+    justify-self: center;
+    gap: 1.6rem;
+  }
+  .film-pose {
     order: 0;
-    flex: none;
-    width: auto;
-    max-width: none;
-    height: 100%;
+    width: 100%;
+    height: clamp(17rem, 22cqi, 26rem);
     margin: 0;
   }
-  .film-moment {
-    flex: 1 1 0;
-    min-width: 0;
-    height: 100%;
-    aspect-ratio: auto;
-    border-radius: 18px;
-    transition: flex-grow 0.5s var(--ease-out-soft);
+  .film-says {
+    font-size: clamp(1.15rem, 1.5cqi, 1.6rem);
+    padding: 1.1rem 1.5rem;
   }
-  .film-label {
-    padding: 4rem 1rem 1rem;
-    font-size: clamp(1rem, 1.25vw, 1.35rem);
+  .film-says::after {
+    left: 50%;
+    bottom: -0.4rem;
   }
 }
-@media (hover: hover) and (min-width: 768px) {
-  .film-moment:hover {
-    flex-grow: 1.45;
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-calme]) {
+    .film::before {
+      animation: film-rays 90s linear infinite;
+    }
+    .film-bulbs rect {
+      animation: film-bulb 1.4s steps(1) infinite;
+    }
+    .film-bulbs rect + rect {
+      animation-delay: -0.7s;
+    }
+    .film[data-state="pause"] :is(.film-bulbs rect),
+    .film[data-state="pause"]::before {
+      animation-play-state: paused;
+    }
+    .film-says,
+    .film-pose {
+      animation: film-pop 0.35s var(--ease-out-soft);
+    }
   }
-  .film-moment:hover img {
-    scale: 1.05;
+}
+@keyframes film-rays {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes film-bulb {
+  50% {
+    opacity: 0.35;
+  }
+  0%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes film-pop {
+  from {
+    opacity: 0;
+    translate: 0 0.7rem;
+    scale: 0.94;
   }
 }

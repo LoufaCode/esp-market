@@ -65,13 +65,11 @@ export default function Home() {
       {live.length >= ROWS_FROM && <Film />}
       <HowItWorks />
 
-      {feed.length > 0 && <Feed items={feed} title={shown.size ? "Et aussi sur le campus" : "En vente sur le campus"} />}
+      {feed.length > 0 && <Feed items={feed} title={shown.size ? "Et aussi à l'ESP" : "En vente à l'ESP"} />}
 
       <Handover />
       <WishBox />
       <Goods />
-
-      {noel && <CarRoad />}
 
       {live.length > 0 && !s.shop && (
         <section className="rise relative mt-16 overflow-hidden rounded-[18px] bg-navy text-white">
@@ -87,6 +85,9 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      {/* Le car ferme la page. */}
+      {noel && <CarRoad />}
     </div>
     </>
   );
