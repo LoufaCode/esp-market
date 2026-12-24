@@ -29,7 +29,7 @@ export function Film({ title = "ESP Market, c'est quoi ?" }: { title?: string })
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/video/presentation.webp" alt="Jaay, lunettes noires et oreillette, pose une mallette devant un étudiant" width={608} height={1080} loading="lazy" className="h-full w-full object-cover" />
               <span className="absolute inset-0 grid place-items-center">
-                <span className="grid h-20 w-20 place-items-center rounded-full bg-madd text-navy transition-transform group-hover:scale-110">
+                <span className="ping grid h-20 w-20 place-items-center rounded-full bg-madd text-navy transition-transform group-hover:scale-110">
                   <Play size={34} className="ml-1 fill-current" aria-hidden="true" />
                 </span>
               </span>

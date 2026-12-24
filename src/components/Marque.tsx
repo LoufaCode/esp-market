@@ -79,7 +79,7 @@ export function Handover() {
         </Link>
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/marque/remise.webp" alt="Jaay tend à un étudiant un sac orange : « Je l'ai pris sur ESP Market »" width={1160} height={905} loading="lazy" className="ml-auto mt-5 w-full max-w-xl lg:absolute lg:bottom-[-3rem] lg:right-0 lg:mt-0 lg:w-[54%] lg:max-w-none" />
+      <img src="/marque/remise.webp" alt="Jaay tend à un étudiant un sac orange : « Je l'ai pris sur ESP Market »" width={1160} height={905} loading="lazy" className="from-side ml-auto mt-5 w-full max-w-xl lg:absolute lg:bottom-[-3rem] lg:right-0 lg:mt-0 lg:w-[54%] lg:max-w-none" />
     </section>
   );
 }

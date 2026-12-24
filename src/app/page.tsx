@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { CATEGORIES, discount, formatPrice, isLive, orderLines } from "@/lib/catalog";
+import { discount, formatPrice, isLive, orderLines } from "@/lib/catalog";
 import { actions, useStore, type State } from "@/lib/store";
 import { Carousel } from "@/components/Carousel";
 import { Film } from "@/components/Film";
@@ -11,6 +11,7 @@ import { Jaay } from "@/components/Jaay";
 import { CarRoad, GiftShelf } from "@/components/Noel";
 import { Goods, HowItWorks, Handover } from "@/components/Marque";
 import { ProductCard, ProductImage, Rating, ShopLogo } from "@/components/ProductCard";
+import { Rayons } from "@/components/Rayons";
 import { Row } from "@/components/Row";
 import { WishBox } from "@/components/Wish";
 import { isNoel } from "@/lib/saison";
@@ -38,7 +39,7 @@ export default function Home() {
   const soon = live
     .filter((p) => p.until || (p.stock !== null && p.stock <= 5))
     .sort((a, b) => (a.until ?? "99").localeCompare(b.until ?? "99"));
-  const hurry = take(soon, 3, 1);
+  const hurry = take(soon, 5, 3);
   const promos = take(live.filter((p) => discount(p) > 0).sort((a, b) => discount(b) - discount(a)), 10, 3);
   const gifts = noel ? take(mix(live.filter((p) => ["mode", "chaussures", "beaute", "maison", "tech"].includes(p.category)), s.vendors, s.at), 4, 4) : [];
   const top = take(live.filter((p) => p.orders >= 3).sort((a, b) => b.orders - a.orders), 5, 3);
@@ -46,31 +47,15 @@ export default function Home() {
   const feed = mix(live.filter((p) => !shown.has(p.id)), s.vendors, s.at);
 
   return (
-    <div className="wrap pt-4">
-      <HomeHero live={live} side={hurry} />
-
-      <section className={noel ? "" : "mt-8"}>
-        <h2 className="sr-only">Catégories</h2>
-        <Carousel className="-mx-4 flex gap-4 px-4 pb-4 sm:-mx-2 sm:gap-5 sm:px-2">
-          {CATEGORIES.map((c, i) => (
-            <Link
-              key={c.id}
-              href={`/recherche?cat=${c.id}`}
-              className={`group w-[6.75rem] shrink-0 snap-start text-center text-base font-medium sm:w-[10.5rem] sm:text-lg ${noel ? "ornament" : ""}`}
-              style={{ "--cord": `${[28, 48, 36, 56, 32][i % 5]}px` } as React.CSSProperties}
-            >
-              <span className={noel ? "ball" : undefined}>
-                <ProductImage tiny src={`/rayons/${c.id}.webp`} className={`aspect-square ${noel ? "rounded-full" : "rounded-xl"}`} />
-              </span>
-              <span className="mt-1.5 block group-hover:underline">{c.label}</span>
-            </Link>
-          ))}
-        </Carousel>
-      </section>
+    <>
+    <HomeHero live={live} />
+    <div className="wrap">
+      <Rayons noel={noel} />
 
       {/* Peu de produits : on explique d'abord. Ensuite, les produits passent devant. */}
       {live.length < ROWS_FROM && <Film />}
       <Again s={s} live={live} />
+      <Row title="Bientôt fini" href="/recherche?dispo=1" items={hurry} />
       <Row title="Promos" href="/recherche?promo=1" items={promos} tone="navy" />
       <Row title="Les plus commandés cette semaine" items={top} />
       {noel && s.ready && (gifts.length > 0 || !live.length) && <GiftShelf items={gifts} />}
@@ -103,6 +88,7 @@ export default function Home() {
         </section>
       )}
     </div>
+    </>
   );
 }
 
@@ -121,7 +107,7 @@ function Feed({ items, title }: { items: Product[]; title: string }) {
   return (
     <section className="mt-12">
       <h2 className="title mb-4">{title}</h2>
-      <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-5">
+      <div className="rise-row grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-5">
         {items.slice(0, n).map((p) => (
           <ProductCard key={p.id} product={p} />
         ))}

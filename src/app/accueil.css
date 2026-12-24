@@ -1,0 +1,307 @@
+/* ---------- La grande photo de l'accueil, et les gestes qui répondent ---------- */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  height: clamp(480px, calc(100svh - 11.5rem), 860px);
+  background: #4796ee;
+  color: white;
+}
+/* Couvre le bandeau en gardant ses proportions : ce qu'on pose dessus reste collé à la photo. */
+.hero-scene {
+  position: absolute;
+  top: 0;
+  right: 0;
+  aspect-ratio: 2488 / 1262;
+  height: max(100%, calc(100vw * 1262 / 2488));
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(12 28 84 / 0.62), rgb(12 28 84 / 0.28) 38%, transparent 56%);
+}
+.hero-text {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  padding: 3.5rem max(1rem, calc((100vw - 78rem) / 2 + 1rem)) 1rem;
+  pointer-events: none;
+}
+.hero-text a {
+  pointer-events: auto;
+}
+.hero h1 {
+  margin-top: 0.6rem;
+  font-size: clamp(3.2rem, min(6.7vw, 13.5svh), 7.2rem);
+  line-height: 0.98;
+}
+.hero-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.hero-line > span {
+  display: inline-block;
+  white-space: pre;
+}
+.hero-more {
+  margin-top: 1.4rem;
+}
+.hero-more p {
+  max-width: 30rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.hero-jaay {
+  position: absolute;
+  left: 62%;
+  top: 26%;
+  z-index: 1;
+  width: 14%;
+  height: 71%;
+  cursor: pointer;
+}
+.hero-say {
+  position: absolute;
+  bottom: calc(100% + 0.6rem);
+  left: 50%;
+  padding: 0.55rem 1rem 0.6rem;
+  border-radius: 1rem;
+  background: white;
+  color: var(--color-navy);
+  font-size: clamp(1rem, 1.7vw, 1.6rem);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+}
+.hero-say::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(100% - 1px);
+  margin-left: -9px;
+  border: 9px solid transparent;
+  border-top-color: white;
+  border-bottom: 0;
+}
+
+@media (max-width: 767px) {
+  .hero {
+    height: clamp(140vw, calc(100svh - 16.5rem), 156vw);
+  }
+  .hero-scene {
+    aspect-ratio: 1040 / 1622;
+    height: max(100%, calc(100vw * 1622 / 1040));
+  }
+  .hero::after {
+    background:
+      linear-gradient(rgb(12 28 84 / 0.5), transparent 34%),
+      linear-gradient(0deg, rgb(12 20 50 / 0.88), rgb(12 20 50 / 0.55) 24%, transparent 42%);
+  }
+  .hero-text {
+    justify-content: space-between;
+    padding: 3rem 1rem 1.1rem;
+  }
+  .hero h1 {
+    flex: 1;
+    margin-top: 0.15rem;
+    font-size: clamp(1.9rem, 9.4vw, 4.4rem);
+  }
+  .hero-line:not(:first-child) {
+    display: inline-block;
+    vertical-align: top;
+  }
+  .hero-more p {
+    max-width: none;
+    font-size: 1rem;
+  }
+  .hero-more > div {
+    margin-top: 0.7rem;
+  }
+  .hero-more .btn {
+    padding: 0.75rem 1.05rem;
+    font-size: 1rem;
+  }
+  .hero-jaay {
+    left: 31%;
+    top: 42.5%;
+    width: 32%;
+    height: 54%;
+  }
+}
+
+/* Les ampoules sous les catégories : allumées pour celles qu'on voit, éteintes pour celles qui restent. */
+.bulbs {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  width: 11rem;
+  margin: 0.1rem auto 0;
+}
+.bulbs::before {
+  content: "";
+  position: absolute;
+  inset: 4px 0 auto;
+  height: 2px;
+  background: var(--color-line);
+}
+.bulbs i {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #cfd3dc;
+  transition:
+    background-color 0.3s,
+    scale 0.35s cubic-bezier(0.3, 1.8, 0.5, 1),
+    box-shadow 0.3s;
+}
+.bulbs i[data-on] {
+  background: var(--c);
+  scale: 1.35;
+  box-shadow: 0 0 9px color-mix(in srgb, var(--c) 70%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* À l'arrivée : la photo se pose, le titre monte ligne par ligne, puis Jaay parle. */
+  .hero-scene img {
+    animation: settle 1.8s var(--ease-out-soft) both;
+    transform-origin: 70% 60%;
+  }
+  .hero-line > span {
+    animation: line-up 0.8s var(--ease-out-soft) calc(0.12s + var(--i) * 0.11s) both;
+  }
+  .hero-more {
+    animation: fade-up 0.7s var(--ease-out-soft) 0.55s both;
+  }
+  .hero-say {
+    animation: say 0.55s cubic-bezier(0.3, 1.7, 0.5, 1) var(--wait) both;
+  }
+
+  /* Sous le doigt, les photos s'enfoncent un peu. */
+  .group:active .zoom {
+    transform: scale(0.95);
+    transition-duration: 0.12s;
+  }
+  /* Les icônes du menu se secouent quand on passe dessus. */
+  @media (hover: hover) {
+    .tilt:hover svg {
+      animation: ring 0.6s ease-in-out;
+      transform-origin: 50% 10%;
+    }
+  }
+  .tab-on {
+    animation: tab 0.5s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+  .count {
+    animation: count 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+  /* Le bouton de lecture : une onde qui dit « appuie ». */
+  .ping {
+    position: relative;
+  }
+  .ping::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 4px solid var(--color-madd);
+    animation: wave 1.6s ease-out infinite;
+  }
+}
+@keyframes settle {
+  from {
+    transform: scale(1.09);
+  }
+}
+@keyframes line-up {
+  from {
+    transform: translateY(110%) rotate(4deg);
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+@keyframes say {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.3) rotate(-8deg);
+  }
+}
+@keyframes ring {
+  20% {
+    transform: rotate(14deg);
+  }
+  45% {
+    transform: rotate(-11deg);
+  }
+  70% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes tab {
+  from {
+    transform: translateY(5px) scale(0.7);
+  }
+}
+@keyframes count {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes wave {
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+/* En descendant : la photo part moins vite que la page, les grands titres se dévoilent, le sac arrive par le côté. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-scene {
+      animation: sink linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 700px;
+    }
+    section:not(.hero, .road) h2.display {
+      animation: unmask linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 260%;
+    }
+    .from-side {
+      animation: from-side linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+  }
+}
+@keyframes sink {
+  to {
+    transform: translateY(130px);
+  }
+}
+@keyframes unmask {
+  from {
+    clip-path: inset(0 100% 0 0);
+    transform: translateX(-18px);
+  }
+  to {
+    clip-path: inset(-10% -5% -10% 0);
+  }
+}
+@keyframes from-side {
+  from {
+    transform: translateX(28%);
+  }
+}

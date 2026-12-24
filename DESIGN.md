@@ -55,7 +55,7 @@ Modèle : la mise en page d'Amazon (concept « Amazon brand refresh » sur Dribb
 - Fond blanc, photos sur gris très clair, cadres fins seulement quand ils servent à regrouper. Les couleurs sont dans `src/app/globals.css`.
 - Orange = l'action principale de la page, une seule. Texte bleu nuit sur les boutons orange (plus lisible que blanc). Vert = en vente. Rouge = il en reste peu, ou annuler.
 - Fredoka (la police du logo) pour les très gros titres (`.display`), DM Sans pour tout le reste.
-- Accueil (22/12/2026) : Jaay et une seule proposition selon l'heure, **une seule** rangée de catégories, puis les vrais produits. Un produit n'apparaît qu'une fois sur la page. Dessous de 12 produits, pas de rangées : tout va dans le fil, qui continue quand on descend (`src/lib/vitrine.ts` : chaque boutique à son tour). Pas de faux produit ni de rayon vide pour remplir.
+- Accueil (24/12/2026) : une seule grande photo bord à bord (`HomeHero`, `accueil.css`) : Jaay donne la main à une vendeuse et à un acheteur sur le terrain de basket. Titre court, un bouton selon l'heure, et Jaay répond quand on le touche. Photo d'origine et cadrages : `design/accueil/`. Puis **une seule** rangée de catégories (`Rayons` : aller-retour à la première visite, une ampoule par catégorie), puis les vrais produits. Un produit n'apparaît qu'une fois sur la page. Dessous de 12 produits, pas de rangées : tout va dans le fil, qui continue quand on descend (`src/lib/vitrine.ts` : chaque boutique à son tour). Pas de faux produit ni de rayon vide pour remplir.
 - Vraies photos partout. Crédits sur `/credits`.
 
 ### Ce qu'on ne fait plus (les tics des sites faits par une IA)
@@ -63,7 +63,7 @@ Modèle : la mise en page d'Amazon (concept « Amazon brand refresh » sur Dribb
 - Points verts qui clignotent, éléments qui flottent ou sautillent sans raison.
 - Cartes dans des cartes, tout dans des boîtes, même grille partout.
 - Petit texte en majuscules au-dessus de chaque titre, emojis, pastilles arrondies, rangée de trois icônes.
-- Dégradés, flou, reflets sur les boutons, compteurs qui défilent.
+- Dégradés, flou, reflets sur les boutons, compteurs qui défilent. (Les boutons pleins ont une tranche et s'enfoncent : c'est un geste, pas un reflet.)
 - Phrases qui expliquent ce qu'on voit déjà.
 - Le piège d'après : fond crème, titres à empattements et terre cuite. C'est devenu un cliché aussi.
 
@@ -73,7 +73,7 @@ Bande de couleur `.band` : une seule par page au plus (bleu nuit, promos). L'ora
 
 Règle du mouvement : toute l'année, l'animation répond à un geste. On défile : les blocs montent en place (`.rise`, `.rise-row`). On survole : la photo s'approche (`.zoom`), la carte se soulève (`.lift`). Seulement `transform` et `opacity`, jamais sur un formulaire ou une commande en cours.
 
-Déco de Noël (`src/components/Noel.tsx`, `src/app/noel.css`, images `public/noel/`) : guirlande sous le menu, nuit de neige sur l'accueil, catégories en boules, cadeaux à ouvrir, car rapide qui traverse au défilement, sapins au pied de page. Visible en décembre et le 1er janvier, retirée toute seule. Bouton « Arrêter la neige », et rien ne bouge si l'appareil demande moins d'animations.
+Déco de Noël (`src/components/Noel.tsx`, `src/app/noel.css`, images `public/noel/`) : guirlande sous le menu, catégories en boules, cadeaux à ouvrir, car rapide qui traverse au défilement, sapins au pied de page. Visible en décembre et le 1er janvier, retirée toute seule. Bouton « Arrêter la neige », et rien ne bouge si l'appareil demande moins d'animations.
 
 ### Jaay a un rôle
 

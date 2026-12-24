@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./noel.css";
+@import "./accueil.css";
 
 /* ESP Market. Fond blanc, photos sur gris clair, orange pour agir, bleu nuit pour le texte. Règles : DESIGN.md */
 @theme {
@@ -127,7 +128,37 @@ h3 {
     }
   }
   .btn:active {
-    transform: scale(0.98);
+    transform: scale(0.96);
+  }
+  /* Les deux boutons pleins ont une tranche : ils se soulèvent, puis s'enfoncent sous le doigt. */
+  .btn-madd,
+  .btn-navy {
+    --edge: var(--color-madd-dark);
+    box-shadow: 0 3px 0 var(--edge);
+  }
+  .btn-navy {
+    --edge: #060c20;
+  }
+  @media (hover: hover) {
+    .btn-madd:hover,
+    .btn-navy:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 0 var(--edge);
+    }
+  }
+  .btn-madd:active,
+  .btn-navy:active {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 var(--edge);
+    transition-duration: 0.06s;
+  }
+  .btn-white {
+    background: white;
+    color: var(--color-navy);
+  }
+  .btn-big {
+    padding: 0.9rem 1.35rem;
+    font-size: 1.05rem;
   }
   .btn:disabled {
     opacity: 0.45;

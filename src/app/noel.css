@@ -73,6 +73,10 @@ header:has(.garland) ~ main {
     padding-top: 2.6rem;
   }
 }
+/* La grande photo passe derrière la guirlande. */
+header:has(.garland) ~ main:has(.hero) {
+  padding-top: 0;
+}
 
 /* Sapin */
 .tree {
@@ -104,42 +108,10 @@ header:has(.garland) ~ main {
   }
 }
 
-/* Décor du haut : les plans suivent la souris et le défilement */
-.night {
-  background: linear-gradient(#0b1433, #16265a 62%, #2c3f80);
-}
-.layer {
-  transform: translate3d(calc(var(--mx, 0) * var(--d) * 1px), calc(var(--my, 0) * var(--d) * 0.35px), 0);
-  transition: transform 0.5s var(--ease-out-soft);
-}
-.moon {
-  position: absolute;
-  right: 5%;
-  top: 13%;
-  width: clamp(48px, 8%, 88px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 38% 34%, #fffbe6, #ffe6a3 70%);
-  box-shadow: 0 0 70px 18px rgb(255 226 150 / 0.32);
-}
-@keyframes sink {
-  to {
-    translate: 0 calc((30 - var(--d)) * 1.6px);
-  }
-}
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .night .layer {
-      animation: sink linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 600px;
-    }
-  }
-}
-
 /* Catégories accrochées comme des boules de Noël */
 .ornament {
   position: relative;
+  rotate: calc(var(--sway, 0) * var(--k, 1) * 1deg);
   padding-top: var(--cord);
   transform-origin: 50% 0;
 }

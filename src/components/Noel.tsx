@@ -221,11 +221,11 @@ function Snow({ density = 1, className = "" }: { density?: number; className?: s
 
 const LIGHTS = [[38, 17], [60, 25], [45, 33], [68, 37], [30, 41], [53, 45], [41, 54], [72, 52], [24, 60], [60, 63], [47, 70], [80, 68], [17, 74], [35, 79], [66, 79], [88, 77]];
 
-function Tree({ className = "", lights, style, big }: { className?: string; lights?: boolean; style?: Vars; big?: boolean }) {
+function Tree({ className = "", lights, style }: { className?: string; lights?: boolean; style?: Vars }) {
   return (
     <span className={`tree ${className}`} style={style} aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/noel/sapin.webp" srcSet="/noel/sapin-s.webp 260w, /noel/sapin.webp 593w" sizes={big ? "(max-width: 639px) 120px, 300px" : "130px"} alt="" width={593} height={760} className="h-full w-full max-w-none" />
+      <img src="/noel/sapin.webp" srcSet="/noel/sapin-s.webp 260w, /noel/sapin.webp 593w" sizes="130px" alt="" width={593} height={760} className="h-full w-full max-w-none" />
       {lights && (
         <>
           <i className="star-glow" />
@@ -249,49 +249,6 @@ function Gift({ n, className = "relative" }: { n: number; className?: string }) 
   );
 }
 
-/* ---------- Le décor du haut de l'accueil ---------- */
-
-const BULBS = [[-50, -73], [-36, -88], [-20, -104], [-6, -116], [10, -118], [26, -108], [39, -92], [52, -76], [-28, -70], [-11, -78], [8, -80], [26, -74], [-14, -50], [12, -44], [-12, -28], [13, -18]];
-
-function Baobab({ x, s }: { x: number; s: number }) {
-  return (
-    <g transform={`translate(${x} 152) scale(${s})`}>
-      <path d="M-19 4c5-22 4-44-2-60-9-6-22-6-32-16 12 3 20 2 28 5-5-9-14-13-19-25 9 8 17 10 24 20 0-13-4-20-1-33 4 10 5 20 8 31 4-12 3-22 10-34 0 14-2 24-2 35 7-9 13-17 23-23-5 11-12 17-15 27 9-4 17-3 29-8-9 11-21 13-29 20-7 17-8 40-3 61Z" fill="#101a3f" />
-      {BULBS.map(([a, b], i) => (
-        <circle key={i} cx={a} cy={b} r="3.1" fill={COLORS[i % 5]} opacity={i % 3 ? 0.95 : 0.5} />
-      ))}
-    </g>
-  );
-}
-
-const Windows = ({ x, y, cols, rows }: { x: number; y: number; cols: number; rows: number }) =>
-  Array.from({ length: cols * rows }, (_, i) =>
-    (i * 7 + x) % 5 < 3 ? <rect key={i} x={x + (i % cols) * 17} y={y + Math.floor(i / cols) * 19} width="9" height="11" rx="1.5" fill="#ffc861" opacity={(i * 3 + x) % 4 ? 0.9 : 0.5} /> : null,
-  );
-
-/** Le campus la nuit : immeubles allumés et baobabs en guirlandes. */
-function Campus() {
-  return (
-    <svg viewBox="0 0 1200 160" preserveAspectRatio="xMaxYMax slice" className="h-full w-full">
-      <path d="M0 120q150-40 320-8t330-18 300 6 250-14v84H0Z" fill="#1b2a60" />
-      <path d="M620 62h96v98h-96zM742 84h150v76H742zM1010 48h104v112h-104z" fill="#14204d" />
-      <path d="M616 62q52-9 104 0v5H616zM738 84q78-9 158 0v5H738zM1006 48q56-9 112 0v5h-112z" fill="#e9f0ff" />
-      <Windows x={632} y={78} cols={5} rows={4} />
-      <Windows x={756} y={100} cols={8} rows={2} />
-      <Windows x={1022} y={64} cols={5} rows={4} />
-      <Baobab x={560} s={0.95} />
-      <Baobab x={950} s={1.15} />
-      <Baobab x={150} s={0.6} />
-    </svg>
-  );
-}
-
-const Drift = ({ d, fill, className }: { d: string; fill: string; className: string }) => (
-  <svg viewBox="0 0 1200 100" preserveAspectRatio="none" className={`absolute bottom-[-2px] left-[-4%] w-[108%] ${className}`} aria-hidden="true">
-    <path d={d} fill={fill} />
-  </svg>
-);
-
 const STARS = Array.from({ length: 34 }, (_, i) => [(i * 37.7) % 100, (i * 23.3) % 58, 1 + ((i * 5) % 3) * 0.6]);
 const Stars = () =>
   [0, 1].map((n) => (
@@ -300,61 +257,15 @@ const Stars = () =>
     </svg>
   ));
 
-/** `narrow` : le bandeau partage la ligne avec « Bientôt fini », le décor laisse la place au titre. */
-export function HeroScene({ narrow }: { narrow: boolean }) {
-  return (
-    <div aria-hidden="true" className="absolute inset-0">
-      <div className="layer absolute inset-0" style={{ "--d": -6 } as Vars}>
-        <Stars />
-        <i className="moon" />
-      </div>
-      <div className={`layer absolute bottom-[14%] left-[-3%] h-[30%] w-[106%] ${narrow ? "" : "lg:h-[44%]"}`} style={{ "--d": -11 } as Vars}>
-        <Campus />
-      </div>
-      <div className="layer absolute inset-0" style={{ "--d": 9 } as Vars}>
-        <Drift className="h-[26%]" fill="#b9cdf2" d="M0 46q180-44 400-12t420-8 380 2v72H0Z" />
-        <Tree className="bottom-[14%] right-[1%] h-[30%] sm:h-[36%]" />
-      </div>
-      <Tree big lights className={`layer bottom-[8%] right-[38%] h-[31%] sm:right-[29%] sm:h-[58%] ${narrow ? "" : "lg:right-[27%] lg:h-[80%]"}`} style={{ "--d": 14 } as Vars} />
-      <div className="layer absolute inset-0" style={{ "--d": 20 } as Vars}>
-        <Drift className="h-[19%]" fill="#f7faff" d="M0 34q210 30 430 2t410 6 360-14v72H0Z" />
-      </div>
-    </div>
-  );
-}
-
-/** Devant Jaay : les cadeaux posés dans la neige, et la neige qui tombe. */
-export function HeroFront() {
-  return (
-    <>
-      <div aria-hidden="true" className="layer pointer-events-none absolute inset-0 z-[5]" style={{ "--d": 26 } as Vars}>
-        <Gift n={1} className="absolute bottom-[3%] right-[40%] w-[8.5%] -rotate-3 max-sm:hidden" />
-        <Gift n={3} className="absolute bottom-[1.5%] right-[34%] w-[6.5%] rotate-2 max-sm:hidden" />
-        <Gift n={4} className="absolute bottom-[2%] right-[2%] w-[8%] min-w-9 rotate-3" />
-      </div>
-      <Snow className="z-[6]" />
-      <CalmButton />
-    </>
-  );
-}
-
 /** Combien de jours avant Noël : une vraie date, pas un faux compte à rebours. */
 export function NoelSign() {
   const d = new Date(useStore().at);
   const left = d.getUTCMonth() === 11 ? 25 - d.getUTCDate() : -7;
   return (
-    <p className="display mb-3 text-lg text-[#ffc861] sm:text-2xl">
+    <p className="display text-lg text-[#ffd56b] sm:text-2xl">
       {left > 1 ? `Noël dans ${left} jours` : left === 1 ? "Noël, c'est demain" : left === 0 ? "Joyeux Noël" : "Bonne année, l'ESP"}
     </p>
   );
-}
-
-/** Le bandeau suit la souris : chaque plan bouge un peu différemment. */
-export function parallax(e: React.PointerEvent<HTMLElement>) {
-  if (e.pointerType === "touch") return;
-  const b = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty("--mx", (((e.clientX - b.left) / b.width) * 2 - 1).toFixed(3));
-  e.currentTarget.style.setProperty("--my", (((e.clientY - b.top) / b.height) * 2 - 1).toFixed(3));
 }
 
 /* ---------- Quatre cadeaux à ouvrir ---------- */
@@ -525,6 +436,7 @@ export function CarRoad() {
         <Car />
       </div>
       <Snow density={0.7} />
+      <CalmButton />
     </section>
   );
 }

@@ -27,7 +27,7 @@ export function Carousel({ children, className = "" }: { children: React.ReactNo
 
   return (
     <div className="relative">
-      <div ref={ref} className={`no-scrollbar snap-x snap-mandatory scroll-px-3 overflow-x-auto ${className}`}>
+      <div ref={ref} data-rail className={`no-scrollbar snap-x snap-mandatory scroll-px-3 overflow-x-auto ${className}`}>
         {children}
       </div>
       <button

@@ -13,7 +13,7 @@ import { SearchBar } from "./SearchBar";
 function Badge({ n }: { n: number }) {
   if (!n) return null;
   return (
-    <span className="absolute -right-2 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-madd px-1 text-[11px] font-bold leading-none text-navy">
+    <span key={n} className="count absolute -right-2 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-madd px-1 text-[11px] font-bold leading-none text-navy">
       {n > 9 ? "9+" : n}
     </span>
   );
@@ -68,7 +68,7 @@ function Bar({ path, q }: { path: string; q: { get(name: string): string | null 
         </div>
         <nav aria-label="Mon espace" className="ml-auto flex items-center gap-5 text-xs md:ml-0">
           {icons.map(({ href, label, icon: Icon, n }) => (
-            <Link key={href} href={href} className={`flex-col items-center gap-0.5 hover:text-madd-dark ${icon(href)} ${path.startsWith(href) ? "font-semibold" : ""}`}>
+            <Link key={href} href={href} className={`tilt flex-col items-center gap-0.5 hover:text-madd-dark ${icon(href)} ${path.startsWith(href) ? "font-semibold" : ""}`}>
               <span className="relative">
                 <Icon size={22} strokeWidth={1.8} />
                 <Badge n={n} />
@@ -111,7 +111,7 @@ export function BottomNav() {
     <nav aria-label="Navigation" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-white pb-[env(safe-area-inset-bottom)] sm:hidden">
       {items.map(({ href, label, icon: Icon, on, n }) => (
         <Link key={href} href={href} aria-current={on ? "page" : undefined} className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] ${on ? "font-semibold text-ink" : "text-ink-soft"}`}>
-          <span className="relative">
+          <span className={`relative ${on ? "tab-on" : ""}`}>
             <Icon size={22} strokeWidth={on ? 2.3 : 1.8} className={on ? "text-madd" : ""} />
             <Badge n={n} />
           </span>
