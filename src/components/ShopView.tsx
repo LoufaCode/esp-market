@@ -27,7 +27,7 @@ export function ShopView() {
       </div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
         <div className="flex flex-1 items-end gap-4">
-          <span className="relative -mt-9 ml-3 shrink-0 rounded-[14px] border-4 border-white bg-white">
+          <span className="relative -mt-9 ml-3 shrink-0 rounded-[14px] border-4 border-paper bg-paper">
             <ShopLogo vendor={v} size={84} />
           </span>
           <div className="min-w-0 pt-3">

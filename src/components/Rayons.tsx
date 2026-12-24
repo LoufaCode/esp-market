@@ -93,12 +93,12 @@ export function Rayons({ noel }: { noel: boolean }) {
   return (
     <section ref={box} className={noel ? "" : "mt-8"}>
       <h2 className="sr-only">Catégories</h2>
-      <Carousel className="-mx-4 flex gap-3 px-4 pb-4 sm:-mx-2 sm:gap-5 sm:px-2">
+      <Carousel className="-mx-4 flex gap-3 px-4 pb-4 sm:-mx-2 sm:gap-5 sm:px-2 2xl:gap-9">
         {CATEGORIES.map((c, i) => (
           <Link
             key={c.id}
             href={`/recherche?cat=${c.id}`}
-            className={`group w-[6.2rem] shrink-0 snap-start text-center text-[15px] font-medium sm:w-[10.5rem] sm:text-lg ${noel ? "ornament" : ""}`}
+            className={`group w-[6.2rem] shrink-0 snap-start text-center text-[15px] font-medium sm:w-[10.5rem] sm:text-lg xl:w-auto xl:min-w-0 xl:flex-1 xl:text-xl ${noel ? "ornament" : ""}`}
             style={{ "--cord": `${[28, 48, 36, 56, 32][i % 5]}px`, "--k": 0.7 + ((i * 7) % 5) * 0.15 } as React.CSSProperties}
           >
             <span className={noel ? "ball" : undefined}>
@@ -108,7 +108,7 @@ export function Rayons({ noel }: { noel: boolean }) {
           </Link>
         ))}
       </Carousel>
-      <div className="bulbs" aria-hidden="true">
+      <div className="bulbs xl:!hidden" aria-hidden="true">
         {CATEGORIES.map((c, i) => (
           <i key={c.id} data-on={(i >= view[0] && i < view[1]) || undefined} style={{ "--c": noel ? COLORS[i % 5] : "var(--color-madd)" } as React.CSSProperties} />
         ))}

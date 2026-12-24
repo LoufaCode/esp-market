@@ -14,7 +14,7 @@ export function SearchBar({ initial = "" }: { initial?: string }) {
         e.preventDefault();
         if (q.trim()) router.push(`/recherche?q=${encodeURIComponent(q.trim())}`);
       }}
-      className="flex h-11 w-full overflow-hidden rounded-[10px] bg-page ring-navy focus-within:ring-2"
+      className="flex h-11 w-full overflow-hidden rounded-[10px] bg-page ring-select focus-within:ring-2"
     >
       <input
         value={q}

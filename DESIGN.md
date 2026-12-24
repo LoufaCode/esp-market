@@ -112,3 +112,9 @@ S'il n'a rien à dire sur un écran, il n'y est pas.
 - **Grand sourire quand on arrive ou qu'on réussit** (accueil, connexion, commande envoyée, boutique ouverte). **Sourire léger et calme quand il y a de l'argent ou un problème** (commande, signalement, règles). Un grand sourire paraît plus chaleureux mais moins compétent (Wang et al., Journal of Consumer Research, 2017).
 - **Il aide, il ne pousse pas.** Il apparaît quand la personne attend, cherche, ou vient de finir. Jamais pour presser, culpabiliser ou cacher un « non ». Pas de faux compte à rebours, pas de fausse rareté.
 - **Une fois par écran.** Trop vu, un élément finit par lasser (Montoya et al., Psychological Bulletin, 2017).
+
+## Largeur et mode nuit (24/12/2026)
+- Le site va presque d'un bord à l'autre : `--side` (marge, 16 px sur téléphone, 24 px sur PC) et `--page` (largeur maximale) dans `globals.css`. Seuls les textes longs et les formulaires restent étroits.
+- Mode nuit : `src/lib/theme.ts` (nuit si l'appareil est en sombre, ou de 19 h à 7 h ; le bouton Jour / Nuit du menu a le dernier mot) et `src/app/nuit.css`. Fonds : `bg-paper` / `bg-page`, jamais `bg-white`. Bordure de ce qui est choisi : `border-select`. Grands aplats : `tone-yellow` / `tone-peach`. `text-navy` seulement sur une couleur vive.
+- Photo d'accueil : une version jour et une version nuit, avec bonnets pendant Noël (`isNoel`). Cadrages : `design/accueil/cadrages-variantes.py`.
+- Film (`Film.tsx`) : le lecteur vertical au milieu de quatre moments ; toucher un moment lance la vidéo à cet endroit.

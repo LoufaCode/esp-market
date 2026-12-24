@@ -43,7 +43,7 @@ export default function Help() {
               </li>
             ))}
             <li>
-              <div className="flex h-80 items-end justify-end overflow-hidden rounded-[18px] bg-[#ffe3cf]">
+              <div className="flex h-80 items-end justify-end overflow-hidden rounded-[18px] tone-peach">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/marque/remise.webp" alt="Jaay remet un sac ESP Market à un étudiant" width={1160} height={905} className="w-full" />
               </div>

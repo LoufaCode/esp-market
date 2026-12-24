@@ -49,7 +49,7 @@ function Box() {
         <fieldset className="grid grid-cols-3 gap-2">
           <legend className="sr-only">Type d&apos;avis</legend>
           {(Object.keys(FEEDBACK) as FeedbackKind[]).map((k) => (
-            <label key={k} className={`cursor-pointer rounded-[10px] border-2 px-2 py-3 text-center text-sm font-semibold focus-within:outline-2 ${kind === k ? "border-navy bg-page" : "border-line"}`}>
+            <label key={k} className={`cursor-pointer rounded-[10px] border-2 px-2 py-3 text-center text-sm font-semibold focus-within:outline-2 ${kind === k ? "border-select bg-page" : "border-line"}`}>
               <input type="radio" name="kind" className="sr-only" checked={kind === k} onChange={() => setKind(k)} />
               {FEEDBACK[k].label}
             </label>

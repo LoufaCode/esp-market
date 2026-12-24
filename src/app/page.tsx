@@ -39,10 +39,10 @@ export default function Home() {
   const soon = live
     .filter((p) => p.until || (p.stock !== null && p.stock <= 5))
     .sort((a, b) => (a.until ?? "99").localeCompare(b.until ?? "99"));
-  const hurry = take(soon, 5, 3);
+  const hurry = take(soon, 10, 3);
   const promos = take(live.filter((p) => discount(p) > 0).sort((a, b) => discount(b) - discount(a)), 10, 3);
   const gifts = noel ? take(mix(live.filter((p) => ["mode", "chaussures", "beaute", "maison", "tech"].includes(p.category)), s.vendors, s.at), 4, 4) : [];
-  const top = take(live.filter((p) => p.orders >= 3).sort((a, b) => b.orders - a.orders), 5, 3);
+  const top = take(live.filter((p) => p.orders >= 3).sort((a, b) => b.orders - a.orders), 10, 3);
   const cheap = take(live.filter((p) => p.price <= 500).sort((a, b) => a.price - b.price), 10, 4);
   const feed = mix(live.filter((p) => !shown.has(p.id)), s.vendors, s.at);
 
@@ -107,7 +107,7 @@ function Feed({ items, title }: { items: Product[]; title: string }) {
   return (
     <section className="mt-12">
       <h2 className="title mb-4">{title}</h2>
-      <div className="rise-row grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-5">
+      <div className="rise-row grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
         {items.slice(0, n).map((p) => (
           <ProductCard key={p.id} product={p} />
         ))}

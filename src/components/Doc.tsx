@@ -11,7 +11,7 @@ const PAGES = [
   ["/credits", "Crédits photos"],
 ] as const;
 
-const TONES = { yellow: "bg-[#ffc21a] text-navy", peach: "bg-[#ffe3cf] text-navy", navy: "bg-navy text-white", orange: "bg-madd text-navy" };
+const TONES = { yellow: "tone-yellow", peach: "tone-peach", navy: "bg-navy text-white", orange: "bg-madd text-navy" };
 
 type Props = { href: string; title: string; lead: string; pose: JaayPose; tone: keyof typeof TONES; dated?: boolean; top?: React.ReactNode; children?: React.ReactNode };
 

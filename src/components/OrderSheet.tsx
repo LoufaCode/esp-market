@@ -121,7 +121,7 @@ function Sheet({ start, vendor: v, products, user }: { start: Ordering; vendor: 
         if (r) setSent(r.data);
       }}
     >
-      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-white px-5 py-3.5">
+      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-paper px-5 py-3.5">
         <div>
           <h2 className="text-lg font-bold leading-tight">Ta commande</h2>
           <p className="text-sm text-ink-soft">{v.shopName}</p>
@@ -156,7 +156,7 @@ function Sheet({ start, vendor: v, products, user }: { start: Ordering; vendor: 
                 { on: true, title: "On me l'apporte", sub: d.fee ? `+ ${formatPrice(d.fee)}` : "Sans frais" },
                 { on: false, title: "Je passe la prendre", sub: "Sans frais" },
               ].map((x) => (
-                <label key={x.title} className={`cursor-pointer rounded-[10px] border-2 p-3 text-sm focus-within:outline-2 ${brought === x.on ? "border-navy bg-page" : "border-line"}`}>
+                <label key={x.title} className={`cursor-pointer rounded-[10px] border-2 p-3 text-sm focus-within:outline-2 ${brought === x.on ? "border-select bg-page" : "border-line"}`}>
                   <input type="radio" name="reception" className="sr-only" checked={brought === x.on} onChange={() => setPlace(x.on ? (place ?? d.places[0]) : null)} />
                   <span className="block font-semibold">{x.title}</span>
                   <span className="text-ink-soft">{x.sub}</span>
@@ -199,7 +199,7 @@ function Sheet({ start, vendor: v, products, user }: { start: Ordering; vendor: 
         </div>
       </div>
 
-      <div className="sticky bottom-0 border-t border-line bg-white px-5 py-4">
+      <div className="sticky bottom-0 border-t border-line bg-paper px-5 py-4">
         <div className="mb-3 flex items-baseline justify-between">
           <span className="text-sm text-ink-soft">À payer en main propre{brought && d.fee ? `, dont ${formatPrice(d.fee)} pour l'apporter` : ""}</span>
           <span className="shrink-0 text-xl font-bold">{quote && "dès "}
@@ -254,7 +254,7 @@ function Line({ p, qty, change }: { p: Product; qty: Record<string, number>; cha
                 type="button"
                 key={x}
                 aria-pressed={option === x}
-                className={`rounded-lg border-2 px-3 py-1.5 text-sm font-medium ${option === x ? "border-navy bg-page" : "border-line"}`}
+                className={`rounded-lg border-2 px-3 py-1.5 text-sm font-medium ${option === x ? "border-select bg-page" : "border-line"}`}
                 onClick={() => {
                   // Changer d'avis déplace la quantité sur le nouveau choix.
                   if (option) change(p, option, -n);

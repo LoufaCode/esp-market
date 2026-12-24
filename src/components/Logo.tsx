@@ -22,7 +22,7 @@ export function Logo({ size = 34, light = false }: { size?: number; light?: bool
     <span className="inline-flex items-center gap-1.5">
       <LogoMark size={size} />
       <span className="text-[1.45rem] font-semibold leading-none tracking-tight" style={{ fontFamily: "var(--font-logo)" }}>
-        <span className={light ? "text-white" : "text-navy"}>ESP</span>
+        <span className={light ? "text-white" : "text-[var(--logo)]"}>ESP</span>
         <span className="ml-px text-madd">market</span>
       </span>
     </span>

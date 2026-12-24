@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./noel.css";
 @import "./accueil.css";
+@import "./nuit.css";
 
 /* ESP Market. Fond blanc, photos sur gris clair, orange pour agir, bleu nuit pour le texte. Règles : DESIGN.md */
 @theme {
@@ -17,12 +18,25 @@
   --color-ok: #0b7a3f;
   --color-bad: #c4203a;
   --color-wa: #0f7f43;
+  /* Contour de ce qui est choisi : bleu nuit le jour, bleu clair la nuit. */
+  --color-select: #0f1a3c;
 
   --font-sans: var(--police-texte), system-ui, sans-serif;
   --font-logo: var(--police-titre), ui-rounded, sans-serif;
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Le site va presque d'un bord à l'autre : --side est la marge, --page la largeur maximale. */
+:root {
+  --page: 122rem;
+  --side: 1rem;
+  --logo: var(--color-navy);
+}
+@media (min-width: 1024px) {
+  :root {
+    --side: 1.5rem;
+  }
+}
 html,
 body {
   background: var(--color-paper);
@@ -37,7 +51,7 @@ h3 {
   text-wrap: balance;
 }
 :focus-visible {
-  outline: 2.5px solid var(--color-navy);
+  outline: 2.5px solid var(--color-select);
   outline-offset: 2px;
 }
 
@@ -45,8 +59,8 @@ h3 {
   .wrap {
     margin-inline: auto;
     width: 100%;
-    max-width: 78rem;
-    padding-inline: 1rem;
+    max-width: var(--page);
+    padding-inline: var(--side);
   }
   /* Les grands titres parlent avec la police du logo. */
   .display {
@@ -88,12 +102,12 @@ h3 {
     color: var(--color-navy);
   }
   .band-more:hover {
-    background: var(--color-page);
+    background: #e6e9f1;
   }
   .panel {
     border: 1px solid var(--color-line);
     border-radius: 14px;
-    background: white;
+    background: var(--color-paper);
   }
   .more {
     font-size: 0.875rem;
@@ -133,7 +147,7 @@ h3 {
   /* Les deux boutons pleins ont une tranche : ils se soulèvent, puis s'enfoncent sous le doigt. */
   .btn-madd,
   .btn-navy {
-    --edge: var(--color-madd-dark);
+    --edge: #b83d00;
     box-shadow: 0 3px 0 var(--edge);
   }
   .btn-navy {
@@ -190,7 +204,7 @@ h3 {
     background: var(--color-navy-2);
   }
   .btn-ghost {
-    background: white;
+    background: var(--color-paper);
     box-shadow: inset 0 0 0 1.5px var(--color-line);
   }
   .btn-ghost:hover {
@@ -200,14 +214,14 @@ h3 {
   .field {
     width: 100%;
     border-radius: 10px;
-    background: white;
+    background: var(--color-paper);
     padding: 0.65rem 0.85rem;
     outline: none;
     border: 1.5px solid var(--color-line);
   }
   .field:focus,
   .field:focus-within {
-    border-color: var(--color-navy);
+    border-color: var(--color-select);
   }
 
   /* Feuille à imprimer (affiche, autocollants). */
@@ -304,7 +318,7 @@ h3 {
   border: 9px solid var(--color-navy);
   border-bottom: 0;
   border-radius: 42px 42px 0 0;
-  background: white;
+  background: var(--color-paper);
   color: var(--color-ink);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -346,7 +360,7 @@ h3 {
   max-height: 92dvh;
   overflow-y: auto;
   border-radius: 18px 18px 0 0;
-  background: white;
+  background: var(--color-paper);
   color: var(--color-ink);
   animation: sheet-up 0.32s var(--ease-out-soft);
 }

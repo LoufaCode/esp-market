@@ -50,7 +50,7 @@ export function ProductView() {
         </Link>
       </nav>
 
-      <div className="mt-3 grid gap-6 md:grid-cols-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-12">
+      <div className="mt-3 grid gap-6 md:grid-cols-2 lg:grid-cols-[minmax(0,600px)_minmax(0,46rem)] lg:gap-12">
         <Gallery key={p.id} product={p} live={live} />
         <div className="min-w-0">
           <h1 className="text-2xl font-bold leading-tight sm:text-4xl">{p.name}</h1>
@@ -123,7 +123,7 @@ export function ProductView() {
       <Row title="Du même genre" items={s.products.filter((x) => x.category === p.category && x.vendorId !== v.id)} />
       <Reviews vendor={v} />
 
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t border-line bg-white px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t border-line bg-paper px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:hidden">
         <Price value={p.price} className="text-xl" />
         <div className="flex-1">
           <MainAction product={p} live={live} />
@@ -201,7 +201,7 @@ function Gallery({ product: p, live }: { product: Product; live: boolean }) {
       {p.images.length > 1 && (
         <div className="mt-3 flex gap-2">
           {p.images.map((src, k) => (
-            <button key={src} onClick={() => setI(k)} aria-label={`Photo ${k + 1}`} aria-pressed={k === i} className={`rounded-xl border-2 p-0.5 ${k === i ? "border-navy" : "border-transparent"}`}>
+            <button key={src} onClick={() => setI(k)} aria-label={`Photo ${k + 1}`} aria-pressed={k === i} className={`rounded-xl border-2 p-0.5 ${k === i ? "border-select" : "border-transparent"}`}>
               <ProductImage src={src} className="h-16 w-16 rounded-lg" />
             </button>
           ))}

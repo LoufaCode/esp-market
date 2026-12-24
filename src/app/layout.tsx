@@ -7,6 +7,7 @@ import { Footer } from "@/components/Footer";
 import { OrderSheet } from "@/components/OrderSheet";
 import { StoreProvider, Track } from "@/components/StoreProvider";
 import { Toasts } from "@/components/Toasts";
+import { THEME_SCRIPT } from "@/lib/theme";
 import { getCatalog } from "@/lib/server-catalog";
 
 // Servies et préchargées par nous, avec une police de secours aux mêmes dimensions : le texte ne bouge pas quand elles arrivent.
@@ -25,8 +26,9 @@ export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`h-full antialiased ${texte.variable} ${titre.variable}`}>
+    <html lang="fr" suppressHydrationWarning className={`h-full antialiased ${texte.variable} ${titre.variable}`}>
       <body className="flex min-h-full flex-col">
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <StoreProvider catalog={await getCatalog()}>
           <Suspense fallback={<HeaderShell />}>
             <Header />

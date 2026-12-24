@@ -103,7 +103,7 @@ export function ProductForm({ product }: { product?: Product }) {
           {pics.map((p, i) => (
             <div key={p.src} className={`relative ${i === 0 ? "col-span-2" : ""}`}>
               <ProductImage src={p.src} className="aspect-square rounded-xl" />
-              <button type="button" aria-label="Retirer la photo" onClick={() => setPics((x) => x.filter((_, k) => k !== i))} className="absolute right-2 top-2 rounded-lg bg-white p-1.5">
+              <button type="button" aria-label="Retirer la photo" onClick={() => setPics((x) => x.filter((_, k) => k !== i))} className="absolute right-2 top-2 rounded-lg bg-paper p-1.5">
                 <X size={16} />
               </button>
             </div>

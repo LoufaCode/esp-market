@@ -83,13 +83,13 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
             // eslint-disable-next-line @next/next/no-img-element
             <img src={imageUrl(d.cover)} alt="" className="h-full w-full object-cover" />
           )}
-          <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-semibold">
+          <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-lg bg-paper px-3 py-1.5 text-sm font-semibold">
             <ImagePlus size={16} /> {d.cover ? "Changer la couverture" : "Photo de couverture"}
           </span>
           <input type="file" accept="image/*" className="sr-only" onChange={pick("cover")} />
         </label>
         <div className="flex items-end gap-3 px-3">
-          <label className="relative -mt-8 shrink-0 cursor-pointer rounded-[14px] border-4 border-white bg-white focus-within:outline-2">
+          <label className="relative -mt-8 shrink-0 cursor-pointer rounded-[14px] border-4 border-paper bg-paper focus-within:outline-2">
             <ShopLogo vendor={{ shopName: d.shopName || "Ma boutique", color: d.color, logo: d.logo }} size={76} />
             <span className="absolute -bottom-1.5 -right-1.5 grid h-7 w-7 place-items-center rounded-lg bg-navy text-white">
               <ImagePlus size={15} />

@@ -172,7 +172,7 @@ function Room({ id }: { id: string }) {
   const seen = c.messages.findLast((m) => m.mine && m.id <= c.seen)?.id;
   return (
     <section className="flex min-h-[calc(100dvh-4rem)] flex-col" aria-label={`Discussion avec ${c.name}`}>
-      <header className="sticky top-[3.9rem] z-10 flex items-center gap-3 border-b border-line bg-white py-3">
+      <header className="sticky top-[3.9rem] z-10 flex items-center gap-3 border-b border-line bg-paper py-3">
         <Link href="/messages" aria-label="Tous mes messages" className="-ml-2 p-2 lg:hidden">
           <ArrowLeft size={22} />
         </Link>
@@ -219,7 +219,7 @@ function Bubble({ m, close }: { m: Message; close: boolean }) {
     <div className={`flex ${m.mine ? "justify-end" : ""} ${close ? "mt-1" : "mt-3"}`}>
       <div className={`max-w-[80%] rounded-[18px] px-3.5 py-2 sm:max-w-[65%] ${m.mine ? "rounded-br-md bg-navy text-white" : "rounded-bl-md bg-page"}`}>
         {p && (
-          <Link href={`/p/${p.id}`} className={`mb-2 flex items-center gap-2.5 rounded-xl p-1.5 text-sm ${m.mine ? "bg-white/12" : "bg-white"}`}>
+          <Link href={`/p/${p.id}`} className={`mb-2 flex items-center gap-2.5 rounded-xl p-1.5 text-sm ${m.mine ? "bg-white/12" : "bg-paper"}`}>
             <ProductImage src={p.images[0]} className="h-11 w-11 shrink-0 rounded-lg" />
             <span className="min-w-0">
               <span className="block truncate font-semibold">{p.name}</span>
@@ -283,7 +283,7 @@ function Composer({ id, userId, onSent }: { id: string; userId: string; onSent: 
   };
   return (
     <form
-      className="sticky bottom-0 border-t border-line bg-white pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3"
+      className="sticky bottom-0 border-t border-line bg-paper pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3"
       onSubmit={(e) => {
         e.preventDefault();
         void send();

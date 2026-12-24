@@ -45,7 +45,7 @@ export default function Rules() {
                 ))}
               </ul>
             </div>
-            <div className="overflow-hidden rounded-[18px] bg-[#ffc21a] text-navy">
+            <div className="overflow-hidden rounded-[18px] tone-yellow">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/aide/cuisine.webp" alt="Un plateau de fatayas" width={1000} height={420} loading="lazy" className="h-44 w-full object-cover sm:h-52" />
               <div className="p-6 sm:p-9">

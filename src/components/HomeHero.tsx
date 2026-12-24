@@ -26,16 +26,22 @@ export function HomeHero({ live }: { live: Product[] }) {
   const now = moment(new Date(s.at).getUTCHours());
   // Rien à vendre dans le rayon du moment : on ne promet pas, on montre ce qu'il y a.
   const food = live.some((p) => p.category === now.cat);
+  const noel = isNoel(s.at); // bonnets rouges pour tout le monde, jusqu'à la fin des fêtes
   const empty = s.ready && !live.length;
 
   return (
     <section className="hero">
       <div className="hero-scene">
-        <picture>
-          <source media="(max-width: 767px)" srcSet="/marque/accueil-tel.webp" width={900} height={1404} />
-          { }
-          <img src="/marque/accueil.webp" srcSet="/marque/accueil-m.webp 1440w, /marque/accueil.webp 2200w" sizes="100vw" alt="Sur le terrain de basket de l'ESP, Jaay le kangourou donne la main à une vendeuse et à un acheteur" width={2200} height={1116} fetchPriority="high" className="h-full w-full object-cover" />
-        </picture>
+        {(["day", "night"] as const).map((x) => {
+          const f = `/marque/accueil${noel ? "-noel" : ""}${x === "night" ? "-nuit" : ""}`;
+          return (
+            // En différé, le navigateur ne télécharge que la photo visible (nuit.css).
+            <picture key={x}>
+              <source media="(max-width: 767px)" srcSet={`${f}-tel.webp`} width={900} height={1404} />
+              <img src={`${f}.webp`} srcSet={`${f}-m.webp 1440w, ${f}.webp 2200w`} sizes="100vw" alt="Sur le terrain de basket de l'ESP, Jaay le kangourou donne la main à une vendeuse et à un acheteur" width={2200} height={1116} loading="lazy" fetchPriority="high" className={`${x} h-full w-full object-cover`} />
+            </picture>
+          );
+        })}
         <button className="hero-jaay" aria-label="Faire parler Jaay" onClick={() => setSay((n) => n + 1)}>
           <span key={say} className="hero-say display" aria-live="polite" style={{ "--wait": say ? "0s" : "1.2s" } as React.CSSProperties}>
             {SAYS[say % SAYS.length]}
@@ -43,7 +49,7 @@ export function HomeHero({ live }: { live: Product[] }) {
         </button>
       </div>
       <div className="hero-text">
-        {isNoel(s.at) && <NoelSign />}
+        {noel && <NoelSign />}
         <h1 className="display">
           {["Tu cherches ?", "Quelqu'un", "le vend."].map((line, i) => (
             <span key={line} className="hero-line" style={{ "--i": i } as React.CSSProperties}>

@@ -69,7 +69,7 @@ function Results() {
               On me l&apos;apporte
             </label>
           )}
-          <select aria-label="Trier" className="rounded-lg border border-line bg-white px-2 py-1.5" value={sort} onChange={(e) => set("tri", e.target.value)}>
+          <select aria-label="Trier" className="rounded-lg border border-line bg-paper px-2 py-1.5" value={sort} onChange={(e) => set("tri", e.target.value)}>
             {Object.entries(SORTS).map(([k, l]) => (
               <option key={k} value={k}>
                 {l}

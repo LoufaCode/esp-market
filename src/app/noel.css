@@ -220,7 +220,7 @@ header:has(.garland) ~ main:has(.hero) {
   width: 74%;
   padding: 8px;
   border-radius: 14px;
-  background: white;
+  background: var(--color-paper);
   box-shadow: 0 10px 30px rgb(15 26 60 / 0.2);
   opacity: 0;
   visibility: hidden;
@@ -384,7 +384,7 @@ header:has(.garland) ~ main:has(.hero) {
   height: clamp(110px, 17vw, 210px);
   margin-bottom: -1px;
   overflow: hidden;
-  background: white;
+  background: var(--color-paper);
 }
 
 [data-calme] :is(.glow, .sparks, .star-glow, .twinkle, .car-body) {

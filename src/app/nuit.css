@@ -1,0 +1,199 @@
+/* ---------- Mode nuit (src/lib/theme.ts) : les mêmes noms de couleurs, d'autres valeurs ---------- */
+
+.night-only {
+  display: none;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #0c1222;
+  --color-page: #18203a;
+  --color-line: #2c3656;
+  --color-ink: #eceff7;
+  --color-ink-soft: #a5aec6;
+  --color-madd-soft: #3b2317;
+  --color-madd-dark: #ff9a5c;
+  --color-ok: #4fcb8a;
+  --color-bad: #ff8092;
+  --color-select: #9db1f2;
+  --logo: #ffffff;
+}
+[data-theme="dark"] .day-only {
+  display: none;
+}
+[data-theme="dark"] .night-only {
+  display: flex;
+}
+
+/* Les blocs bleu nuit s'éclaircissent un peu, sinon ils se perdent dans la page. */
+[data-theme="dark"] :is(.bg-navy, .band-navy, .btn-navy) {
+  background-color: #1c2955;
+}
+[data-theme="dark"] .btn-navy:hover {
+  background-color: #2a3a74;
+}
+[data-theme="dark"] footer.bg-navy {
+  background-color: #0f1a3c;
+}
+[data-theme="dark"] .road-snow {
+  filter: brightness(0.78);
+}
+/* Ces fonds portent du texte blanc : ils gardent leur vert et leur rouge de jour. */
+[data-theme="dark"] :is(.bg-ok, .band-green) {
+  background-color: #0b7a3f;
+}
+[data-theme="dark"] .bg-bad {
+  background-color: #c4203a;
+}
+
+/* Les grands aplats clairs : en couleur le jour, en bleu la nuit. */
+.tone-yellow {
+  background: #ffc21a;
+  color: #0f1a3c;
+}
+.tone-peach {
+  background: #ffe3cf;
+  color: #0f1a3c;
+}
+[data-theme="dark"] :is(.tone-yellow, .tone-peach) {
+  background: #1c2955;
+  color: white;
+}
+[data-theme="dark"] :is(.tone-yellow, .tone-peach) :is(h1, h2) {
+  color: #ffc861;
+}
+[data-theme="dark"] :is(.tone-yellow, .tone-peach) :is(.bg-navy, .btn-navy) {
+  --edge: #a87600;
+  background-color: #ffc21a;
+  color: #0f1a3c;
+}
+[data-theme="dark"] .phone {
+  border-color: #060a16;
+}
+/* Les photos sur fond très clair baissent d'un cran. */
+[data-theme="dark"] :is(.goods img, .ornament .ball) {
+  filter: brightness(0.84);
+}
+
+/* Une affiche s'imprime toujours sur du papier blanc. */
+html .sheet-a4 {
+  --color-ink: #161a2b;
+  --color-ink-soft: #5c6377;
+  --color-page: #f4f5f7;
+  --color-line: #dfe2e8;
+  --logo: #0f1a3c;
+  color-scheme: light;
+}
+
+/* L'accueil a deux photos, une par moment de la journée. Celle qu'on ne voit pas n'est pas téléchargée. */
+.hero picture {
+  display: contents;
+}
+.hero .night,
+[data-theme="dark"] .hero .day {
+  display: none;
+}
+[data-theme="dark"] .hero .night {
+  display: block;
+}
+[data-theme="dark"] .hero {
+  background: #070d22;
+}
+
+/* ---------- Le film, au milieu de ses images ---------- */
+.film-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.6rem;
+  padding: 1.5rem 1.25rem 1.5rem;
+}
+.film-player {
+  order: -1;
+  grid-column: 1 / -1;
+  aspect-ratio: 9 / 16;
+  width: 100%;
+  max-width: 21rem;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 18px;
+  background: black;
+}
+.film-player :is(img, video),
+.film-moment img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.film-moment {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 9 / 14;
+  border-radius: 12px;
+}
+.film-moment img {
+  transition:
+    scale 0.7s var(--ease-out-soft),
+    filter 0.3s;
+}
+.film-label {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 2rem 0.5rem 0.5rem;
+  background: linear-gradient(transparent, rgb(6 10 26 / 0.85));
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: left;
+}
+.film-moment[data-on] {
+  outline: 3px solid var(--color-madd);
+  outline-offset: 2px;
+}
+@media (max-width: 767px) {
+  .film-label {
+    padding-inline: 0.3rem;
+    font-size: clamp(0.6rem, 2.7vw, 0.75rem);
+  }
+  .film-label svg {
+    display: none;
+  }
+}
+@media (min-width: 768px) {
+  .film-strip {
+    --h: clamp(24rem, 36vw, 41rem);
+    display: flex;
+    gap: 1rem;
+    height: calc(var(--h) + 4.5rem);
+    padding: 2rem 2.5rem 2.5rem;
+  }
+  .film-player {
+    order: 0;
+    flex: none;
+    width: auto;
+    max-width: none;
+    height: 100%;
+    margin: 0;
+  }
+  .film-moment {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 18px;
+    transition: flex-grow 0.5s var(--ease-out-soft);
+  }
+  .film-label {
+    padding: 4rem 1rem 1rem;
+    font-size: clamp(1rem, 1.25vw, 1.35rem);
+  }
+}
+@media (hover: hover) and (min-width: 768px) {
+  .film-moment:hover {
+    flex-grow: 1.45;
+  }
+  .film-moment:hover img {
+    scale: 1.05;
+  }
+}

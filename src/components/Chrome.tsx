@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ThemeButton } from "./ThemeButton";
 import { useSearchParams } from "next/navigation";
 import { Bell, Home, LayoutGrid, MessageCircle, Package, Store, User } from "lucide-react";
 import { CATEGORIES, isOpen } from "@/lib/catalog";
@@ -57,8 +58,8 @@ function Bar({ path, q }: { path: string; q: { get(name: string): string | null 
   const icon = (href: string) => (/^\/(messages|compte|connexion)/.test(href) ? "flex" : "hidden sm:flex");
   const tab = (on: boolean) => `shrink-0 border-b-2 py-2 ${on ? "border-madd font-semibold" : "border-transparent text-ink-soft hover:text-ink"}`;
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white">
-      <div className="wrap flex flex-wrap items-center gap-x-6 gap-y-2.5 pb-2 pt-3">
+    <header className="sticky top-0 z-40 border-b border-line bg-paper">
+      <div className="wrap flex flex-wrap items-center gap-x-3 sm:gap-x-6 gap-y-2.5 pb-2 pt-3">
         <Link href="/" aria-label="ESP Market, accueil" className="shrink-0">
           <Logo size={34} />
         </Link>
@@ -66,16 +67,17 @@ function Bar({ path, q }: { path: string; q: { get(name: string): string | null 
         <div className={`order-last w-full md:order-none md:block md:w-auto md:flex-1 ${path.startsWith("/messages/") ? "hidden" : ""}`}>
           <SearchBar key={q.get("q") ?? ""} initial={onSearch ? (q.get("q") ?? "") : ""} />
         </div>
-        <nav aria-label="Mon espace" className="ml-auto flex items-center gap-5 text-xs md:ml-0">
+        <nav aria-label="Mon espace" className="ml-auto flex items-center gap-3 text-xs sm:gap-5 md:ml-0">
           {icons.map(({ href, label, icon: Icon, n }) => (
             <Link key={href} href={href} className={`tilt flex-col items-center gap-0.5 hover:text-madd-dark ${icon(href)} ${path.startsWith(href) ? "font-semibold" : ""}`}>
               <span className="relative">
                 <Icon size={22} strokeWidth={1.8} />
                 <Badge n={n} />
               </span>
-              <span className="max-w-20 truncate">{label}</span>
+              <span className="max-w-16 truncate sm:max-w-20">{label}</span>
             </Link>
           ))}
+          <ThemeButton />
         </nav>
       </div>
       {!work && (
@@ -108,7 +110,7 @@ export function BottomNav() {
     { href: "/vendeur", label: "Vendre", icon: Store, on: path.startsWith("/vendeur"), n: c.toAnswer },
   ];
   return (
-    <nav aria-label="Navigation" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-white pb-[env(safe-area-inset-bottom)] sm:hidden">
+    <nav aria-label="Navigation" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] sm:hidden">
       {items.map(({ href, label, icon: Icon, on, n }) => (
         <Link key={href} href={href} aria-current={on ? "page" : undefined} className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] ${on ? "font-semibold text-ink" : "text-ink-soft"}`}>
           <span className={`relative ${on ? "tab-on" : ""}`}>

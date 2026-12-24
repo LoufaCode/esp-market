@@ -36,7 +36,7 @@ function Print({ shop: v }: { shop: MyShop }) {
         <p className="w-full text-sm text-ink-soft">Le QR code ouvre ta boutique. Colle-le sur tes sachets et là où tu vends.</p>
       </div>
       <div className="mt-5 overflow-x-auto">
-        <div className="sheet-a4 mx-auto bg-white text-ink">
+        <div className="sheet-a4 mx-auto bg-white text-navy">
           {kind === "affiche" ? (
             <div className="flex h-full flex-col items-center justify-between p-[14mm] text-center">
               <span style={{ zoom: 2.2 }}>
