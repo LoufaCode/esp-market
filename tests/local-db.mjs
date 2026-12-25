@@ -11,7 +11,7 @@ const SUPABASE = `
   grant usage on schema public, auth, storage to anon, authenticated;
   alter default privileges in schema public grant all on tables to anon, authenticated;
   alter default privileges in schema public grant execute on functions to anon, authenticated;
-  create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
+  create table auth.users (id uuid primary key, raw_user_meta_data jsonb, raw_app_meta_data jsonb default '{"provider":"google"}', email text);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
   create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
   create table storage.objects (id uuid default gen_random_uuid(), bucket_id text, name text, created_at timestamptz default now());
@@ -29,7 +29,7 @@ const SUPABASE = `
 export async function createDb(root = process.cwd()) {
   const db = new PGlite();
   await db.exec(SUPABASE);
-  for (const f of ["0001_base", "0002_fonctions", "0003_logo_et_regles", "0004_rayons", "0005_apporter_avis_chiffres", "0006_abus", "0007_video", "0008_messages"])
+  for (const f of ["0001_base", "0002_fonctions", "0003_logo_et_regles", "0004_rayons", "0005_apporter_avis_chiffres", "0006_abus", "0007_video", "0008_messages", "0009_securite"])
     await db.exec(readFileSync(join(root, "supabase", "migrations", `${f}.sql`), "utf8").replace("create extension if not exists pg_net;", ""));
   return db;
 }

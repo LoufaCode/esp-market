@@ -21,7 +21,7 @@ export function DayBars({ title, days, unit = "" }: { title: string; days: { day
     <figure className="panel min-w-0 p-4">
       <figcaption className="flex items-baseline justify-between gap-3">
         <span className="font-semibold">{title}</span>
-        <span className="shrink-0 text-right text-sm text-ink-soft">{shown ? date(shown.day, true) : "30 jours"}</span>
+        <span className="shrink-0 text-right text-sm text-ink-soft">{shown ? date(shown.day, true) : `${days.length} jours`}</span>
       </figcaption>
       <p className="text-2xl font-bold">
         {num(shown ? shown.value : total)}
@@ -44,7 +44,7 @@ export function DayBars({ title, days, unit = "" }: { title: string; days: { day
         </div>
         <span />
         <div className="mt-1 flex justify-between">
-          {[0, 10, 20, days.length - 1].map((i) => days[i] && <span key={i}>{date(days[i].day)}</span>)}
+          {[0, Math.round(days.length / 3), Math.round((days.length * 2) / 3), days.length - 1].map((i) => days[i] && <span key={i}>{date(days[i].day)}</span>)}
         </div>
       </div>
       <details className="mt-3 text-sm">
@@ -59,12 +59,37 @@ export function DayBars({ title, days, unit = "" }: { title: string; days: { day
             ))}
             {!total && (
               <tr>
-                <td>Rien sur ces 30 jours.</td>
+                <td>Rien sur ces {days.length} jours.</td>
               </tr>
             )}
           </tbody>
         </table>
       </details>
+    </figure>
+  );
+}
+
+/** À quelle heure on commande. La plus forte est en bleu nuit. */
+export function HourBars({ hours }: { hours: number[] }) {
+  const total = hours.reduce((n, x) => n + x, 0);
+  const top = Math.max(1, ...hours);
+  const best = hours.indexOf(Math.max(...hours));
+  return (
+    <figure className="panel min-w-0 p-4">
+      <figcaption className="font-semibold">Heures des commandes</figcaption>
+      <p className="mt-1 text-sm text-ink-soft">{total >= 5 ? `Surtout vers ${best} h : c'est le moment de publier dans les groupes.` : "Il faut au moins cinq commandes pour voir une habitude."}</p>
+      <div className="mt-3 flex h-28 items-end border-b border-ink-soft/50">
+        {hours.map((n, h) => (
+          <span key={h} className="flex h-full flex-1 items-end px-px" title={`${h} h : ${num(n)}`}>
+            <span className={`w-full rounded-t-[3px] ${h === best && total >= 5 ? "bg-select" : "bg-[#e85a0c]"}`} style={{ height: n ? `max(3px, ${(n / top) * 100}%)` : 0 }} />
+          </span>
+        ))}
+      </div>
+      <p className="mt-1 flex justify-between text-[11px] text-ink-soft" aria-hidden="true">
+        {["0 h", "6 h", "12 h", "18 h", "23 h"].map((t) => (
+          <span key={t}>{t}</span>
+        ))}
+      </p>
     </figure>
   );
 }

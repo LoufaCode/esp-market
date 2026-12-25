@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ImagePlus } from "lucide-react";
 import { UserError, imageUrl, removePhotos, uploadPhoto } from "@/lib/backend";
 import { SHOP_COLORS, formatPhone, inkOn } from "@/lib/catalog";
@@ -11,16 +11,16 @@ import type { Delivery, MyShop } from "@/lib/types";
 import { DeliveryFields } from "./DeliveryFields";
 import { ShopLogo } from "./ProductCard";
 
-export type ShopDraft = Pick<MyShop, "shopName" | "firstName" | "promo" | "bio" | "whatsapp" | "color" | "logo" | "cover"> & { delivery: Delivery | null };
-const EMPTY: ShopDraft = { shopName: "", firstName: "", promo: "", bio: "", whatsapp: "", color: SHOP_COLORS[0], logo: null, cover: null, delivery: null };
+export type ShopDraft = Pick<MyShop, "shopName" | "firstName" | "promo" | "bio" | "whatsapp" | "color" | "logo" | "cover"> & { fullName: string; delivery: Delivery | null };
+const EMPTY: ShopDraft = { shopName: "", firstName: "", fullName: "", promo: "", bio: "", whatsapp: "", color: SHOP_COLORS[0], logo: null, cover: null, delivery: null };
 
 /** Formulaire de boutique (création et modification) : on remplit, et la boutique se dessine au-dessus. */
 export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; submit: string; onSubmit: (d: ShopDraft & { terms: boolean }) => Promise<boolean> }) {
   const { user } = useStore();
   const [d, setD] = useState<ShopDraft>(() => {
     if (!initial) return EMPTY;
-    const { shopName, firstName, promo, bio, whatsapp, color, logo, cover, delivery } = initial;
-    return { shopName, firstName, promo, bio, whatsapp: formatPhone(whatsapp), color, logo, cover, delivery: delivery ?? null };
+    const { shopName, firstName, fullName, promo, bio, whatsapp, color, logo, cover, delivery } = initial;
+    return { shopName, firstName, fullName: fullName ?? "", promo, bio, whatsapp: formatPhone(whatsapp), color, logo, cover, delivery: delivery ?? null };
   });
   // Images choisies mais pas encore envoyées.
   const [files, setFiles] = useState<{ logo?: Blob; cover?: Blob }>({});
@@ -28,7 +28,24 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
   const [busy, setBusy] = useState(false);
   const up = (patch: Partial<ShopDraft>) => setD((x) => ({ ...x, ...patch }));
   const phone = d.whatsapp.replace(/\D/g, "");
-  const valid = d.shopName.trim() && d.firstName.trim() && phone.length >= 9 && terms && (!d.delivery || d.delivery.places.length > 0);
+  // Ce qui manque encore, dans l'ordre de la page : le bouton le dit au lieu de rester gris.
+  const missing = [
+    d.shopName.trim().length < 2 && { id: "b-shop", text: "le nom de la boutique" },
+    !d.firstName.trim() && { id: "b-first", text: "ton prénom" },
+    !/\S{2,}\s+\S{2,}/.test(d.fullName.trim()) && { id: "b-full", text: "ton prénom et ton nom de famille" },
+    d.promo.trim().length < 2 && { id: "b-promo", text: "ta classe" },
+    phone.length < 9 && { id: "b-phone", text: "ton numéro WhatsApp" },
+    !!d.delivery && !d.delivery.places.length && { id: "b-places", text: "un endroit où tu apportes" },
+    !terms && { id: "b-terms", text: "ton accord avec les règles" },
+  ].filter((x) => !!x);
+  const [tried, setTried] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
+  const showMissing = () => {
+    setTried(true);
+    const el = form.current?.querySelector<HTMLElement>(`#${missing[0].id}`);
+    el?.scrollIntoView({ block: "center", behavior: "smooth" });
+    (el?.matches("input") ? el : el?.querySelector<HTMLElement>("input:not([type=checkbox])"))?.focus({ preventScroll: true });
+  };
 
   const pick = (kind: "logo" | "cover") => async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -48,7 +65,8 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
   };
 
   const save = async () => {
-    if (!valid || busy || !user) return;
+    if (busy || !user) return;
+    if (missing.length) return showMissing();
     setBusy(true);
     const sent: string[] = [];
     let ok = false;
@@ -71,6 +89,8 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
 
   return (
     <form
+      ref={form}
+      noValidate
       className="grid gap-4"
       onSubmit={(e) => {
         e.preventDefault();
@@ -99,7 +119,7 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
           </label>
           <div className="min-w-0 pt-2.5">
             <p className="truncate text-lg font-bold">{d.shopName || "Ma boutique"}</p>
-            <p className="truncate text-sm text-ink-soft">{[d.firstName, d.promo].filter(Boolean).join(", ") || "Ton prénom, ta promo"}</p>
+            <p className="truncate text-sm text-ink-soft">{[d.firstName, d.promo].filter(Boolean).join(", ") || "Ton prénom, ta classe"}</p>
           </div>
         </div>
         <p className="mt-3 flex flex-wrap gap-x-4 text-sm text-ink-soft">
@@ -118,18 +138,22 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
       </div>
 
       <Field label="Nom de la boutique">
-        <input className="field" maxLength={40} value={d.shopName} onChange={(e) => up({ shopName: e.target.value })} placeholder="Madd & Co" />
+        <input id="b-shop" className="field" maxLength={40} value={d.shopName} onChange={(e) => up({ shopName: e.target.value })} placeholder="Madd & Co" />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Prénom">
-          <input className="field" maxLength={40} value={d.firstName} onChange={(e) => up({ firstName: e.target.value })} />
+        <Field label="Prénom affiché aux clients">
+          <input id="b-first" className="field" maxLength={40} value={d.firstName} onChange={(e) => up({ firstName: e.target.value })} />
         </Field>
-        <Field label="Promo (facultatif)">
-          <input className="field" maxLength={60} value={d.promo} onChange={(e) => up({ promo: e.target.value })} placeholder="DIT1 Génie civil" />
+        <Field label="Classe ou service">
+          <input id="b-promo" className="field" maxLength={60} value={d.promo} onChange={(e) => up({ promo: e.target.value })} placeholder="DIT1 Génie civil" />
         </Field>
       </div>
+      <Field label="Ton prénom et ton nom de famille">
+        <input id="b-full" className="field" maxLength={80} autoComplete="name" value={d.fullName} onChange={(e) => up({ fullName: e.target.value })} placeholder="Awa Ndiaye" />
+        <span className="text-sm text-ink-soft">Seule l&apos;équipe du site le voit, pour savoir qui vend.</span>
+      </Field>
       <Field label="Numéro WhatsApp">
-        <div className="field flex items-center !p-0">
+        <div id="b-phone" className="field flex items-center !p-0">
           <span className="border-r border-line px-3 text-sm font-semibold text-ink-soft">+221</span>
           <input className="min-w-0 flex-1 bg-transparent px-3 py-2.5 outline-none" inputMode="tel" value={d.whatsapp} onChange={(e) => up({ whatsapp: e.target.value })} placeholder="77 123 45 67" />
         </div>
@@ -156,9 +180,11 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
           </label>
         </div>
       </fieldset>
-      <DeliveryFields value={d.delivery} onChange={(delivery) => up({ delivery })} />
+      <div id="b-places">
+        <DeliveryFields value={d.delivery} onChange={(delivery) => up({ delivery })} />
+      </div>
       {!initial && (
-        <label className="flex items-start gap-3 text-sm">
+        <label id="b-terms" className="flex items-start gap-3 text-sm">
           <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-madd" checked={terms} onChange={(e) => setTerms(e.target.checked)} />
           <span>
             J&apos;accepte les{" "}
@@ -173,7 +199,12 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
           </span>
         </label>
       )}
-      <button className="btn btn-madd mt-2 py-3.5" disabled={!valid || busy}>
+      {tried && missing.length > 0 && (
+        <p role="alert" className="font-medium text-bad">
+          Il manque {missing.map((x) => x.text).join(", ")}.
+        </p>
+      )}
+      <button className="btn btn-madd mt-2 py-3.5" disabled={busy}>
         {busy ? "Envoi…" : submit}
       </button>
     </form>

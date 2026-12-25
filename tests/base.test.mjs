@@ -10,7 +10,7 @@ const photo = (u) => `${u}/11111111-1111-4111-8111-111111111111.webp`;
 const as = (user, sql, params) => runAs(db, user, sql, params);
 const rpc = (user, fn, args) => callRpc(db, user, fn, args);
 const refused = (p, re) => assert.rejects(p, (e) => re.test(e.message) || assert.fail(`mauvais refus : ${e.message}`));
-const shop = (name, wa) => ({ shopName: name, firstName: "Awa", promo: "DIT1", bio: "", whatsapp: wa, color: "#ff6b1a", terms: true });
+const shop = (name, wa) => ({ shopName: name, firstName: "Awa", fullName: "Awa Fall", promo: "DIT1", bio: "", whatsapp: wa, color: "#ff6b1a", terms: true });
 const product = (u, x = {}) => ({ name: "Jus de madd", price: 300, category: "boissons", images: [photo(u)], available: true, ...x });
 const order = (s, items, x = {}) => ({ p_shop: s, p_items: items, p_name: "Baba Sarr", p_phone: "77 123 45 67", ...x });
 
@@ -82,8 +82,7 @@ test("les fonctions admin sont refusées aux autres", async () => {
 
 test("le numéro du vendeur n'est jamais dans le catalogue", async () => {
   assert.ok(!JSON.stringify(await rpc(null, "catalog")).includes("770000001"));
-  assert.equal(await rpc(BABA, "shop_contact", { p_shop: awaShop }), "221770000001");
-  await refused(rpc(null, "shop_contact", { p_shop: awaShop }), /permission denied/);
+  await refused(rpc(BABA, "shop_contact", { p_shop: awaShop }), /does not exist/);
 });
 
 test("un vendeur ne touche pas à la boutique d'un autre", async () => {
@@ -471,4 +470,87 @@ test("notifications : ticket à usage unique, une seule alerte par rafale", asyn
   assert.deepEqual([job.title, job.href, job.subs.length], ["Baba t'a écrit", `/messages/${t}`, 1]);
   assert.equal(JSON.stringify(job).includes("Allo"), false, "le texte ne part pas dans la notification");
   assert.equal(await rpc(null, "take_push", { p_ticket: ticket }), null);
+});
+
+// ───────── Attaques ─────────
+const person = async (name, app = { provider: "google" }) => {
+  const u = crypto.randomUUID();
+  await db.query("insert into auth.users values ($1, $2, $3, $4)", [u, JSON.stringify({ given_name: name, full_name: `${name} Diop` }), JSON.stringify(app), `${name.toLowerCase().replace(/\W/g, "")}@exemple.sn`]);
+  return u;
+};
+
+test("attaque : ouvrir une boutique sans être connecté, ou sans dire qui on est", async () => {
+  await refused(rpc(null, "save_shop", { p: shop("Fantôme", "77 000 09 01") }), /permission denied/);
+  await refused(rpc(crypto.randomUUID(), "save_shop", { p: shop("Fantôme", "77 000 09 01") }), /Connecte-toi/);
+  const u = await person("Sans nom");
+  await refused(rpc(u, "save_shop", { p: { ...shop("Fantôme", "77 000 09 01"), fullName: "Awa" } }), /nom de famille/);
+  await refused(rpc(u, "save_shop", { p: { ...shop("Fantôme", "77 000 09 01"), promo: "" } }), /classe/);
+  await refused(rpc(u, "save_shop", { p: { ...shop("Fantôme", ""), whatsapp: "" } }), /WhatsApp invalide/);
+});
+
+test("attaque : un robot fabrique des comptes par e-mail", async () => {
+  const bot = await person("Robot", { provider: "email", providers: ["email"] });
+  assert.equal(await rpc(bot, "my_state"), null);
+  await refused(rpc(bot, "add_wish", { p_text: "spam" }), /Connecte-toi/);
+  // La vraie personne arrive ensuite avec Google sur la même adresse : elle entre normalement.
+  await db.query(`update auth.users set raw_app_meta_data = '{"provider":"email","providers":["email","google"]}' where id = $1`, [bot]);
+  assert.equal((await rpc(bot, "my_state")).user.name, "Robot");
+});
+
+test("attaque : se faire passer pour l'équipe", async () => {
+  const u = await person("ESP Market");
+  assert.equal((await rpc(u, "my_state")).user.name, "");
+  await refused(rpc(u, "save_shop", { p: shop("E.S.P Markét officiel", "77 000 09 02") }), /réservé/);
+  const { buyer, sid, seller } = await chatShop("Vrai Vendeur", "77 000 09 03");
+  const p = await rpc(seller, "save_product", { p: product(seller) });
+  await refused(rpc(buyer, "place_order", order(sid, [{ id: p, qty: 1 }], { p_name: "Admin ESP-Market" })), /réservé/);
+  await rpc(await person("Adminata"), "add_wish", { p_text: "Cahier" });
+});
+
+test("attaque : publicité et numéros dans les textes publics", async () => {
+  const u = await person("Pub");
+  for (const t of ["viens sur wa.me/221", "site-arnaque.com pas cher", "appelle 77 123 45 67", "https://x"]) await refused(rpc(u, "add_wish", { p_text: t }), /Pas de lien/);
+  await rpc(u, "add_wish", { p_text: "Thiéb à 1 500 F, taille 42" });
+});
+
+test("attaque : faire sonner le téléphone du vendeur en modifiant son avis", async () => {
+  const { seller, buyer, sid } = await chatShop("Avis En Boucle", "77 000 09 04");
+  const p = await rpc(seller, "save_product", { p: product(seller) });
+  const o = await rpc(buyer, "place_order", order(sid, [{ id: p, qty: 1 }]));
+  for (const s of ["accepted", "done"]) await rpc(seller, "set_order_status", { p_order: o.id, p_status: s });
+  for (let i = 0; i < 5; i++) await rpc(buyer, "add_review", { p_order: o.id, p_rating: 1 + i });
+  for (let i = 0; i < 4; i++) await rpc(seller, "answer_review", { p_order: o.id, p_reply: i % 2 ? "" : "Merci" });
+  const n = async (who) => (await db.query("select count(*)::int as n from public.notifications where user_id = $1 and kind = 'review'", [who])).rows[0].n;
+  assert.deepEqual([await n(seller), await n(buyer)], [1, 1]);
+  await refused(rpc(buyer, "add_review", { p_order: o.id, p_rating: 1, p_comment: "Achetez au 77 123 45 67" }), /Pas de lien/);
+});
+
+test("attaque : un vendeur signalé efface son compte pour effacer les preuves", async () => {
+  const { seller, buyer, sid } = await chatShop("Je M'enfuis", "77 000 09 05");
+  await rpc(buyer, "report", { p_shop: sid, p_product: null, p_reason: "arnaque", p_details: "Il a pris l'argent" });
+  await refused(rpc(seller, "delete_account"), /signalement est en cours/);
+  const r = (await rpc(ADMIN, "admin_state")).reports.find((x) => x.shopId === sid);
+  await rpc(ADMIN, "admin_close_report", { p_report: r.id });
+  await rpc(seller, "delete_account");
+});
+
+test("attaque : remplir le stockage avec un compte sans boutique", async () => {
+  const u = await person("Stock");
+  const add = (i) => as(u, "insert into storage.objects (bucket_id, name) values ('photos', $1)", [`${u}/${i}.webp`]);
+  for (let i = 0; i < 10; i++) await add(i);
+  await refused(add(10), /row-level security/);
+});
+
+test("tableau de bord : l'admin sait qui est derrière chaque boutique, et lui seul", async () => {
+  const u = await person("Ndeye");
+  await rpc(u, "save_shop", { p: { ...shop("Chez Ndeye", "77 000 09 06"), firstName: "Ndeye", fullName: "Ndeye  Secrète" } });
+  const st = await rpc(u, "my_state");
+  assert.equal(st.shop.fullName, "Ndeye Secrète");
+  const pulse = await rpc(ADMIN, "admin_pulse");
+  assert.deepEqual([pulse.owners[st.shop.id].name, pulse.owners[st.shop.id].email, pulse.hours.length], ["Ndeye Secrète", "ndeye@exemple.sn", 24]);
+  await rpc(ADMIN, "admin_shop", { p_shop: st.shop.id, p_status: "active" });
+  const open = JSON.stringify([await rpc(null, "catalog"), await rpc(BABA, "catalog")]);
+  for (const secret of ["Secrète", "exemple.sn", "221770000906"]) assert.equal(open.includes(secret), false, secret);
+  for (const who of [u, STRANGER]) await refused(rpc(who, "admin_pulse"), /admin|bloqué/);
+  await refused(rpc(null, "admin_pulse"), /permission denied/);
 });

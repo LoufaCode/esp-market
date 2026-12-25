@@ -30,11 +30,11 @@ export default function Privacy() {
         <li>Tes commandes, tes avis, tes suivis, tes signalements et tes messages dans la boîte à avis : pour faire marcher le site.</li>
         <li>Tes messages avec une boutique ou un client : pour que vous puissiez vous parler. Vous êtes les deux seuls à les lire sur le site. Si l&apos;un de vous signale la discussion, l&apos;administrateur peut la lire pour régler le problème.</li>
         <li>Si tu actives les notifications : l&apos;adresse technique de ton appareil, pour te prévenir. Tu peux les couper dans « Compte ».</li>
-        <li>Si tu vends : ta boutique, tes produits, tes images, et la date où tu as accepté les règles.</li>
+        <li>Si tu vends : ta boutique, tes produits, tes images, ta classe, ton nom complet, et la date où tu as accepté les règles.</li>
       </ul>
       <p>Ne mets rien de sensible (santé, religion, pièce d&apos;identité) dans une commande ou un message.</p>
       <h2>Qui voit ton numéro</h2>
-      <p>Seulement la personne avec qui tu passes une commande. Il n&apos;est jamais affiché dans le catalogue. L&apos;administrateur du site voit celui des vendeurs pour les vérifier.</p>
+      <p>Seulement la personne avec qui tu passes une commande. Il n&apos;est jamais affiché dans le catalogue. L&apos;administrateur du site voit le numéro, le nom complet et l&apos;e-mail des vendeurs, pour les vérifier et les joindre en cas de problème. Il est le seul.</p>
       <h2>Où sont tes données</h2>
       <p>Chez Supabase, en Irlande. Le site est hébergé par Vercel, aux États-Unis, et la connexion passe par Google. Si tu choisis WhatsApp, ces messages-là suivent ses propres règles. Les notifications passent par le service de ton navigateur (Google, Apple, Mozilla ou Microsoft).</p>
       <h2>Compter les visites</h2>

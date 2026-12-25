@@ -1,8 +1,8 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { isLive, wa } from "@/lib/catalog";
-import { act, logged, useStore } from "@/lib/store";
+import { isLive } from "@/lib/catalog";
+import { useStore } from "@/lib/store";
 import { ChatButton, ReplyTime } from "./Chat";
 import { FollowButton } from "./FollowButton";
 import { Jaay } from "./Jaay";
@@ -46,16 +46,7 @@ export function ShopView() {
         </div>
         <div className="flex gap-2">
           <FollowButton vendorId={v.id} className="flex-1" />
-          {s.chat ? (s.shop?.id !== v.id && <ChatButton shop={v.id} className="btn btn-ghost flex-1">Écrire</ChatButton>) : <button
-            className="btn btn-ghost flex-1"
-            onClick={async () => {
-              if (!(await logged())) return;
-              const r = await act<string>("shop_contact", { p_shop: v.id });
-              if (r) window.location.assign(wa(r.data, `Salut ${v.firstName}, j'ai vu ta boutique sur ESP Market.`));
-            }}
-          >
-            Écrire
-          </button>}
+          {s.shop?.id !== v.id && <ChatButton shop={v.id} className="btn btn-ghost flex-1">Écrire</ChatButton>}
           <ShareButton title={v.shopName} />
         </div>
       </div>

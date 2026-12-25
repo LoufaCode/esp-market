@@ -63,6 +63,13 @@ async function seed() {
   await db.query(`update reviews set reported = true where order_id in (select order_id from reviews where comment <> '' limit 1)`);
   await callRpc(db, uuid(2), "send_feedback", { p_kind: "idee", p_text: "Ce serait bien de pouvoir payer avec Wave." });
   await callRpc(db, uuid(10), "send_feedback", { p_kind: "souci", p_text: "Ma photo de couverture est un peu coupée sur téléphone." });
+  // De quoi essayer l'admin : une boutique à valider, une boutique vide, une commande sans réponse, un signalement.
+  const newShop = (shopName: string, whatsapp: string) => ({ p: JSON.parse(JSON.stringify({ shopName, firstName: "Awa", fullName: "Awa Ndiaye", promo: "DIC2 Informatique", bio: "Accessoires faits main", whatsapp, color: "#7048e8", terms: true })) });
+  await callRpc(db, uuid(100), "save_shop", newShop("Perles d'Awa", "77 000 05 01"));
+  await callRpc(db, uuid(105), "save_shop", newShop("Boutique vide", "77 000 05 02"));
+  await db.query("update shops set status = 'active' where shop_name = 'Boutique vide'");
+  await db.query("insert into orders (id, code, buyer_id, shop_id, buyer_name, buyer_phone, total, status, created_at) values ($1, 'ATT001', $2, $3, 'Omar', '221770000098', 700, 'sent', now() - interval '5 hours')", [uuid(9001), uuid(101), uuid(200)]);
+  await callRpc(db, uuid(2), "report", { p_shop: uuid(201), p_product: null, p_reason: "prix", p_details: "Le prix n'est pas le même sur place." });
   return db;
 }
 

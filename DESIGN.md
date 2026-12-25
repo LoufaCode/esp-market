@@ -125,3 +125,7 @@ S'il n'a rien à dire sur un écran, il n'y est pas.
 - Jaay est insolent : il s'agace quand on cherche ou achète ailleurs. On vise des habitudes, jamais une personne.
 - On parle à toute l'ESP : écrire « à l'ESP », pas « sur le campus ».
 - À Noël, le car ferme la page d'accueil : pas d'autres sapins en dessous.
+
+## Espace admin (25/12/2026)
+
+`src/app/admin/page.tsx` et `src/components/admin/`. Six onglets gardés dans l'adresse (`#boutiques`). « Aujourd'hui » dit ce qu'il faut faire avant de montrer des chiffres. Seule page où l'orange et le jaune remplissent des blocs. Les questions se posent dans la page (`useAsk`), avec des réponses toutes prêtes. Nom, numéro et e-mail des vendeurs viennent de `admin_pulse()` et ne sortent nulle part ailleurs.

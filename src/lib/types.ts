@@ -118,7 +118,7 @@ export type ReportedThread = {
 };
 export type User = { id: string; name: string; phone: string | null; admin: boolean; blocked: boolean };
 export type ShopChange = { shopName: string; whatsapp: string };
-export type MyShop = Vendor & { whatsapp: string; reason: string | null; change: ShopChange | null; views: number; revenue: number };
+export type MyShop = Vendor & { whatsapp: string; fullName?: string | null; reason: string | null; change: ShopChange | null; views: number; revenue: number };
 
 /** Ce que renvoie my_state() pour la personne connectée. */
 export type Mine = {
@@ -158,6 +158,18 @@ export type AdminStats = {
   products: { name: string; n: number }[];
   categories: { name: CategoryId; n: number }[];
   feedback: (Feedback & { author: string; shop: string | null })[];
+};
+
+/** admin_pulse() : l'identité des vendeurs et de quoi agir. Absent tant que la migration 0009 n'est pas passée. */
+export type AdminPulse = {
+  owners: Record<string, { userId: string; name: string; declared: boolean; email: string | null; since: number }>;
+  waiting: { id: string; code: string; shopId: string; total: number; createdAt: number }[];
+  funnel: Record<"visits" | "looked" | "ordered" | "done", number>;
+  hours: number[];
+  looks: { id: string; name: string; shop: string; views: number; orders: number }[];
+  twins: { phone: string; names: string[] }[];
+  photos: { n: number; bytes: number };
+  database: number;
 };
 
 export type AdminState = {
