@@ -73,7 +73,7 @@ Bande de couleur `.band` : une seule par page au plus (bleu nuit, promos). L'ora
 
 Règle du mouvement : toute l'année, l'animation répond à un geste. On défile : les blocs montent en place (`.rise`, `.rise-row`). On survole : la photo s'approche (`.zoom`), la carte se soulève (`.lift`). Seulement `transform` et `opacity`, jamais sur un formulaire ou une commande en cours.
 
-Déco de Noël (`src/components/Noel.tsx`, `src/app/noel.css`, images `public/noel/`) : guirlande sous le menu, catégories en boules, cadeaux à ouvrir, car rapide qui traverse au défilement, sapins au pied de page. Visible en décembre et le 1er janvier, retirée toute seule. Bouton « Arrêter la neige », et rien ne bouge si l'appareil demande moins d'animations.
+Déco de Noël (`src/components/Noel.tsx`, `src/app/noel.css`, images `public/noel/`) : menu rouge avec objets 3D (`Objet.tsx`, `public/noel/3d/`, Fluent Emoji MIT), sac coiffé d'un bonnet, gros flocons, traîneau qui traverse l'accueil, guirlande sous le menu, catégories en boules, cadeaux à ouvrir, car rapide qui traverse au défilement. Visible en décembre et le 1er janvier, retirée toute seule. Bouton « Arrêter la neige », et rien ne bouge si l'appareil demande moins d'animations.
 
 ### Jaay a un rôle
 

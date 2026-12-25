@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { imageUrl } from "@/lib/backend";
 import { priceLabel } from "@/lib/catalog";
 import { isNoel } from "@/lib/saison";
+import { Objet } from "./Objet";
 import { useStore } from "@/lib/store";
 import type { Product } from "@/lib/types";
 
@@ -12,7 +13,7 @@ import type { Product } from "@/lib/types";
 
 type Vars = React.CSSProperties;
 const COLORS = ["#ff3b30", "#ffc21a", "#2f8cff", "#34c759", "#ff7a1a"];
-const useNoel = () => isNoel(useStore().at);
+export const useNoel = () => isNoel(useStore().at);
 
 /* ---------- Couper les animations ---------- */
 
@@ -49,6 +50,63 @@ function CalmButton() {
     >
       {calm ? "Remettre la neige" : "Arrêter la neige"}
     </button>
+  );
+}
+
+/* ---------- Le menu rouge : gros flocons, bonhomme, sapin, cadeaux, et le traîneau qui passe ---------- */
+
+const BIG = [
+  { x: 4, s: 46, t: 15, d: 2 },
+  { x: 17, s: 26, t: 11, d: 7 },
+  { x: 31, s: 58, t: 19, d: 11 },
+  { x: 46, s: 30, t: 12, d: 4 },
+  { x: 58, s: 44, t: 16, d: 9 },
+  { x: 71, s: 24, t: 10, d: 1 },
+  { x: 83, s: 54, t: 18, d: 14 },
+  { x: 95, s: 34, t: 13, d: 6 },
+];
+
+export function NoelBar({ scene }: { scene: boolean }) {
+  return (
+    <div aria-hidden="true" className="contents">
+      <div className="noel-flakes">
+        {BIG.map((f) => (
+          <span key={f.x} style={{ left: `${f.x}%`, animationDuration: `${f.t}s`, animationDelay: `${-f.d}s` }}>
+            <Objet n="flocon" size={f.s} />
+          </span>
+        ))}
+      </div>
+      {scene && (
+        <div className="noel-scene">
+          {[
+            ["sapin", 46],
+            ["cadeau", 30],
+            ["bonhomme", 44],
+            ["chaussettes", 36],
+            ["sapin", 38],
+            ["bonbon", 22],
+            ["cadeau", 36],
+            ["renne", 46],
+            ["sapin", 48],
+          ].map(([n, size], i) => (
+            <span key={i} className="drop" style={{ "--i": 8 + i * 1.6 } as Vars}>
+              <Objet n={n as string} size={size as number} />
+            </span>
+          ))}
+        </div>
+      )}
+      {scene && (
+        <div className="sleigh">
+          <Objet n="renne" size={74} />
+          <Objet n="renne" size={74} />
+          <span className="sleigh-seat">
+            <Objet n="cadeau" size={40} />
+            <Objet n="bonbon" size={26} />
+            <Objet n="traineau" size={78} />
+          </span>
+        </div>
+      )}
+    </div>
   );
 }
 

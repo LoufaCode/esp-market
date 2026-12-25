@@ -17,13 +17,27 @@ export function LogoMark({ size = 36, tile = false }: { size?: number; tile?: bo
 }
 
 /** `light` : sur fond sombre (en-tête). */
-export function Logo({ size = 34, light = false }: { size?: number; light?: boolean }) {
+/** `noel` : sur le menu rouge, le sac met son bonnet. */
+export function Logo({ size = 34, light = false, noel = false }: { size?: number; light?: boolean; noel?: boolean }) {
   return (
     <span className="inline-flex items-center gap-1.5">
-      <LogoMark size={size} />
+      {noel ? (
+        <span className="logo-hat relative">
+          <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+            <rect x="10" y="22" width="44" height="34" rx="10" fill="#FFF6EC" />
+            <circle cx="22.5" cy="37" r="4" fill="#0F1A3C" />
+            <circle cx="41.5" cy="37" r="4" fill="#0F1A3C" />
+            <path d="M22.5 37 Q32 52 41.5 37" fill="none" stroke="#0F1A3C" strokeWidth="4" strokeLinecap="round" />
+          </svg>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/noel/3d/bonnet.webp" alt="" />
+        </span>
+      ) : (
+        <LogoMark size={size} />
+      )}
       <span className="text-[1.45rem] font-semibold leading-none tracking-tight" style={{ fontFamily: "var(--font-logo)" }}>
-        <span className={light ? "text-white" : "text-[var(--logo)]"}>ESP</span>
-        <span className="ml-px text-madd">market</span>
+        <span className={light || noel ? "text-white" : "text-[var(--logo)]"}>ESP</span>
+        <span className={`ml-px ${noel ? "text-[#ffc21a]" : "text-madd"}`}>market</span>
       </span>
     </span>
   );

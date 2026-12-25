@@ -34,6 +34,7 @@ export default function Credits() {
     >
       <h2>Rayons, affiches et maquettes</h2>
       <p>Photos de Pexels, détourées ou recolorées par ESP Market.</p>
+      <p>Objets 3D de Noël : Fluent Emoji de Microsoft (licence MIT), certains recolorés par ESP Market.</p>
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
         {REWORKED.map((id) => (
           <a key={id} href={`https://www.pexels.com/photo/${id}/`} target="_blank" rel="noreferrer">
