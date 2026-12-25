@@ -29,7 +29,7 @@ const SUPABASE = `
 export async function createDb(root = process.cwd()) {
   const db = new PGlite();
   await db.exec(SUPABASE);
-  for (const f of ["0001_base", "0002_fonctions", "0003_logo_et_regles", "0004_rayons", "0005_apporter_avis_chiffres", "0006_abus", "0007_video", "0008_messages", "0009_securite", "0010_shop_contact", "0011_profil"])
+  for (const f of ["0001_base", "0002_fonctions", "0003_logo_et_regles", "0004_rayons", "0005_apporter_avis_chiffres", "0006_abus", "0007_video", "0008_messages", "0009_securite", "0010_shop_contact", "0011_profil", "0012_photo_profil"])
     await db.exec(readFileSync(join(root, "supabase", "migrations", `${f}.sql`), "utf8").replace("create extension if not exists pg_net;", ""));
   return db;
 }

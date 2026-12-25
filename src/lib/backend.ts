@@ -87,7 +87,7 @@ export async function uploadPhoto(userId: string, blob: Blob) {
   const path = `${userId}/${crypto.randomUUID()}.${blob.type === "image/webp" ? "webp" : "jpg"}`;
   if (MODE === "supabase") {
     const { error } = await sb().storage.from("photos").upload(path, blob, { contentType: blob.type, cacheControl: "31536000" });
-    if (error) throw new UserError("La photo n'est pas partie. Vérifie ta connexion et réessaie.");
+    if (error) throw new UserError(/row-level/i.test(error.message) ? "Tu ne peux plus envoyer de photo pour le moment. Réessaie demain, ou écris à l'équipe." : "La photo n'est pas partie. Vérifie ta connexion et réessaie.");
   } else {
     await fetch(`/api/local?photo=${encodeURIComponent(path)}`, { method: "POST", body: blob });
   }

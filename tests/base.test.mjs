@@ -580,3 +580,16 @@ test("profil : photo et numéro modifiables, photo vue seulement par le vendeur 
   await rpc(buyer, "save_profile", { p_name: "Awa" });
   assert.deepEqual((({ phone, photo }) => [phone, photo])((await rpc(buyer, "my_state")).user), [null, null]);
 });
+
+test("photos : une boutique suspendue garde la photo de profil, trois envois par jour, un compte bloqué rien", async () => {
+  const { seller, sid } = await chatShop("Chez Photo", "77 000 09 08");
+  const send = (u) => as(u, "insert into storage.objects (bucket_id, name) values ('photos', $1)", [`${u}/${crypto.randomUUID()}.webp`]);
+  await send(seller);
+  await db.query("update storage.objects set created_at = now() - interval '2 days' where name like $1", [`${seller}/%`]);
+  await db.query("update public.shops set status = 'suspended' where id = $1", [sid]);
+  for (let i = 0; i < 3; i++) await send(seller);
+  await refused(send(seller), /row-level security/);
+  await db.query("update storage.objects set created_at = now() - interval '2 days' where name like $1", [`${seller}/%`]);
+  await db.query("update public.profiles set blocked = true where id = $1", [seller]);
+  await refused(send(seller), /row-level security/);
+});
