@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { imageUrl } from "@/lib/backend";
-import { discount, formatUntil, initials, isLive, timeLeft, inkOn } from "@/lib/catalog";
+import { discount, formatUntil, initials, isLive, timeLeft, inkOn, unitOf } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import type { Product, Vendor } from "@/lib/types";
 
@@ -94,7 +94,7 @@ export function ProductCard({ product: p }: { product: Product }) {
       <span className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
         {p.priceFrom && <span className="text-sm">Dès</span>}
         <Price value={p.price} className="text-xl leading-tight" />
-        {p.unit && <span className="text-xs text-ink-soft">{p.unit}</span>}
+        {unitOf(p.unit) && <span className="text-xs text-ink-soft">{unitOf(p.unit)}</span>}
         {discount(p) > 0 && <s className="text-xs text-ink-soft">{p.oldPrice!.toLocaleString("fr-FR")}</s>}
       </span>
       <span className="mt-0.5 flex flex-wrap gap-x-2 text-[13px] text-ink-soft">

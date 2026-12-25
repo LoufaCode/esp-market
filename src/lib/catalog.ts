@@ -36,6 +36,9 @@ export const isLive = (p: Product, v?: Vendor) => p.available && !p.hidden && !p
 
 export const formatPrice = (x: number) => `${x.toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ")} FCFA`;
 /** Un prix de départ (service au devis) s'annonce « Dès ». */
+/** « / paquet », « 250 g »… Un vendeur y recopie parfois son prix : on ne l'affiche pas une deuxième fois. */
+export const unitOf = (unit?: string | null) => (unit && !/^\W*\d[\d\s.,]*(f|fr|frs|f\s?cfa|cfa|xof|francs?)?\W*$/i.test(unit.trim()) ? unit.trim() : "");
+
 export const priceLabel = (p: { price: number; priceFrom?: boolean }) => (p.priceFrom ? "Dès " : "") + formatPrice(p.price);
 
 export const formatUntil = (u: string) => u.replace(":00", " h").replace(":", " h ");

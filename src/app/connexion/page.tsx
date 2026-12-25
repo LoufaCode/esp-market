@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { MODE, signIn, signInLocal } from "@/lib/backend";
 import { refresh, toast, useStore } from "@/lib/store";
+import { GoogleLogo } from "@/components/GoogleLogo";
 import { Jaay } from "@/components/Jaay";
 
 export default function LoginPage() {
@@ -44,7 +45,7 @@ function Login() {
 
       {MODE === "supabase" && (
         <button
-          className="btn btn-navy mt-6 w-full max-w-xs py-3.5"
+          className="btn mt-6 w-full max-w-xs gap-3 border border-[#747775] bg-white py-3.5 text-[#1f1f1f]"
           disabled={busy}
           onClick={async () => {
             setBusy(true);
@@ -56,6 +57,7 @@ function Login() {
             }
           }}
         >
+          <GoogleLogo />
           {busy ? "Un instant…" : "Continuer avec Google"}
         </button>
       )}

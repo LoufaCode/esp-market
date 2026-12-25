@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { ChevronDown, ImagePlus, X } from "lucide-react";
 import { UserError, removePhotos, uploadPhoto } from "@/lib/backend";
-import { CATEGORIES, categoryOf } from "@/lib/catalog";
+import { CATEGORIES, categoryOf, unitOf } from "@/lib/catalog";
 import { shrink } from "@/lib/image";
 import { act, toast, useStore } from "@/lib/store";
 import { resolveVideo } from "@/lib/video";
@@ -89,7 +89,7 @@ export function ProductForm({ product }: { product?: Product }) {
           name: d.name,
           price,
           oldPrice: old || null,
-          unit: d.unit,
+          unit: unitOf(d.unit),
           category: d.category,
           images,
           description: d.description,
@@ -203,8 +203,8 @@ export function ProductForm({ product }: { product?: Product }) {
                     {badOld && <span className="text-sm text-bad">Il doit être plus haut que le prix.</span>}
                   </Field>
                 </div>
-                <Field label="Le prix est pour">
-                  <input className="field" maxLength={20} value={d.unit} onChange={(e) => up({ unit: e.target.value })} placeholder={service ? "/ heure" : "/ paquet"} />
+                <Field label="Ce prix, c'est pour combien ? Pas le prix, la quantité.">
+                  <input className="field" maxLength={20} value={d.unit} onChange={(e) => up({ unit: e.target.value })} placeholder={service ? "/ heure" : "/ paquet de 6"} />
                 </Field>
               </div>
               {!service && <PriceFrom on={d.priceFrom} onChange={(priceFrom) => up({ priceFrom })} />}

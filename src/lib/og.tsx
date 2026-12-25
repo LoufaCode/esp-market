@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import { imageUrl } from "./backend";
-import { formatPrice, inkOn } from "./catalog";
+import { formatPrice, inkOn, unitOf } from "./catalog";
 import type { Product, Vendor } from "./types";
 
 /**
@@ -111,8 +111,8 @@ export async function productImage(p: Product, v: Vendor | undefined, origin: st
           <div style={{ ...clamp(3), fontFamily: "Fredoka", fontSize: fit(p.name, [[16, 64], [32, 56]], 46), lineHeight: 1.08 }}>{p.name}</div>
           <div style={{ display: "flex", alignItems: "center", marginTop: 26 }}>
             <div style={{ display: "flex", background: ORANGE, color: INK, borderRadius: 18, padding: "10px 24px", fontWeight: 700, fontSize: 50 }}>{plain(formatPrice(p.price))}</div>
-            {p.unit && <div style={{ fontSize: 30, marginLeft: 14 }}>{p.unit}</div>}
-            {!p.unit && p.oldPrice && <div style={{ fontSize: 30, marginLeft: 18, color: "#6b6676", textDecoration: "line-through" }}>{plain(formatPrice(p.oldPrice))}</div>}
+            {unitOf(p.unit) && <div style={{ fontSize: 30, marginLeft: 14 }}>{unitOf(p.unit)}</div>}
+            {!unitOf(p.unit) && p.oldPrice && <div style={{ fontSize: 30, marginLeft: 18, color: "#6b6676", textDecoration: "line-through" }}>{plain(formatPrice(p.oldPrice))}</div>}
           </div>
         </div>
         {v && <div style={{ ...clamp(1), fontSize: 32, fontWeight: 700 }}>{v.shopName}</div>}

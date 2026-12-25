@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Minus, Plus, X } from "lucide-react";
-import { formatPhone, formatPrice, isLive, orderMessage, wa } from "@/lib/catalog";
+import { formatPhone, formatPrice, isLive, orderMessage, unitOf, wa } from "@/lib/catalog";
 import { act, actions, askLogin, useStore, type Ordering } from "@/lib/store";
 import type { Order, Product, User, Vendor } from "@/lib/types";
 import { Avatar } from "./Avatar";
@@ -248,7 +248,7 @@ function Line({ p, qty, change }: { p: Product; qty: Record<string, number>; cha
       <span className="min-w-0 flex-1 text-sm">
         <span className="block truncate font-medium">{p.name}</span>
         <span className="text-ink-soft">
-          {formatPrice(p.price)} {p.unit}
+          {formatPrice(p.price)} {unitOf(p.unit)}
         </span>
         {p.stock !== null && p.stock <= 5 && <span className="block text-xs text-bad">Plus que {p.stock}</span>}
       </span>

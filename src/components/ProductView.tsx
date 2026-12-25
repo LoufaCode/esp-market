@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bike, MessageCircle } from "lucide-react";
-import { categoryOf, discount, formatPrice, formatUntil, isLive } from "@/lib/catalog";
+import { categoryOf, discount, formatPrice, formatUntil, isLive, unitOf } from "@/lib/catalog";
 import { actions, useStore } from "@/lib/store";
 import type { Product, Vendor } from "@/lib/types";
 import { ChatButton, ReplyTime } from "./Chat";
@@ -34,6 +34,16 @@ export function ProductView() {
   const s = useStore();
   const p = s.products.find((x) => x.id === id);
   const v = s.vendors.find((x) => x.id === p?.vendorId);
+  // Le prix ne revient dans la barre du bas que lorsqu'il n'est plus visible en haut.
+  const price = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState(true);
+  const shown = !!p && !!v;
+  useEffect(() => {
+    if (!price.current) return;
+    const o = new IntersectionObserver(([e]) => setSeen(e.isIntersecting || e.boundingClientRect.top > 0), { rootMargin: "-120px 0px 0px 0px" });
+    o.observe(price.current);
+    return () => o.disconnect();
+  }, [shown, id]);
   if (!p || !v) return s.ready ? <Missing title="Ce produit n'est plus en vente." /> : <div className="min-h-[70vh]" />;
 
   const live = isLive(p, v);
@@ -62,10 +72,10 @@ export function ProductView() {
             {p.orders >= 3 && <span>{p.orders} clients cette semaine</span>}
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-x-3">
+          <div ref={price} className="mt-5 flex flex-wrap items-center gap-x-3">
             {p.priceFrom && <span>À partir de</span>}
             <Price value={p.price} className="text-4xl" />
-            {p.unit && <span className="text-ink-soft">{p.unit}</span>}
+            {unitOf(p.unit) && <span className="text-ink-soft">{unitOf(p.unit)}</span>}
             {discount(p) > 0 && <s className="text-ink-soft">{formatPrice(p.oldPrice!)}</s>}
             <DiscountTag product={p} />
           </div>
@@ -124,7 +134,7 @@ export function ProductView() {
       <Reviews vendor={v} />
 
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t border-line bg-paper px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:hidden">
-        <Price value={p.price} className="text-xl" />
+        {!seen && <Price value={p.price} className="text-xl" />}
         <div className="flex-1">
           <MainAction product={p} live={live} />
         </div>
