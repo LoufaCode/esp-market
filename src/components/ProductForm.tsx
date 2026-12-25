@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { ImagePlus, X } from "lucide-react";
+import { useRef, useState } from "react";
+import { ChevronDown, ImagePlus, X } from "lucide-react";
 import { UserError, removePhotos, uploadPhoto } from "@/lib/backend";
 import { CATEGORIES, categoryOf } from "@/lib/catalog";
 import { shrink } from "@/lib/image";
@@ -26,7 +26,7 @@ export function ProductForm({ product }: { product?: Product }) {
     price: product ? String(product.price) : "",
     unit: product?.unit ?? "",
     oldPrice: product?.oldPrice ? String(product.oldPrice) : "",
-    category: (product ? categoryOf(product.category).id : "manger") as CategoryId,
+    category: (product ? categoryOf(product.category).id : "") as CategoryId | "",
     description: product?.description ?? "",
     video: product?.video ?? "",
     priceFrom: product?.priceFrom ?? false,
@@ -40,7 +40,27 @@ export function ProductForm({ product }: { product?: Product }) {
   const old = Number(d.oldPrice);
   const badOld = !!d.oldPrice && old <= price;
   const service = d.category === "services";
-  const valid = d.name.trim().length >= 2 && price >= 5 && pics.length > 0 && !badOld;
+  // Ce qui manque encore, dans l'ordre de la page : le bouton le dit au lieu de rester gris.
+  const missing = [
+    !pics.length && { id: "p-photo", text: "une photo" },
+    d.name.trim().length < 2 && { id: "p-name", text: "le nom" },
+    price < 5 && { id: "p-price", text: d.price ? "un prix d'au moins 5 FCFA" : "le prix" },
+    !d.category && { id: "p-cat", text: "la catégorie" },
+    badOld && { id: "p-old", text: "" },
+  ].filter((x) => !!x);
+  const [tried, setTried] = useState(false);
+  // Les réglages facultatifs restent repliés, sauf si le vendeur en a déjà rempli un.
+  const [more, setMore] = useState(!!product && !!(product.oldPrice || product.unit || product.video || product.priceFrom || product.options?.length || product.until || product.stock != null));
+  const form = useRef<HTMLFormElement>(null);
+  const showMissing = () => {
+    setTried(true);
+    if (missing[0].id === "p-old") setMore(true);
+    requestAnimationFrame(() => {
+      const el = form.current?.querySelector<HTMLElement>(`#${missing[0].id}`);
+      el?.scrollIntoView({ block: "center", behavior: "smooth" });
+      (el?.matches("input") ? el : el?.querySelector<HTMLElement>("input"))?.focus({ preventScroll: true });
+    });
+  };
 
   const pick = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []).slice(0, 4 - pics.length);
@@ -54,7 +74,8 @@ export function ProductForm({ product }: { product?: Product }) {
   };
 
   const save = async () => {
-    if (!valid || busy || !user) return;
+    if (busy || !user) return;
+    if (missing.length) return showMissing();
     setBusy(true);
     try {
       const video = d.video.trim() ? await resolveVideo(d.video) : null;
@@ -92,13 +113,15 @@ export function ProductForm({ product }: { product?: Product }) {
 
   return (
     <form
+      ref={form}
+      noValidate
       className="grid gap-8 md:grid-cols-[300px_1fr]"
       onSubmit={(e) => {
         e.preventDefault();
         void save();
       }}
     >
-      <div>
+      <div id="p-photo">
         <div className="grid grid-cols-2 gap-2">
           {pics.map((p, i) => (
             <div key={p.src} className={`relative ${i === 0 ? "col-span-2" : ""}`}>
@@ -121,61 +144,84 @@ export function ProductForm({ product }: { product?: Product }) {
 
       <div className="grid content-start gap-5">
         <Field label={service ? "Nom du service" : "Nom du produit"}>
-          <input className="field" maxLength={80} value={d.name} onChange={(e) => up({ name: e.target.value })} placeholder={service ? "Affiche ou logo sur mesure" : "Jus de madd 33 cl"} />
+          <input id="p-name" className="field" maxLength={80} value={d.name} onChange={(e) => up({ name: e.target.value })} placeholder={service ? "Affiche ou logo sur mesure" : "Jus de madd 33 cl"} />
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div id="p-price">
           <Field label="Prix">
             <Money value={d.price} onChange={(price) => up({ price })} />
           </Field>
-          <Field label="Ancien prix, si tu fais une promo">
-            <Money value={d.oldPrice} onChange={(oldPrice) => up({ oldPrice })} />
-            {badOld && <span className="text-sm text-bad">Il doit être plus haut que le prix.</span>}
-          </Field>
-          <Field label="Catégorie">
-            <select className="field" value={d.category} onChange={(e) => up({ category: e.target.value as CategoryId })}>
-              {CATEGORIES.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Le prix est pour (facultatif)">
-            <input className="field" maxLength={20} value={d.unit} onChange={(e) => up({ unit: e.target.value })} placeholder={service ? "/ heure" : "/ page"} />
-          </Field>
-          <label className="flex cursor-pointer items-center gap-2 text-sm sm:col-span-2">
-            <input type="checkbox" className="h-4 w-4 accent-navy" checked={d.priceFrom} onChange={(e) => up({ priceFrom: e.target.checked })} />
-            C&apos;est un prix de départ, je donne le prix final selon la demande
-          </label>
+          {service && <PriceFrom on={d.priceFrom} onChange={(priceFrom) => up({ priceFrom })} />}
         </div>
-        <Field label="Description">
+        <fieldset id="p-cat">
+          <legend className="mb-1.5 text-sm font-medium">Catégorie</legend>
+          <div className="flex flex-wrap gap-2">
+            {CATEGORIES.map((c) => (
+              <label key={c.id} className="cursor-pointer rounded-lg border border-line px-3.5 py-2.5 text-sm font-medium hover:border-ink has-[:checked]:border-[#ff6b1a] has-[:checked]:bg-[#ff6b1a] has-[:checked]:text-[#0f1a3c] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2">
+                <input type="radio" name="category" className="sr-only" checked={d.category === c.id} onChange={() => up({ category: c.id })} />
+                {c.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <Field label="Description (facultatif)">
           <textarea className="field min-h-24" maxLength={600} value={d.description} onChange={(e) => up({ description: e.target.value })} placeholder={service ? "Ce que tu fais, en combien de temps, ce que le client doit t'envoyer" : "Ce qu'il y a dedans, l'état, la matière…"} />
         </Field>
-        <Field label="Lien d'une vidéo TikTok, YouTube ou Instagram (facultatif)">
-          <input className="field" type="text" inputMode="url" maxLength={300} value={d.video} onChange={(e) => up({ video: e.target.value })} placeholder="https://vm.tiktok.com/…" />
-        </Field>
-        <div>
-          <p className="mb-1.5 text-sm font-medium">Tailles, goûts ou couleurs au choix (facultatif)</p>
-          <ChipInput items={d.options} onChange={(options) => up({ options })} max={15} maxLength={30} placeholder="41, 42, 43" label="Ajouter un choix" />
-          {d.options.length > 0 && <p className="mt-2 text-sm text-ink-soft">Le client devra en choisir un. Même prix pour tous.</p>}
-        </div>
 
-        <div className="grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
-          <div className="flex items-center justify-between sm:col-span-2">
+        {product && (
+          <div className="flex items-center justify-between border-t border-line pt-5">
             <span className="font-medium">En vente</span>
             <Toggle on={d.available} onChange={(available) => up({ available })} label="En vente" />
           </div>
-          <Field label="Chaque jour jusqu'à (facultatif)">
-            <input type="time" className="field" value={d.until} onChange={(e) => up({ until: e.target.value })} />
-          </Field>
-          <Field label="Quantité qui reste (facultatif)">
-            <input className="field" inputMode="numeric" maxLength={4} value={d.stock} onChange={(e) => up({ stock: e.target.value.replace(/\D/g, "") })} />
-          </Field>
-          <p className="text-sm text-ink-soft sm:col-span-2">La quantité baisse toute seule à chaque commande.</p>
+        )}
+
+        <div className="rounded-[14px] border border-line">
+          <button type="button" aria-expanded={more} aria-controls="p-more" onClick={() => setMore(!more)} className="flex w-full items-center justify-between gap-4 p-4 text-left">
+            <span>
+              <span className="block font-semibold">Plus d&apos;options</span>
+              <span className="text-sm text-ink-soft">Tailles, quantité, promo, horaire, vidéo. Tu peux passer.</span>
+            </span>
+            <ChevronDown size={20} className={`shrink-0 transition-transform ${more ? "rotate-180" : ""}`} />
+          </button>
+          {more && (
+            <div id="p-more" className="grid gap-5 border-t border-line p-4">
+              <div>
+                <p className="mb-1.5 text-sm font-medium">Tailles, goûts ou couleurs au choix</p>
+                <ChipInput items={d.options} onChange={(options) => up({ options })} max={15} maxLength={30} placeholder="41, 42, 43" label="Ajouter un choix" />
+                {d.options.length > 0 && <p className="mt-2 text-sm text-ink-soft">Le client devra en choisir un. Même prix pour tous.</p>}
+              </div>
+              <div className="grid items-start gap-4 sm:grid-cols-2">
+                <Field label="Quantité qui reste">
+                  <input className="field" inputMode="numeric" maxLength={4} value={d.stock} onChange={(e) => up({ stock: e.target.value.replace(/\D/g, "") })} />
+                  <span className="text-sm text-ink-soft">Elle baisse toute seule à chaque commande.</span>
+                </Field>
+                <Field label="En vente chaque jour jusqu'à">
+                  <input type="time" className="field" value={d.until} onChange={(e) => up({ until: e.target.value })} />
+                </Field>
+                <div id="p-old">
+                  <Field label="Ancien prix, si tu fais une promo">
+                    <Money value={d.oldPrice} onChange={(oldPrice) => up({ oldPrice })} />
+                    {badOld && <span className="text-sm text-bad">Il doit être plus haut que le prix.</span>}
+                  </Field>
+                </div>
+                <Field label="Le prix est pour">
+                  <input className="field" maxLength={20} value={d.unit} onChange={(e) => up({ unit: e.target.value })} placeholder={service ? "/ heure" : "/ paquet"} />
+                </Field>
+              </div>
+              {!service && <PriceFrom on={d.priceFrom} onChange={(priceFrom) => up({ priceFrom })} />}
+              <Field label="Lien d'une vidéo TikTok, YouTube ou Instagram">
+                <input className="field" type="text" inputMode="url" maxLength={300} value={d.video} onChange={(e) => up({ video: e.target.value })} placeholder="https://vm.tiktok.com/…" />
+              </Field>
+            </div>
+          )}
         </div>
 
+        {tried && missing.length > 0 && (
+          <p role="alert" className="font-medium text-bad">
+            {missing[0].id === "p-old" ? "L'ancien prix doit être plus haut que le prix." : `Il manque ${missing.filter((x) => x.id !== "p-old").map((x) => x.text).join(", ")}.`}
+          </p>
+        )}
         <div className="flex gap-2">
-          <button className="btn btn-madd flex-1 py-3.5" disabled={!valid || busy}>
+          <button className="btn btn-madd flex-1 py-3.5" disabled={busy}>
             {busy ? "Envoi…" : product ? "Enregistrer" : "Mettre en vente"}
           </button>
           {product && (
@@ -196,6 +242,15 @@ export function ProductForm({ product }: { product?: Product }) {
         </div>
       </div>
     </form>
+  );
+}
+
+function PriceFrom({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="mt-2.5 flex cursor-pointer items-center gap-2 text-sm">
+      <input type="checkbox" className="h-4 w-4 shrink-0 accent-navy" checked={on} onChange={(e) => onChange(e.target.checked)} />
+      C&apos;est un prix de départ, je donne le prix final selon la demande
+    </label>
   );
 }
 
