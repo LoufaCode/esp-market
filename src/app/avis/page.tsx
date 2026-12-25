@@ -6,11 +6,19 @@ import { ago } from "@/lib/catalog";
 import { act, useStore } from "@/lib/store";
 import { Gate } from "@/components/Gate";
 import { Jaay } from "@/components/Jaay";
+import { Goods } from "@/components/Marque";
 import { FEEDBACK } from "@/lib/catalog";
 import type { Feedback, FeedbackKind } from "@/lib/types";
 
 export default function FeedbackPage() {
-  return <Gate why="Connecte-toi pour nous écrire : on te répondra sur le site.">{() => <Box />}</Gate>;
+  return (
+    <>
+      <Gate why="Connecte-toi pour nous écrire : on te répondra sur le site.">{() => <Box />}</Gate>
+      <div className="wrap max-w-5xl">
+        <Goods />
+      </div>
+    </>
+  );
 }
 
 function Box() {

@@ -5,11 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import { discount, formatPrice, isLive, orderLines } from "@/lib/catalog";
 import { actions, useStore, type State } from "@/lib/store";
 import { Carousel } from "@/components/Carousel";
-import { Film } from "@/components/Film";
 import { HomeHero } from "@/components/HomeHero";
 import { Jaay } from "@/components/Jaay";
 import { CarRoad, GiftShelf } from "@/components/Noel";
-import { Goods, HowItWorks, Handover } from "@/components/Marque";
+import { Handover } from "@/components/Marque";
 import { ProductCard, ProductImage, Rating, ShopLogo } from "@/components/ProductCard";
 import { Rayons } from "@/components/Rayons";
 import { Row } from "@/components/Row";
@@ -52,8 +51,6 @@ export default function Home() {
     <div className="wrap">
       <Rayons noel={noel} />
 
-      {/* Peu de produits : on explique d'abord. Ensuite, les produits passent devant. */}
-      {live.length < ROWS_FROM && <Film />}
       <Again s={s} live={live} />
       <Row title="Bientôt fini" href="/recherche?dispo=1" items={hurry} />
       <Row title="Promos" href="/recherche?promo=1" items={promos} tone="navy" />
@@ -62,14 +59,10 @@ export default function Home() {
       <Row title="Moins de 500 FCFA" href="/recherche?max=500" items={cheap} />
       <Shops items={open} />
 
-      {live.length >= ROWS_FROM && <Film />}
-      <HowItWorks />
-
       {feed.length > 0 && <Feed items={feed} title={shown.size ? "Et aussi à l'ESP" : "En vente à l'ESP"} />}
 
       <Handover />
       <WishBox />
-      <Goods />
 
       {live.length > 0 && !s.shop && (
         <section className="rise relative mt-16 overflow-hidden rounded-[18px] bg-navy text-white">

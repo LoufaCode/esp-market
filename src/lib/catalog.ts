@@ -36,8 +36,11 @@ export const isLive = (p: Product, v?: Vendor) => p.available && !p.hidden && !p
 
 export const formatPrice = (x: number) => `${x.toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ")} FCFA`;
 /** Un prix de départ (service au devis) s'annonce « Dès ». */
-/** « / paquet », « 250 g »… Un vendeur y recopie parfois son prix : on ne l'affiche pas une deuxième fois. */
-export const unitOf = (unit?: string | null) => (unit && !/^\W*\d[\d\s.,]*(f|fr|frs|f\s?cfa|cfa|xof|francs?)?\W*$/i.test(unit.trim()) ? unit.trim() : "");
+/** « / paquet », « 250 g »… Un vendeur y recopie parfois son prix (« 3000 fr/paquet de 15 ») : on ne l'affiche pas une deuxième fois. */
+export const unitOf = (unit?: string | null) => {
+  const u = (unit ?? "").trim().replace(/^\W*\d[\d\s.,]*(f\s?cfa|cfa|xof|francs?|frs?|f)(?![a-zà-ÿ])\s*/i, "");
+  return /^[\d\s.,/]*$/.test(u) ? "" : u;
+};
 
 export const priceLabel = (p: { price: number; priceFrom?: boolean }) => (p.priceFrom ? "Dès " : "") + formatPrice(p.price);
 
@@ -104,3 +107,14 @@ export function initials(name: string) {
     .map((w) => w[0]!.toUpperCase())
     .join("");
 }
+
+/** Les six départements de l'ESP : tout le monde les écrit pareil. */
+export const DEPARTMENTS = ["Génie civil", "Génie informatique", "Génie électrique", "Génie mécanique", "Génie chimique et biologie appliquée", "Gestion"];
+export const STAFF = "Personnel de l'ESP";
+export const CLASSES = ["DUT1", "DUT2", "L1", "L2", "L3", "DIT1", "DIT2", "DIC1", "DIC2", "DIC3", "DESCAF1", "DESCAF2", "M1", "M2", "Doctorat"];
+/** Une boutique garde un seul texte, « DIT1 Génie civil » : on le coupe pour le remplir, on le recolle pour l'enregistrer. */
+export function splitPromo(promo: string): { cls: string; dept: string } {
+  const dept = [...DEPARTMENTS, STAFF].find((d) => promo === d || promo.endsWith(` ${d}`)) ?? "";
+  return { cls: dept ? promo.slice(0, -dept.length).replace(/,? $/, "") : promo, dept };
+}
+export const joinPromo = (cls: string, dept: string) => (dept && cls ? `${cls.slice(0, 20)}${dept === STAFF ? "," : ""} ${dept}` : cls || dept);
