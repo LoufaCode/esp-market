@@ -7,6 +7,7 @@ import { CATEGORIES, discount, formatPrice, isLive } from "@/lib/catalog";
 import { act, logged, search, useStore } from "@/lib/store";
 import { Jaay } from "@/components/Jaay";
 import { ProductGrid } from "@/components/ProductCard";
+import { mix } from "@/lib/vitrine";
 import type { CategoryId } from "@/lib/types";
 
 export default function SearchPage() {
@@ -17,7 +18,7 @@ export default function SearchPage() {
   );
 }
 
-const SORTS = { populaire: "Les plus commandés", prix: "Prix croissant", nouveau: "Nouveautés" };
+const SORTS = { populaire: "Populaires", prix: "Prix croissant", nouveau: "Nouveautés" };
 
 function Results() {
   const params = useSearchParams();
@@ -38,10 +39,13 @@ function Results() {
   if (brought) items = items.filter((p) => s.vendors.find((v) => v.id === p.vendorId)?.delivery);
   if (promo) items = items.filter((p) => discount(p) > 0);
   if (max) items = items.filter((p) => p.price <= max);
+  // Sans recherche précise, les boutiques passent à tour de rôle ici aussi : 60 produits ne cachent pas les autres.
+  const turns = sort === "populaire" && !q;
+  if (turns) items = mix(items, s.vendors, s.at);
   items = [...items].sort(
     (a, b) =>
       Number(live.get(b.id)) - Number(live.get(a.id)) ||
-      (sort === "prix" ? a.price - b.price : sort === "nouveau" ? b.createdAt - a.createdAt : b.orders - a.orders),
+      (sort === "prix" ? a.price - b.price : sort === "nouveau" ? b.createdAt - a.createdAt : turns ? 0 : b.orders - a.orders),
   );
   const title = q ? `« ${q} »` : cat ? CATEGORIES.find((c) => c.id === cat)?.label : onlyLive ? "Dispo maintenant" : brought ? "On te l'apporte" : promo ? "Promos" : max ? `À moins de ${formatPrice(max)}` : "Tout le catalogue";
 

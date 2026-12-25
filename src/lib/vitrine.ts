@@ -1,5 +1,15 @@
 import type { Product, Vendor } from "./types";
 
+/** Dans une rangée de l'accueil (promos, bientôt fini…), une boutique a deux places au plus. */
+export function atMost(products: Product[], perShop = 2): Product[] {
+  const n = new Map<string, number>();
+  return products.filter((p) => {
+    const seen = (n.get(p.vendorId) ?? 0) + 1;
+    n.set(p.vendorId, seen);
+    return seen <= perShop;
+  });
+}
+
 /**
  * L'ordre du fil de l'accueil. Chaque boutique passe à son tour : personne ne remplit la page à lui seul,
  * et une nouvelle boutique est vue comme les autres. L'ordre des boutiques tourne chaque jour.

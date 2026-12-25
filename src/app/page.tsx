@@ -15,7 +15,7 @@ import { Row } from "@/components/Row";
 import { WishBox } from "@/components/Wish";
 import { isNoel } from "@/lib/saison";
 import type { Product, Vendor } from "@/lib/types";
-import { mix } from "@/lib/vitrine";
+import { atMost, mix } from "@/lib/vitrine";
 
 /** En dessous, découper le catalogue en rangées ferait des rangées presque vides : tout va dans le fil. */
 const ROWS_FROM = 12;
@@ -30,7 +30,7 @@ export default function Home() {
   // Un produit n'apparaît qu'une fois sur la page : la première rangée qui le veut le garde.
   const shown = new Set<string>();
   const take = (items: Product[], max: number, min: number) => {
-    const left = items.filter((p) => !shown.has(p.id)).slice(0, max);
+    const left = atMost(items.filter((p) => !shown.has(p.id))).slice(0, max);
     if (live.length < ROWS_FROM || left.length < min) return [];
     left.forEach((p) => shown.add(p.id));
     return left;

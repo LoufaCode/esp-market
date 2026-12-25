@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test tests/base.test.mjs",
+    "test": "node --test tests/base.test.mjs tests/vitrine.test.mjs",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
