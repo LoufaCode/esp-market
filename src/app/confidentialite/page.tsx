@@ -17,7 +17,7 @@ export default function Privacy() {
         <Cards
           items={[
             { icon: <BadgeX size={22} />, title: "Rien à vendre", text: "Pas de publicité, et tes données ne sont jamais revendues." },
-            { icon: <EyeOff size={22} />, title: "Ton numéro reste caché", text: "Seule la personne avec qui tu passes une commande le voit. Si tu vends, l'équipe du site aussi." },
+            { icon: <EyeOff size={22} />, title: "Ton numéro n'est pas affiché", text: "Si tu achètes, seul le vendeur de ta commande le voit. Si tu vends, une personne connectée peut l'obtenir pour te contacter, et l'équipe du site le voit." },
             { icon: <Trash2 size={22} />, title: "Tu peux partir", text: "Dans « Compte », tu supprimes ton compte toi-même, quand tu veux." },
           ]}
         />

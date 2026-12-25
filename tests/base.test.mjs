@@ -82,7 +82,8 @@ test("les fonctions admin sont refusées aux autres", async () => {
 
 test("le numéro du vendeur n'est jamais dans le catalogue", async () => {
   assert.ok(!JSON.stringify(await rpc(null, "catalog")).includes("770000001"));
-  await refused(rpc(BABA, "shop_contact", { p_shop: awaShop }), /does not exist/);
+  assert.equal(await rpc(BABA, "shop_contact", { p_shop: awaShop }), "221770000001");
+  await refused(rpc(null, "shop_contact", { p_shop: awaShop }), /permission denied/);
 });
 
 test("un vendeur ne touche pas à la boutique d'un autre", async () => {
