@@ -407,7 +407,7 @@ function Car() {
         ))}
         <path d="M344 88h80q10 0 15 10l22 44H344Z" fill="#16305f" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
         <g clipPath="url(#vitre)">
-          <image href="/mascotte/danse-noel.webp" x="318" y="30" width="186" height="240" />
+          <image href="/mascotte/danse-noel-s.webp" x="318" y="30" width="186" height="240" />
         </g>
         <path d="M342 143h120" stroke={INK} strokeWidth="7" strokeLinecap="round" />
         {/* la peinture */}

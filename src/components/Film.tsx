@@ -47,7 +47,7 @@ export function Film({ title = "ESP Market, c'est quoi ?" }: { title?: string })
             {state === "wait" ? (
               <button onClick={() => setState("play")} aria-label="Lire la vidéo de présentation" className="group relative block h-full w-full">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/video/presentation.webp" alt="Jaay, lunettes noires et oreillette, pose une mallette devant un étudiant" width={608} height={1080} loading="lazy" />
+                <img src="/video/presentation.webp" srcSet="/video/presentation-s.webp 400w, /video/presentation.webp 608w" sizes="(max-width: 863px) 275px, 400px" alt="Jaay, lunettes noires et oreillette, pose une mallette devant un étudiant" width={608} height={1080} loading="lazy" />
                 <span className="absolute inset-0 grid place-items-center">
                   <span className="ping grid h-20 w-20 place-items-center rounded-full bg-madd text-[#0f1a3c] transition-transform group-hover:scale-110 lg:h-24 lg:w-24">
                     <Play size={38} className="ml-1 fill-current" aria-hidden="true" />
@@ -84,7 +84,7 @@ export function Film({ title = "ESP Market, c'est quoi ?" }: { title?: string })
               </Link>
             )}
           </div>
-          <Jaay key={pose} pose={pose} className="film-pose" />
+          <Jaay key={pose} pose={pose} className="film-pose" sizes="(max-width: 863px) 116px, 290px" />
         </div>
       </div>
     </section>

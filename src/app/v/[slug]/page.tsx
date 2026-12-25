@@ -9,7 +9,7 @@ export async function generateMetadata({ params }: PageProps<"/v/[slug]">): Prom
   const { slug } = await params;
   const c = await getCatalog();
   const v = c.vendors.find((x) => x.slug === slug);
-  if (!v) return { title: "Boutique | ESP Market" };
+  if (!v) return { title: "Boutique | ESP Market", robots: { index: false } };
   return { title: `${v.shopName} | ESP Market`, description: v.bio, openGraph: { title: v.shopName, description: v.bio, siteName: "ESP Market", locale: "fr_SN", type: "website", images: [shopOg(v, shopPhotos(c.products, v.id))] } };
 }
 

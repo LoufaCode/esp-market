@@ -11,7 +11,8 @@ export async function generateMetadata({ params }: PageProps<"/p/[id]">): Promis
   const { id } = await params;
   const c = await getCatalog();
   const p = c.products.find((x) => x.id === id);
-  if (!p) return { title: "Produit introuvable | ESP Market" };
+  // Absent du catalogue (gardé une minute) : la page le dit, et Google ne garde pas la page vide.
+  if (!p) return { title: "Produit introuvable | ESP Market", robots: { index: false } };
   const v = c.vendors.find((x) => x.id === p.vendorId);
   const description = `Vendu par ${v?.shopName}. ${p.description}`.trim();
   return {

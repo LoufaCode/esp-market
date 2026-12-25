@@ -1,0 +1,37 @@
+# Vérifie chaque push et chaque PR avant fusion : code propre, types justes, règles de la base, site qui se construit.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    name: Lint, types, tests de la base, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Types
+        run: npm run typecheck
+      - name: Règles de la base (PostgreSQL en mémoire, vraies migrations)
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Dépendances vulnérables
+        run: npm audit --audit-level=high
