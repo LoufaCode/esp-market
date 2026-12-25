@@ -87,7 +87,7 @@ export function Garland() {
     const scroll = () => {
       if (!isCalm()) speed += Math.max(-4, Math.min(4, (scrollY - y) * 0.035));
       y = scrollY;
-      el.toggleAttribute("data-haut", y > 160); // on lit : la guirlande se range sous le menu
+      el.toggleAttribute("data-haut", y > (document.querySelector(".hero") ? 120 : 12)); // on lit : la guirlande se range derrière le menu
       raf ||= requestAnimationFrame(step);
     };
     addEventListener("scroll", scroll, { passive: true });
@@ -100,7 +100,7 @@ export function Garland() {
   return (
     <div ref={ref} className="garland" aria-hidden="true">
       <div className="garland-band">
-        {Array.from({ length: 8 }, (_, w) => (
+        {Array.from({ length: 10 }, (_, w) => (
           <div key={w} className="garland-wave">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/noel/noeud.webp" alt="" width={46} height={16} className="absolute -left-[23px] top-0 z-10 max-w-none" />

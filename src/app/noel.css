@@ -14,11 +14,12 @@
   left: 50%;
   top: -5px;
   display: flex;
-  margin-left: -1440px;
+  margin-left: -1800px;
   transition: translate 0.5s var(--ease-out-soft);
 }
+/* On lit : elle remonte entièrement derrière le menu, et redescend en haut de la page. */
 .garland[data-haut] .garland-band {
-  translate: 0 -30px;
+  translate: 0 -100px;
 }
 .garland-wave {
   position: relative;
@@ -58,8 +59,13 @@
   bottom: -28px;
   animation: spark 2.4s ease-in-out infinite;
 }
+/* Hors de l'accueil, elle est plus petite et la page commence dessous : elle ne passe jamais sur un titre ou un filtre. */
+:root:not(:has(.hero)) .garland-band {
+  transform: scale(0.72);
+  transform-origin: 50% 0;
+}
 header:has(.garland) ~ main {
-  padding-top: 3.75rem;
+  padding-top: 4.5rem;
 }
 @media (max-width: 639px) {
   .garland {
@@ -70,7 +76,7 @@ header:has(.garland) ~ main {
     transform-origin: 50% 0;
   }
   header:has(.garland) ~ main {
-    padding-top: 2.6rem;
+    padding-top: 4.25rem;
   }
 }
 /* La grande photo passe derrière la guirlande. */
