@@ -289,11 +289,6 @@
       animation-timeline: view();
       animation-range: entry 10% entry 260%;
     }
-    .from-side {
-      animation: from-side linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 75%;
-    }
   }
 }
 @keyframes sink {
@@ -308,10 +303,5 @@
   }
   to {
     clip-path: inset(-10% -5% -10% 0);
-  }
-}
-@keyframes from-side {
-  from {
-    transform: translateX(28%);
   }
 }

@@ -45,7 +45,7 @@ export default function Help() {
             <li>
               <div className="flex h-80 items-end justify-end overflow-hidden rounded-[18px] tone-peach">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/marque/remise.webp" alt="Jaay remet un sac ESP Market à un étudiant" width={1160} height={905} className="w-full" />
+                <img src="/marque/remise.webp" srcSet="/marque/remise-m.webp 800w, /marque/remise.webp 1160w" sizes="(max-width: 639px) 100vw, 400px" alt="Jaay remet un sac ESP Market à un étudiant" width={1160} height={905} className="w-full" />
               </div>
               <Step n={4} title="Paie quand tu l'as" text="Vous vous retrouvez à l'ESP. Tu regardes, puis tu paies." />
             </li>

@@ -9,7 +9,7 @@ import { Film } from "@/components/Film";
 import { HomeHero } from "@/components/HomeHero";
 import { Jaay } from "@/components/Jaay";
 import { CarRoad, GiftShelf } from "@/components/Noel";
-import { Goods, HowItWorks, Handover } from "@/components/Marque";
+import { HowItWorks } from "@/components/Marque";
 import { ProductCard, ProductImage, Rating, ShopLogo } from "@/components/ProductCard";
 import { Rayons } from "@/components/Rayons";
 import { Row } from "@/components/Row";
@@ -67,9 +67,7 @@ export default function Home() {
 
       {feed.length > 0 && <Feed items={feed} title={shown.size ? "Et aussi à l'ESP" : "En vente à l'ESP"} />}
 
-      <Handover />
       <WishBox />
-      <Goods />
 
       {live.length > 0 && !s.shop && (
         <section className="rise relative mt-16 overflow-hidden rounded-[18px] bg-navy text-white">

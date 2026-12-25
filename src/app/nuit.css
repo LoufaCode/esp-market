@@ -70,7 +70,7 @@ html[data-theme="dark"] {
   border-color: #060a16;
 }
 /* Les photos sur fond très clair baissent d'un cran. */
-[data-theme="dark"] :is(.goods img, .ornament .ball) {
+[data-theme="dark"] .ornament .ball {
   filter: brightness(0.84);
 }
 
