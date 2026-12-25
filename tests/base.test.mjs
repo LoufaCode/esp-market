@@ -331,6 +331,28 @@ test("faux avis : une voix par personne, pas de note avant trois clients, répon
   assert.equal((await rpc(null, "shop_reviews", { p_shop: awaShop })).some((r) => r.id === bad), false);
 });
 
+test("faux avis : plusieurs comptes avec le même numéro ne comptent qu'une voix", async () => {
+  const votes = async () => (await rpc(null, "catalog")).vendors.find((v) => v.id === awaShop).ratings;
+  const buy = async (who, phone) => {
+    const o = await rpc(who, "place_order", order(awaShop, [{ id: fataya, qty: 1 }], { p_phone: phone }));
+    await rpc(AWA, "set_order_status", { p_order: o.id, p_status: "accepted" });
+    await rpc(who, "set_order_status", { p_order: o.id, p_status: "done" });
+    return o.id;
+  };
+  const [Z1, Z2, Z3] = ["00000000-0000-4000-8000-00000000a041", "00000000-0000-4000-8000-00000000a042", "00000000-0000-4000-8000-00000000a043"];
+  for (const u of [Z1, Z2, Z3]) await db.query("insert into auth.users values ($1, $2)", [u, JSON.stringify({ given_name: "Test" })]);
+  const before = await votes();
+  // Deux comptes, un seul numéro : une voix. Un troisième compte avec son propre numéro : une voix de plus.
+  await rpc(Z1, "add_review", { p_order: await buy(Z1, "772000099"), p_rating: 5 });
+  await rpc(Z2, "add_review", { p_order: await buy(Z2, "772000099"), p_rating: 5 });
+  assert.equal(await votes(), before + 1);
+  await rpc(Z3, "add_review", { p_order: await buy(Z3, "772000098"), p_rating: 4 });
+  assert.equal(await votes(), before + 2);
+  // Les deux avis restent lisibles : seule la note en tient compte.
+  const texts = await rpc(null, "shop_reviews", { p_shop: awaShop });
+  assert.equal(texts.filter((r) => r.rating === 5 && r.author === "Baba").length >= 2, true);
+});
+
 test("triche à la commande : numéro du vendeur, prix monté en douce", async () => {
   const it = [{ id: fataya, qty: 1 }];
   await refused(rpc(X, "place_order", order(awaShop, it, { p_phone: "770000001" })), /numéro du vendeur/);
