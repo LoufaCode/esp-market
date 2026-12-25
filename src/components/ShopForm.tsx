@@ -14,11 +14,14 @@ import { ShopLogo } from "./ProductCard";
 export type ShopDraft = Pick<MyShop, "shopName" | "firstName" | "promo" | "bio" | "whatsapp" | "color" | "logo" | "cover"> & { fullName: string; delivery: Delivery | null };
 const EMPTY: ShopDraft = { shopName: "", firstName: "", fullName: "", promo: "", bio: "", whatsapp: "", color: SHOP_COLORS[0], logo: null, cover: null, delivery: null };
 
-/** Formulaire de boutique (création et modification) : on remplit, et la boutique se dessine au-dessus. */
+/**
+ * Formulaire de boutique. À l'ouverture, seulement l'essentiel ; le logo, la couverture, la couleur,
+ * la phrase et la livraison se règlent ensuite dans « Modifier », où la boutique se dessine au-dessus.
+ */
 export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; submit: string; onSubmit: (d: ShopDraft & { terms: boolean }) => Promise<boolean> }) {
   const { user } = useStore();
   const [d, setD] = useState<ShopDraft>(() => {
-    if (!initial) return EMPTY;
+    if (!initial) return { ...EMPTY, whatsapp: user?.phone ? formatPhone(user.phone) : "" };
     const { shopName, firstName, fullName, promo, bio, whatsapp, color, logo, cover, delivery } = initial;
     return { shopName, firstName, fullName: fullName ?? "", promo, bio, whatsapp: formatPhone(whatsapp), color, logo, cover, delivery: delivery ?? null };
   });
@@ -27,11 +30,13 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
   const [terms, setTerms] = useState(!!initial);
   const [busy, setBusy] = useState(false);
   const up = (patch: Partial<ShopDraft>) => setD((x) => ({ ...x, ...patch }));
+  // À l'ouverture, le prénom vient du nom complet : une question de moins.
+  const firstName = initial ? d.firstName : (d.fullName.trim().split(/\s+/)[0] ?? "").slice(0, 40);
   const phone = d.whatsapp.replace(/\D/g, "");
   // Ce qui manque encore, dans l'ordre de la page : le bouton le dit au lieu de rester gris.
   const missing = [
     d.shopName.trim().length < 2 && { id: "b-shop", text: "le nom de la boutique" },
-    !d.firstName.trim() && { id: "b-first", text: "ton prénom" },
+    !!initial && !d.firstName.trim() && { id: "b-first", text: "ton prénom" },
     !/\S{2,}\s+\S{2,}/.test(d.fullName.trim()) && { id: "b-full", text: "ton prénom et ton nom de famille" },
     d.promo.trim().length < 2 && { id: "b-promo", text: "ta classe" },
     phone.length < 9 && { id: "b-phone", text: "ton numéro WhatsApp" },
@@ -71,7 +76,7 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
     const sent: string[] = [];
     let ok = false;
     try {
-      const out = { ...d };
+      const out = { ...d, firstName };
       for (const kind of ["logo", "cover"] as const) {
         const blob = files[kind];
         if (blob) sent.push((out[kind] = await uploadPhoto(user.id, blob)));
@@ -97,60 +102,64 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
         void save();
       }}
     >
-      <div>
-        <label className="relative block h-32 cursor-pointer overflow-hidden rounded-[14px] focus-within:outline-2 focus-within:outline-offset-2 sm:h-40" style={{ background: d.color }}>
-          {d.cover && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={imageUrl(d.cover)} alt="" className="h-full w-full object-cover" />
-          )}
-          <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-lg bg-paper px-3 py-1.5 text-sm font-semibold">
-            <ImagePlus size={16} /> {d.cover ? "Changer la couverture" : "Photo de couverture"}
-          </span>
-          <input type="file" accept="image/*" className="sr-only" onChange={pick("cover")} />
-        </label>
-        <div className="flex items-end gap-3 px-3">
-          <label className="relative -mt-8 shrink-0 cursor-pointer rounded-[14px] border-4 border-paper bg-paper focus-within:outline-2">
-            <ShopLogo vendor={{ shopName: d.shopName || "Ma boutique", color: d.color, logo: d.logo }} size={76} />
-            <span className="absolute -bottom-1.5 -right-1.5 grid h-7 w-7 place-items-center rounded-lg bg-navy text-white">
-              <ImagePlus size={15} />
+      {initial && (
+        <div>
+          <label className="relative block h-32 cursor-pointer overflow-hidden rounded-[14px] focus-within:outline-2 focus-within:outline-offset-2 sm:h-40" style={{ background: d.color }}>
+            {d.cover && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={imageUrl(d.cover)} alt="" className="h-full w-full object-cover" />
+            )}
+            <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-lg bg-paper px-3 py-1.5 text-sm font-semibold">
+              <ImagePlus size={16} /> {d.cover ? "Changer la couverture" : "Photo de couverture"}
             </span>
-            <span className="sr-only">Choisir le logo de la boutique</span>
-            <input type="file" accept="image/*" className="sr-only" onChange={pick("logo")} />
+            <input type="file" accept="image/*" className="sr-only" onChange={pick("cover")} />
           </label>
-          <div className="min-w-0 pt-2.5">
-            <p className="truncate text-lg font-bold">{d.shopName || "Ma boutique"}</p>
-            <p className="truncate text-sm text-ink-soft">{[d.firstName, d.promo].filter(Boolean).join(", ") || "Ton prénom, ta classe"}</p>
+          <div className="flex items-end gap-3 px-3">
+            <label className="relative -mt-8 shrink-0 cursor-pointer rounded-[14px] border-4 border-paper bg-paper focus-within:outline-2">
+              <ShopLogo vendor={{ shopName: d.shopName || "Ma boutique", color: d.color, logo: d.logo }} size={76} />
+              <span className="absolute -bottom-1.5 -right-1.5 grid h-7 w-7 place-items-center rounded-lg bg-navy text-white">
+                <ImagePlus size={15} />
+              </span>
+              <span className="sr-only">Choisir le logo de la boutique</span>
+              <input type="file" accept="image/*" className="sr-only" onChange={pick("logo")} />
+            </label>
+            <div className="min-w-0 pt-2.5">
+              <p className="truncate text-lg font-bold">{d.shopName || "Ma boutique"}</p>
+              <p className="truncate text-sm text-ink-soft">{[d.firstName, d.promo].filter(Boolean).join(", ") || "Ton prénom, ta classe"}</p>
+            </div>
           </div>
+          <p className="mt-3 flex flex-wrap gap-x-4 text-sm text-ink-soft">
+            <span>Logo et couverture sont facultatifs. Touche l&apos;image pour la choisir.</span>
+            {d.logo && (
+              <button type="button" className="underline" onClick={() => clear("logo")}>
+                Retirer le logo
+              </button>
+            )}
+            {d.cover && (
+              <button type="button" className="underline" onClick={() => clear("cover")}>
+                Retirer la couverture
+              </button>
+            )}
+          </p>
         </div>
-        <p className="mt-3 flex flex-wrap gap-x-4 text-sm text-ink-soft">
-          <span>Logo et couverture sont facultatifs. Touche l&apos;image pour la choisir.</span>
-          {d.logo && (
-            <button type="button" className="underline" onClick={() => clear("logo")}>
-              Retirer le logo
-            </button>
-          )}
-          {d.cover && (
-            <button type="button" className="underline" onClick={() => clear("cover")}>
-              Retirer la couverture
-            </button>
-          )}
-        </p>
-      </div>
+      )}
 
       <Field label="Nom de la boutique">
         <input id="b-shop" className="field" maxLength={40} value={d.shopName} onChange={(e) => up({ shopName: e.target.value })} placeholder="Madd & Co" />
       </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Prénom affiché aux clients">
-          <input id="b-first" className="field" maxLength={40} value={d.firstName} onChange={(e) => up({ firstName: e.target.value })} />
-        </Field>
+      <div className={initial ? "grid gap-4 sm:grid-cols-2" : undefined}>
+        {initial && (
+          <Field label="Prénom affiché aux clients">
+            <input id="b-first" className="field" maxLength={40} value={d.firstName} onChange={(e) => up({ firstName: e.target.value })} />
+          </Field>
+        )}
         <Field label="Classe ou service">
           <input id="b-promo" className="field" maxLength={60} value={d.promo} onChange={(e) => up({ promo: e.target.value })} placeholder="DIT1 Génie civil" />
         </Field>
       </div>
       <Field label="Ton prénom et ton nom de famille">
         <input id="b-full" className="field" maxLength={80} autoComplete="name" value={d.fullName} onChange={(e) => up({ fullName: e.target.value })} placeholder="Awa Ndiaye" />
-        <span className="text-sm text-ink-soft">Seule l&apos;équipe du site le voit, pour savoir qui vend.</span>
+        <span className="text-sm text-ink-soft">{initial ? "Seule l'équipe du site le voit, pour savoir qui vend." : `Les clients voient seulement ${firstName ? `« ${firstName} »` : "ton prénom"}. Le reste est pour l'équipe du site.`}</span>
       </Field>
       <Field label="Numéro WhatsApp">
         <div id="b-phone" className="field flex items-center !p-0">
@@ -158,31 +167,35 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
           <input className="min-w-0 flex-1 bg-transparent px-3 py-2.5 outline-none" inputMode="tel" value={d.whatsapp} onChange={(e) => up({ whatsapp: e.target.value })} placeholder="77 123 45 67" />
         </div>
       </Field>
-      <Field label="Ce que tu vends (facultatif)">
-        <input className="field" maxLength={160} value={d.bio} onChange={(e) => up({ bio: e.target.value })} placeholder="Madd et jus frais tous les midis" />
-      </Field>
-      <fieldset>
-        <legend className="mb-1.5 text-sm font-medium">Couleur de la boutique</legend>
-        <div className="flex flex-wrap gap-2">
-          {SHOP_COLORS.map((c) => (
-            <button
-              type="button"
-              key={c}
-              onClick={() => up({ color: c })}
-              aria-label={`Couleur ${c}`}
-              className={`h-8 w-8 rounded-full ring-offset-2 transition ${d.color === c ? "ring-2 ring-ink" : ""}`}
-              style={{ background: c }}
-            />
-          ))}
-          <label className={`relative grid h-8 cursor-pointer place-items-center rounded-full border border-line px-3 text-sm ring-offset-2 focus-within:ring-2 ${SHOP_COLORS.includes(d.color) ? "" : "ring-2 ring-ink"}`} style={SHOP_COLORS.includes(d.color) ? undefined : { background: d.color, color: inkOn(d.color) }}>
-            Autre
-            <input type="color" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" aria-label="Choisir une autre couleur" value={d.color} onChange={(e) => up({ color: e.target.value.toLowerCase() })} />
-          </label>
-        </div>
-      </fieldset>
-      <div id="b-places">
-        <DeliveryFields value={d.delivery} onChange={(delivery) => up({ delivery })} />
-      </div>
+      {initial && (
+        <>
+          <Field label="Ce que tu vends (facultatif)">
+            <input className="field" maxLength={160} value={d.bio} onChange={(e) => up({ bio: e.target.value })} placeholder="Madd et jus frais tous les midis" />
+          </Field>
+          <fieldset>
+            <legend className="mb-1.5 text-sm font-medium">Couleur de la boutique</legend>
+            <div className="flex flex-wrap gap-2">
+              {SHOP_COLORS.map((c) => (
+                <button
+                  type="button"
+                  key={c}
+                  onClick={() => up({ color: c })}
+                  aria-label={`Couleur ${c}`}
+                  className={`h-8 w-8 rounded-full ring-offset-2 transition ${d.color === c ? "ring-2 ring-ink" : ""}`}
+                  style={{ background: c }}
+                />
+              ))}
+              <label className={`relative grid h-8 cursor-pointer place-items-center rounded-full border border-line px-3 text-sm ring-offset-2 focus-within:ring-2 ${SHOP_COLORS.includes(d.color) ? "" : "ring-2 ring-ink"}`} style={SHOP_COLORS.includes(d.color) ? undefined : { background: d.color, color: inkOn(d.color) }}>
+                Autre
+                <input type="color" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" aria-label="Choisir une autre couleur" value={d.color} onChange={(e) => up({ color: e.target.value.toLowerCase() })} />
+              </label>
+            </div>
+          </fieldset>
+          <div id="b-places">
+            <DeliveryFields value={d.delivery} onChange={(delivery) => up({ delivery })} />
+          </div>
+        </>
+      )}
       {!initial && (
         <label id="b-terms" className="flex items-start gap-3 text-sm">
           <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-madd" checked={terms} onChange={(e) => setTerms(e.target.checked)} />

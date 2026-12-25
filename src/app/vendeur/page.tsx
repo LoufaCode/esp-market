@@ -36,7 +36,8 @@ function Onboarding({ logged }: { logged: boolean }) {
         <div className="lg:py-6">
           {logged ? (
             <>
-              <h2 className="mb-5 text-2xl font-bold">Ouvrir ma boutique</h2>
+              <h2 className="text-2xl font-bold">Ouvrir ma boutique</h2>
+              <p className="mb-5 mt-1 text-sm text-ink-soft">Quatre réponses suffisent. Logo, couleur et livraison : quand tu veux, après.</p>
               <ShopForm submit="Ouvrir ma boutique" onSubmit={async (p) => !!(await act("save_shop", { p }))} />
             </>
           ) : (
@@ -88,7 +89,11 @@ function Dashboard({ shop: v }: { shop: MyShop }) {
 
       {v.status === "pending" && (
         <Note pose="telephone" title="Ta boutique attend sa validation">
-          On vérifie chaque vendeur avant de le montrer à toute l&apos;école. En attendant, ajoute tes produits : ils seront visibles dès que c&apos;est validé.
+          On vérifie chaque vendeur avant de le montrer à toute l&apos;école. En attendant, ajoute tes produits : ils seront visibles dès que c&apos;est validé. Tu peux aussi{" "}
+          <Link href="/vendeur/boutique" className="underline underline-offset-2">
+            mettre ton logo, ta couleur et une phrase
+          </Link>
+          .
         </Note>
       )}
       {v.status === "suspended" && (
