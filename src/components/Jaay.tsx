@@ -14,10 +14,11 @@ const POSES = {
 
 export type JaayPose = keyof typeof POSES;
 
-export function Jaay({ pose, className = "", alt = "", first }: { pose: JaayPose; className?: string; alt?: string; first?: boolean }) {
+/** sizes : largeur affichée, pour que le téléphone prenne la petite image quand elle suffit. */
+export function Jaay({ pose, className = "", alt = "", first, sizes = "(max-width: 639px) 175px, 290px" }: { pose: JaayPose; className?: string; alt?: string; first?: boolean; sizes?: string }) {
   const [w, h] = POSES[pose];
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={`/mascotte/${pose}.webp`} srcSet={`/mascotte/${pose}-s.webp ${Math.round(w / 2)}w, /mascotte/${pose}.webp ${w}w`} sizes="(max-width: 639px) 175px, 290px" alt={alt} width={w} height={h} loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : "auto"} className={`select-none ${className}`} draggable={false} />
+    <img src={`/mascotte/${pose}.webp`} srcSet={`/mascotte/${pose}-s.webp ${Math.round(w / 2)}w, /mascotte/${pose}.webp ${w}w`} sizes={sizes} alt={alt} width={w} height={h} loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : "auto"} className={`select-none ${className}`} draggable={false} />
   );
 }
