@@ -7,6 +7,7 @@ import { Bell, Home, LayoutGrid, MessageCircle, Package, Store, User } from "luc
 import { CATEGORIES, isOpen } from "@/lib/catalog";
 import { usePath } from "@/lib/path";
 import { useStore } from "@/lib/store";
+import { Avatar } from "./Avatar";
 import { Logo } from "./Logo";
 import { Garland, NoelBar, useNoel } from "./Noel";
 import { SearchBar } from "./SearchBar";
@@ -73,7 +74,7 @@ function Bar({ path, q }: { path: string; q: { get(name: string): string | null 
           {icons.map(({ href, label, icon: Icon, n }, i) => (
             <Link key={href} href={href} className={`tilt flex-col items-center gap-0.5 hover:text-madd-dark ${icon(href)} ${path.startsWith(href) ? "font-semibold" : ""}`}>
               <span className="drop relative" style={{ "--i": i } as React.CSSProperties}>
-                <Icon size={22} strokeWidth={1.8} />
+                {href === "/compte" && c.user?.photo ? <Avatar name={c.user.name} photo={c.user.photo} size={24} /> : <Icon size={22} strokeWidth={1.8} />}
                 <Badge n={n} />
               </span>
               <span className="max-w-16 truncate sm:max-w-20">{label}</span>

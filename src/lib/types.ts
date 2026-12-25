@@ -83,6 +83,8 @@ export type Order = {
   vendorId: string;
   shopName: string;
   buyerName: string;
+  /** Photo du client, donnée seulement au vendeur de la commande. */
+  buyerPhoto?: string | null;
   /** Numéro de l'autre personne (vide si elle a supprimé son compte). */
   phone: string;
   rating: number | null;
@@ -97,6 +99,8 @@ export type Thread = {
   selling: boolean;
   stopped: boolean;
   name: string;
+  /** Photo du client, vue par le vendeur. */
+  photo?: string | null;
   lastAt: number | null;
   /** Dernier message lu par l'autre personne. */
   seen: number;
@@ -111,12 +115,13 @@ export type ReportedThread = {
   bySeller: boolean;
   buyerId: string;
   buyer: string;
+  buyerPhoto?: string | null;
   shopId: string;
   shopName: string;
   at: number;
   messages: { id: number; seller: boolean; body: string; image: string | null; at: number }[];
 };
-export type User = { id: string; name: string; phone: string | null; admin: boolean; blocked: boolean };
+export type User = { id: string; name: string; phone: string | null; photo?: string | null; admin: boolean; blocked: boolean };
 export type ShopChange = { shopName: string; whatsapp: string };
 export type MyShop = Vendor & { whatsapp: string; fullName?: string | null; reason: string | null; change: ShopChange | null; views: number; revenue: number };
 

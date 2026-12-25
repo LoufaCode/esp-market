@@ -10,6 +10,7 @@ import { shrink } from "@/lib/image";
 import { act, dropDraft, onMessage, openChat, refreshThreads, toast, useStore } from "@/lib/store";
 import type { Conversation, Message, Thread } from "@/lib/types";
 import { Gate } from "./Gate";
+import { Avatar } from "./Avatar";
 import { Jaay } from "./Jaay";
 import { ProductImage } from "./ProductCard";
 import { PushButton } from "./Push";
@@ -96,11 +97,7 @@ function Face({ thread: t }: { thread: Thread }) {
   const s = useStore();
   const shop = s.vendors.find((v) => v.id === t.shopId);
   if (!t.selling && shop?.logo) return <ProductImage src={shop.logo} className="h-11 w-11 shrink-0 rounded-full" />;
-  return (
-    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-navy text-lg font-bold text-white" aria-hidden="true">
-      {t.name.charAt(0).toUpperCase()}
-    </span>
-  );
+  return <Avatar name={t.name} photo={t.photo} />;
 }
 
 export function ConversationPage() {

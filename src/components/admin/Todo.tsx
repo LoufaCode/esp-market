@@ -1,5 +1,6 @@
 "use client";
 
+import { Avatar } from "@/components/Avatar";
 import Link from "next/link";
 import { Flag, MessageSquareWarning, Pencil, UserX } from "lucide-react";
 import { ago, formatPhone } from "@/lib/catalog";
@@ -117,7 +118,7 @@ export function Todo({ d, todo }: { d: Data; todo: number }) {
       {talks.map((t) => (
         <Item
           key={t.id}
-          icon={<MessageSquareWarning size={22} />}
+          icon={t.buyerPhoto ? <Avatar name={t.buyer} photo={t.buyerPhoto} size={24} /> : <MessageSquareWarning size={22} />}
           title={`Discussion signalée : ${t.shopName} et ${t.buyer}`}
           actions={
             <>

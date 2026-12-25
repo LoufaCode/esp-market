@@ -555,3 +555,28 @@ test("tableau de bord : l'admin sait qui est derrière chaque boutique, et lui s
   for (const who of [u, STRANGER]) await refused(rpc(who, "admin_pulse"), /admin|bloqué/);
   await refused(rpc(null, "admin_pulse"), /permission denied/);
 });
+
+test("profil : photo et numéro modifiables, photo vue seulement par le vendeur concerné", async () => {
+  const { seller, buyer, sid } = await chatShop("Chez Profil", "77 000 09 07");
+  const pic = `${buyer}/11111111-2222-3333-4444-555555555555.webp`;
+  await rpc(buyer, "save_profile", { p_name: "  Awa   Fall ", p_phone: "77 111 22 33", p_photo: pic });
+  assert.deepEqual((({ name, phone, photo }) => [name, phone, photo])((await rpc(buyer, "my_state")).user), ["Awa Fall", "221771112233", pic]);
+  // Ni la photo de quelqu'un d'autre, ni un lien, ni le nom de l'équipe, ni une pub.
+  for (const bad of ["https://exemple.sn/a.webp", pic.replace(buyer, seller), `${buyer}/../a.webp`]) await refused(rpc(buyer, "save_profile", { p_name: "Awa", p_photo: bad }), /Photo invalide/);
+  await refused(rpc(buyer, "save_profile", { p_name: "ESP Market" }), /réservé/);
+  await refused(rpc(buyer, "save_profile", { p_name: "Awa wa.me/221" }), /Pas de lien/);
+  await refused(rpc(buyer, "save_profile", { p_name: "A" }), /prénom/);
+  await refused(rpc(buyer, "save_profile", { p_name: "Awa", p_phone: "12" }), /invalide/);
+  await refused(rpc(null, "save_profile", { p_name: "Awa" }), /permission denied/);
+  const p = await rpc(seller, "save_product", { p: product(seller) });
+  const o = await rpc(buyer, "place_order", order(sid, [{ id: p, qty: 1 }]));
+  assert.equal((await rpc(buyer, "my_state")).user.photo, pic, "commander garde la photo");
+  assert.equal((await rpc(seller, "my_state")).shopOrders.find((x) => x.id === o.id).buyerPhoto, pic);
+  assert.equal((await rpc(buyer, "my_state")).orders.find((x) => x.id === o.id).buyerPhoto, null);
+  const t = await rpc(buyer, "open_thread", { p_shop: sid });
+  await rpc(buyer, "send_message", { p_thread: t, p_body: "Salut" });
+  assert.deepEqual([(await rpc(seller, "my_threads"))[0].photo, (await rpc(buyer, "my_threads")).find((x) => x.id === t).photo], [pic, null]);
+  assert.equal(JSON.stringify([await rpc(null, "catalog"), await rpc(STRANGER, "my_state")]).includes(pic), false);
+  await rpc(buyer, "save_profile", { p_name: "Awa" });
+  assert.deepEqual((({ phone, photo }) => [phone, photo])((await rpc(buyer, "my_state")).user), [null, null]);
+});

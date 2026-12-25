@@ -7,6 +7,7 @@ import { Minus, Plus, X } from "lucide-react";
 import { formatPhone, formatPrice, isLive, orderMessage, wa } from "@/lib/catalog";
 import { act, actions, askLogin, useStore, type Ordering } from "@/lib/store";
 import type { Order, Product, User, Vendor } from "@/lib/types";
+import { Avatar } from "./Avatar";
 import { Jaay } from "./Jaay";
 import { PushButton } from "./Push";
 import { ProductImage } from "./ProductCard";
@@ -53,6 +54,8 @@ function Sheet({ start, vendor: v, products, user }: { start: Ordering; vendor: 
   const [qty, setQty] = useState<Record<string, number>>(start.qty ?? (products.find((p) => p.id === start.productId)?.options?.length ? {} : { [start.productId]: 1 }));
   const [name, setName] = useState(user?.name ?? "");
   const [phone, setPhone] = useState(user?.phone ? formatPhone(user.phone) : "");
+  // Déjà donnés une fois : on les rappelle sur une ligne au lieu de les redemander.
+  const [known, setKnown] = useState(!!user?.phone && (user?.name.trim().length ?? 0) >= 2);
   const [pickup, setPickup] = useState(start.pickup ?? "");
   const d = v.delivery;
   // Sans frais, la plupart des gens préfèrent qu'on vienne à eux. Avec des frais, c'est à eux de le demander.
@@ -186,7 +189,19 @@ function Sheet({ start, vendor: v, products, user }: { start: Ordering; vendor: 
           <Field label={service ? "Explique ce que tu veux" : "Une précision ? (facultatif)"}>
             <input className="field" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder={service ? "Une affiche A3 pour notre tournoi, samedi 10" : "Sans piment"} />
           </Field>
-          {user && (
+          {user && known && (
+            <div className="flex items-center gap-3 rounded-[10px] border border-line p-3">
+              <Avatar name={name} photo={user.photo} size={40} />
+              <p className="min-w-0 flex-1 text-sm">
+                <span className="block truncate font-semibold">{name}</span>
+                <span className="text-ink-soft">{phone}</span>
+              </p>
+              <button type="button" className="p-1 text-sm underline" onClick={() => setKnown(false)}>
+                Modifier
+              </button>
+            </div>
+          )}
+          {user && !known && (
             <div className="grid grid-cols-2 gap-3">
               <Field label="Ton prénom">
                 <input className="field" required minLength={2} maxLength={60} autoComplete="given-name" value={name} onChange={(e) => setName(e.target.value)} />

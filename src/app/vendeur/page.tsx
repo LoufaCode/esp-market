@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ago, formatPhone, formatPrice, isLive, isOpen, priceLabel, sellerStatus, wa } from "@/lib/catalog";
 import { act, actions, useStore } from "@/lib/store";
 import { Gate } from "@/components/Gate";
+import { Avatar } from "@/components/Avatar";
 import { ChatButton } from "@/components/Chat";
 import { Jaay } from "@/components/Jaay";
 import { PushButton } from "@/components/Push";
@@ -268,8 +269,9 @@ function SellerOrder({ order: o, shop: v }: { order: Order; shop: MyShop }) {
   const n = NEXT[o.status]!;
   return (
     <li className={`panel p-4 ${o.status === "sent" ? "!border-madd" : ""}`}>
-      <div className="flex items-baseline justify-between gap-4">
-        <p className="font-bold">
+      <div className="flex items-center justify-between gap-4">
+        <p className="flex min-w-0 items-center gap-2.5 font-bold">
+          <Avatar name={o.buyerName} photo={o.buyerPhoto} size={36} />
           {o.buyerName} <span className="font-normal text-ink-soft">{ago(o.createdAt, at)}</span>
         </p>
         <p className="text-sm">{sellerStatus(o)}</p>
