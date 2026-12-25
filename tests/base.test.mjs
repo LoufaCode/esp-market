@@ -615,3 +615,9 @@ test("photos : une boutique suspendue garde la photo de profil, trois envois par
   await db.query("update public.profiles set blocked = true where id = $1", [seller]);
   await refused(send(seller), /row-level security/);
 });
+
+test("quantité du prix : un montant retapé ne s'affiche pas, une vraie quantité si", async () => {
+  const { unitOf } = await import("../src/lib/catalog.ts");
+  for (const x of ["", "100f", "100 F", "1 000 FCFA", "500", "/ 100f", "250 francs"]) assert.equal(unitOf(x), "", x);
+  for (const x of ["/ paquet", "les 3", "/ 100 g", "33 cl", "/ heure", "3 pages"]) assert.equal(unitOf(x), x);
+});
