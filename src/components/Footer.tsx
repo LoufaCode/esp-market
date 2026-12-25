@@ -6,6 +6,7 @@ import { CATEGORIES } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { Jaay } from "./Jaay";
 import { Logo } from "./Logo";
+import { ThemeButton } from "./ThemeButton";
 
 export function Footer() {
   const path = usePath();
@@ -60,6 +61,8 @@ export function Footer() {
               <Logo size={30} light />
             </Link>
             <p className="max-w-sm text-xs text-white/70">Projet d&apos;étudiants, indépendant de l&apos;École supérieure polytechnique. Paiement en main propre, sans commission.</p>
+            {/* Aussi ici : un visiteur sans compte doit pouvoir changer. */}
+            <ThemeButton className="self-start py-2 text-white/75 hover:text-white" />
           </div>
           <nav aria-label="Informations légales" className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-white/75">
             {[

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { ThemeButton } from "./ThemeButton";
 import { useSearchParams } from "next/navigation";
 import { Bell, Home, LayoutGrid, MessageCircle, Package, Store, User } from "lucide-react";
 import { CATEGORIES, isOpen } from "@/lib/catalog";
@@ -80,7 +79,6 @@ function Bar({ path, q }: { path: string; q: { get(name: string): string | null 
               <span className="max-w-16 truncate sm:max-w-20">{label}</span>
             </Link>
           ))}
-          <ThemeButton />
         </nav>
       </div>
       {!work && (

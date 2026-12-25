@@ -15,6 +15,7 @@ import { Gate } from "@/components/Gate";
 import { ShopLogo } from "@/components/ProductCard";
 import { PushButton } from "@/components/Push";
 import { Field } from "@/components/ShopForm";
+import { ThemeButton } from "@/components/ThemeButton";
 
 export default function AccountPage() {
   const router = useRouter();
@@ -62,6 +63,9 @@ export default function AccountPage() {
           </Link>
 
           <ul className="mt-9 divide-y divide-line border-y border-line">
+            <li>
+              <ThemeButton className="w-full py-3.5 font-medium" />
+            </li>
             <Row href="/avis" icon={<MessageCircle size={20} />}>
               Écrire à l&apos;équipe
             </Row>
