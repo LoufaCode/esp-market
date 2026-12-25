@@ -165,6 +165,21 @@ export type AdminStats = {
   feedback: (Feedback & { author: string; shop: string | null })[];
 };
 
+/** admin_accounts() : tous les comptes du site. */
+export type AdminAccount = {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  admin: boolean;
+  blocked: boolean;
+  createdAt: number;
+  seenAt: number | null;
+  orders: number;
+  done: number;
+  shop: { name: string; slug: string; status: "active" | "pending" | "suspended" } | null;
+};
+
 /** admin_pulse() : l'identité des vendeurs et de quoi agir. Absent tant que la migration 0009 n'est pas passée. */
 export type AdminPulse = {
   owners: Record<string, { userId: string; name: string; declared: boolean; email: string | null; since: number }>;

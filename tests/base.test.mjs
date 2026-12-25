@@ -615,3 +615,30 @@ test("photos : une boutique suspendue garde la photo de profil, trois envois par
   await db.query("update public.profiles set blocked = true where id = $1", [seller]);
   await refused(send(seller), /row-level security/);
 });
+
+test("comptes : l'admin voit tout le monde, les autres rien, et personne ne devient admin depuis le site", async () => {
+  const list = await rpc(ADMIN, "admin_accounts");
+  const { rows } = await db.query("select count(*)::int as n from public.profiles");
+  assert.equal(list.length, rows[0].n);
+  assert.deepEqual(list.filter((u) => u.admin).map((u) => u.id), [ADMIN]);
+  assert.equal(list.some((u) => "photo" in u), false);
+  const seller = list.find((u) => u.shop);
+  assert.ok(seller.shop.name && seller.phone && seller.createdAt > 0);
+  for (const who of [AWA, BABA, STRANGER]) await refused(rpc(who, "admin_accounts"), /admin|bloqué|Connecte-toi/);
+  await refused(rpc(null, "admin_accounts"), /permission denied/);
+  const user = list.find((u) => !u.admin && !u.blocked).id;
+  // Le verrou tient même pour une requête faite avec tous les droits, si elle vient de quelqu'un de connecté.
+  await refused(
+    db.transaction(async (tx) => {
+      await tx.query("select set_config('test.uid', $1, true)", [user]);
+      await tx.query("update public.profiles set role = 'admin' where id = $1", [user]);
+    }),
+    /rôle ne se change pas/,
+  );
+  await refused(as(user, "update public.profiles set role = 'admin'"), /permission denied/);
+  await refused(db.query("insert into public.profiles (id, role) values (gen_random_uuid(), 'admin')"), /ne naît pas admin/);
+  // À la main dans la base, ça marche, et l'admin en place est prévenu.
+  await db.query("update public.profiles set role = 'admin' where id = $1", [user]);
+  assert.ok((await rpc(ADMIN, "my_state")).notices.some((n) => n.title.startsWith("Nouvel admin")));
+  await db.query("update public.profiles set role = 'user' where id = $1", [user]);
+});
