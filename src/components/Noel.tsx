@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { imageUrl } from "@/lib/backend";
 import { priceLabel } from "@/lib/catalog";
 import { isNoel } from "@/lib/saison";
-import { Objet } from "./Objet";
 import { useStore } from "@/lib/store";
 import type { Product } from "@/lib/types";
 
@@ -53,7 +52,7 @@ function CalmButton() {
   );
 }
 
-/* ---------- Le menu rouge : gros flocons, bonhomme, sapin, cadeaux, et le traîneau qui passe ---------- */
+/* ---------- Le menu rouge : gros flocons derrière ---------- */
 
 const BIG = [
   { x: 4, s: 46, t: 15, d: 2 },
@@ -66,46 +65,15 @@ const BIG = [
   { x: 95, s: 34, t: 13, d: 6 },
 ];
 
-export function NoelBar({ scene }: { scene: boolean }) {
+export function NoelBar() {
   return (
-    <div aria-hidden="true" className="contents">
-      <div className="noel-flakes">
-        {BIG.map((f) => (
-          <span key={f.x} style={{ left: `${f.x}%`, animationDuration: `${f.t}s`, animationDelay: `${-f.d}s` }}>
-            <Objet n="flocon" size={f.s} />
-          </span>
-        ))}
-      </div>
-      {scene && (
-        <div className="noel-scene">
-          {[
-            ["sapin", 46],
-            ["cadeau", 30],
-            ["bonhomme", 44],
-            ["chaussettes", 36],
-            ["sapin", 38],
-            ["bonbon", 22],
-            ["cadeau", 36],
-            ["renne", 46],
-            ["sapin", 48],
-          ].map(([n, size], i) => (
-            <span key={i} className="drop" style={{ "--i": 8 + i * 1.6 } as Vars}>
-              <Objet n={n as string} size={size as number} />
-            </span>
-          ))}
-        </div>
-      )}
-      {scene && (
-        <div className="sleigh">
-          <Objet n="renne" size={74} />
-          <Objet n="renne" size={74} />
-          <span className="sleigh-seat">
-            <Objet n="cadeau" size={40} />
-            <Objet n="bonbon" size={26} />
-            <Objet n="traineau" size={78} />
-          </span>
-        </div>
-      )}
+    <div className="noel-flakes" aria-hidden="true">
+      {BIG.map((f) => (
+        <span key={f.x} style={{ left: `${f.x}%`, animationDuration: `${f.t}s`, animationDelay: `${-f.d}s` }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/noel/3d/flocon.webp" alt="" width={f.s} height={f.s} draggable={false} />
+        </span>
+      ))}
     </div>
   );
 }

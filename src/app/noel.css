@@ -418,12 +418,6 @@ header:has(.garland) ~ main:has(.hero) {
 [data-theme="dark"] .noel-bar form[role="search"] ::placeholder {
   color: #e3b6bc;
 }
-.objet {
-  display: block;
-  object-fit: contain;
-  user-select: none;
-}
-
 /* Le sac porte le bonnet ; on le touche, le bonnet saute. */
 .logo-hat img {
   position: absolute;
@@ -440,7 +434,7 @@ a:hover > * > .logo-hat img {
   transform: translateY(-22%) rotate(-14deg);
 }
 
-/* Les objets tombent du haut de l'écran et rebondissent à leur place. */
+/* Au chargement, les boutons tombent et rebondissent à leur place. */
 .noel-bar .drop {
   animation: drop 1s calc(var(--i, 0) * 55ms) backwards;
   animation-timing-function: linear(0, 0.16 12%, 0.62 24%, 1 34%, 0.86 43%, 0.8 50%, 0.88 57%, 1 65%, 0.955 73%, 1 82%, 0.99 90%, 1);
@@ -448,79 +442,6 @@ a:hover > * > .logo-hat img {
 @keyframes drop {
   from {
     transform: translateY(-130px) rotate(-14deg);
-  }
-}
-
-/* Chaque objet bouge à sa façon. */
-.noel-bar a .objet,
-.noel-bar button .objet,
-.bottom-tabs .objet {
-  transform-origin: 50% 90%;
-}
-.objet-suivis {
-  transform-origin: 50% 4% !important;
-}
-.noel-bar .objet-suivis {
-  animation: ring 7s 2.5s infinite;
-}
-@media (hover: hover) {
-  .noel-bar a:hover .objet,
-  .noel-bar button:hover .objet {
-    animation: hop 0.7s cubic-bezier(0.3, 0.7, 0.4, 1);
-  }
-  .noel-bar a:hover .objet-suivis {
-    animation: ring 1.4s infinite;
-    animation-timing-function: ease-in-out;
-  }
-  .noel-bar a:hover .objet-chaussures {
-    animation: step 0.7s ease-in-out;
-  }
-  .noel-bar button:hover .objet-jour,
-  .noel-bar button:hover .objet-nuit {
-    animation: spin3d 0.9s var(--ease-out-soft);
-  }
-}
-@keyframes ring {
-  0%,
-  16%,
-  to {
-    transform: rotate(0);
-  }
-  3% {
-    transform: rotate(20deg);
-  }
-  6% {
-    transform: rotate(-16deg);
-  }
-  9% {
-    transform: rotate(10deg);
-  }
-  12% {
-    transform: rotate(-5deg);
-  }
-}
-@keyframes hop {
-  18% {
-    transform: scale(1.16, 0.8);
-  }
-  45% {
-    transform: translateY(-10px) scale(0.92, 1.12) rotate(-7deg);
-  }
-  72% {
-    transform: scale(1.1, 0.88);
-  }
-}
-@keyframes step {
-  30% {
-    transform: translate(-3px, -5px) rotate(-22deg);
-  }
-  65% {
-    transform: translate(4px, 0) rotate(8deg);
-  }
-}
-@keyframes spin3d {
-  from {
-    transform: perspective(200px) rotateY(-360deg);
   }
 }
 
@@ -543,103 +464,13 @@ a:hover > * > .logo-hat img {
   }
 }
 
-/* Le petit monde posé au bout des catégories, sur les grands écrans */
-.noel-scene {
-  position: absolute;
-  right: max(1.5rem, calc(50% - 59.5rem));
-  bottom: -4px;
-  z-index: 1;
-  display: none;
-  align-items: flex-end;
-  gap: clamp(8px, 1.4vw, 30px);
-  pointer-events: none;
-}
-@media (min-width: 1700px) {
-  .noel-scene {
-    display: flex;
-  }
-}
-
-/* Le traîneau traverse l'accueil au-dessus de la photo, puis revient de temps en temps. */
-.sleigh {
-  position: absolute;
-  top: calc(100% + 26px);
-  right: 0;
-  z-index: 3;
-  display: none;
-  align-items: flex-end;
-  gap: 2px;
-  pointer-events: none;
-  translate: 110% 0;
-  animation: fly 34s 1.6s linear infinite;
-}
-:root:has(.hero) .sleigh {
-  display: flex;
-}
-.sleigh > .objet {
-  animation: gallop 0.52s ease-in-out infinite alternate;
-}
-.sleigh > .objet:nth-child(2) {
-  animation-delay: -0.3s;
-}
-.sleigh-seat {
-  position: relative;
-  margin-left: 4px;
-  animation: gallop 0.8s -0.2s ease-in-out infinite alternate;
-}
-.sleigh-seat .objet-cadeau,
-.sleigh-seat .objet-bonbon {
-  position: absolute;
-  left: 20px;
-  bottom: 50px;
-}
-.sleigh-seat .objet-bonbon {
-  left: 54px;
-  bottom: 48px;
-}
-@keyframes gallop {
-  from {
-    transform: translateY(3px) rotate(4deg);
-  }
-  to {
-    transform: translateY(-6px) rotate(-5deg);
-  }
-}
-@keyframes fly {
-  0% {
-    translate: 110% 30px;
-  }
-  7% {
-    translate: -30vw 0;
-  }
-  14% {
-    translate: -70vw 26px;
-  }
-  22%,
-  to {
-    translate: calc(-100vw - 110%) -10px;
-  }
-}
-@media (max-width: 639px) {
-  .sleigh {
-    top: calc(100% - 4px);
-    scale: 0.55;
-    transform-origin: 100% 0;
-  }
-}
 :root[data-calme] :is(.noel-bar, .noel-bar *) {
   animation: none !important;
-}
-:root[data-calme] .sleigh {
-  display: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
   .noel-bar,
   .noel-bar * {
     animation: none !important;
-  }
-  .sleigh {
-    display: none !important;
   }
 }
 /* Très petits téléphones : tout reste sur une ligne. */
