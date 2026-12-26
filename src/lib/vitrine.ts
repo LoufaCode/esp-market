@@ -27,6 +27,31 @@ export function mix(products: Product[], vendors: Vendor[], at: number): Product
   return out;
 }
 
+/** Le même article publié dans plusieurs rayons n'a qu'une place sur l'accueil : la première publiée. */
+export function once(products: Product[]): Product[] {
+  const first = new Map<string, Product>();
+  const key = (p: Product) => `${p.vendorId} ${p.name.trim().toLowerCase().replace(/\s+/g, " ")} ${p.price}`;
+  for (const p of products) {
+    const seen = first.get(key(p));
+    if (!seen || p.createdAt < seen.createdAt) first.set(key(p), p);
+  }
+  return products.filter((p) => first.get(key(p)) === p);
+}
+
+/** Les plus récents, une boutique après l'autre : tout republier le même jour ne prend pas toute la tête. */
+export function newest(products: Product[]): Product[] {
+  const turn = new Map<string, number>();
+  return [...products]
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .map((p) => {
+      const n = turn.get(p.vendorId) ?? 0;
+      turn.set(p.vendorId, n + 1);
+      return { p, n };
+    })
+    .sort((a, b) => a.n - b.n || b.p.createdAt - a.p.createdAt)
+    .map((x) => x.p);
+}
+
 /**
  * « Ouvert en ce moment » : une autre boutique passe devant toutes les dix minutes.
  * À chaque tour complet, l'ordre est retiré au sort, donc chacune est première aussi souvent que les autres.

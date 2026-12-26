@@ -1,5 +1,6 @@
 import { categoryOf, normalize } from "./catalog";
 import type { Product, Vendor } from "./types";
+import { mix } from "./vitrine";
 
 /** Les mots que les gens tapent, et ceux que les vendeurs écrivent. */
 const SAME: Record<string, string[]> = {
@@ -36,19 +37,20 @@ function score(word: string, name: string, shop: string, rest: string): number {
   return word.length >= 5 && `${name} ${shop}`.split(/[^a-z0-9]+/).some((t) => close(word, t.replace(/[sx]$/, ""))) ? 1 : 0;
 }
 
-/** Les produits qui répondent à tous les mots, les meilleurs d'abord. */
-export function search(s: { products: Product[]; vendors: Vendor[] }, q: string): Product[] {
+/** Les produits qui répondent à tous les mots, les meilleurs d'abord. À égalité, les boutiques passent à tour de rôle. */
+export function search(s: { products: Product[]; vendors: Vendor[]; at: number }, q: string): Product[] {
   const words = wordsOf(q);
   if (!words.length) return [];
   const shops = new Map(s.vendors.map((v) => [v.id, normalize(`${v.shopName} ${v.firstName}`)]));
-  return s.products
+  const found = s.products
     .map((p) => {
       const each = words.map((w) => score(w, normalize(p.name), shops.get(p.vendorId) ?? "", normalize(`${p.description} ${p.category} ${categoryOf(p.category).label}`)));
       return { p, n: each.includes(0) ? 0 : each.reduce((a, b) => a + b, 0) };
     })
-    .filter((x) => x.n)
-    .sort((a, b) => b.n - a.n || b.p.orders - a.p.orders || b.p.createdAt - a.p.createdAt)
-    .map((x) => x.p);
+    .filter((x) => x.n);
+  return [...new Set(found.map((x) => x.n))]
+    .sort((a, b) => b - a)
+    .flatMap((n) => mix(found.filter((x) => x.n === n).map((x) => x.p), s.vendors, s.at));
 }
 
 const RECENT = "esp-market:recherches";

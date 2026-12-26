@@ -15,7 +15,7 @@ import { Shelf, TONES } from "@/components/Shelf";
 import { WishBox } from "@/components/Wish";
 import { isNoel } from "@/lib/saison";
 import type { CategoryId, Product, Vendor } from "@/lib/types";
-import { atMost, fair, fold, mix } from "@/lib/vitrine";
+import { atMost, fair, fold, mix, once } from "@/lib/vitrine";
 
 /** En dessous, une rangée « promos » ou « bientôt fini » viderait les rayons : elle attend que le marché grandisse. */
 const ROWS_FROM = 24;
@@ -27,7 +27,7 @@ export default function Home() {
   const [picked, setPicked] = useState<CategoryId | null>(null);
   const top = useRef<HTMLDivElement>(null);
   const vendorOf = (id: string) => s.vendors.find((v) => v.id === id);
-  const live = s.products.filter((p) => isLive(p, vendorOf(p.vendorId)));
+  const live = once(s.products.filter((p) => isLive(p, vendorOf(p.vendorId))));
   const noel = isNoel(s.at);
   const open = s.vendors.filter((v) => v.selling && live.some((p) => p.vendorId === v.id));
 
@@ -39,11 +39,10 @@ export default function Home() {
     left.forEach((p) => shown.add(p.id));
     return left;
   };
-  const soon = live
-    .filter((p) => p.until || (p.stock !== null && p.stock <= 5))
-    .sort((a, b) => (a.until ?? "99").localeCompare(b.until ?? "99"));
+  const soon = mix(live.filter((p) => p.until || (p.stock !== null && p.stock <= 5)), s.vendors, s.at);
   const hurry = take(soon, 10, 4);
-  const promos = take(live.filter((p) => discount(p) > 0).sort((a, b) => discount(b) - discount(a)), 10, 4);
+  // Pas du plus gros pourcentage au plus petit : un ancien prix inventé suffirait à passer devant.
+  const promos = take(mix(live.filter((p) => discount(p) > 0), s.vendors, s.at), 10, 4);
   const gifts = noel ? take(mix(live.filter((p) => ["mode", "chaussures", "beaute", "maison", "tech"].includes(p.category)), s.vendors, s.at), 4, 4) : [];
 
   // Chaque rayon a sa boîte. Dedans, les boutiques passent à tour de rôle : dix produits du même vendeur restent dans la leur.

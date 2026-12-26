@@ -10,7 +10,7 @@ import { act, logged, useStore } from "@/lib/store";
 import { Jaay } from "@/components/Jaay";
 import { PAYS } from "@/components/Pay";
 import { ProductCard } from "@/components/ProductCard";
-import { mix } from "@/lib/vitrine";
+import { fair, mix, newest } from "@/lib/vitrine";
 import type { CategoryId, Pay, Product } from "@/lib/types";
 
 export default function SearchPage() {
@@ -66,10 +66,10 @@ function Results() {
   let items = base.filter((p) => pass(p));
   // Sans recherche précise, les boutiques passent à tour de rôle : 60 produits ne cachent pas les autres.
   if (sort === "populaire" && !q) items = mix(items, s.vendors, s.at);
+  if (sort === "nouveau") items = newest(items);
   const by: Record<string, (a: Product, b: Product) => number> = {
     prix: (a, b) => a.price - b.price,
     cher: (a, b) => b.price - a.price,
-    nouveau: (a, b) => b.createdAt - a.createdAt,
     aime: (a, b) => (b.likes ?? 0) - (a.likes ?? 0),
   };
   items = [...items].sort((a, b) => Number(live(b)) - Number(live(a)) || (by[sort]?.(a, b) ?? 0));
@@ -85,7 +85,7 @@ function Results() {
   const inCat = base.filter((p) => pass(p, "cat"));
   const cats = CATEGORIES.map((c) => ({ ...c, n: inCat.filter((p) => p.category === c.id).length })).filter((c) => c.n || c.id === f.cat);
   const inShop = base.filter((p) => pass(p, "boutique"));
-  const shops = s.vendors.map((v) => ({ v, n: inShop.filter((p) => p.vendorId === v.id).length })).filter((x) => x.n || x.v.slug === f.boutique).sort((a, b) => b.n - a.n);
+  const shops = fair(s.vendors, s.at).map((v) => ({ v, n: inShop.filter((p) => p.vendorId === v.id).length })).filter((x) => x.n || x.v.slug === f.boutique);
   const pays = PAYS.filter((x) => s.vendors.some((v) => v.pay?.includes(x.id)));
 
   const on = [

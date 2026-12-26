@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { atMost, fair, fold, mix } from "../src/lib/vitrine.ts";
+import { atMost, fair, fold, mix, newest, once } from "../src/lib/vitrine.ts";
 
 const vendors = ["gros", "b", "c"].map((id) => ({ id }));
 const make = (vendorId, n, orders = 0) => Array.from({ length: n }, (_, i) => ({ id: `${vendorId}${i}`, vendorId, orders, createdAt: i }));
@@ -47,4 +47,16 @@ test("fair : à chaque tour, chaque boutique passe une fois en tête, et l'ordre
   const seen = new Map();
   for (const o of tour(3)) for (const x of o.slice(0, 15)) seen.set(x.id, (seen.get(x.id) ?? 0) + 1);
   assert.deepEqual([...new Set(seen.values())], [15]);
+});
+
+test("tricheur : le même article dans neuf rayons n'a qu'une place", () => {
+  const p = (id, vendorId, name, createdAt) => ({ id, vendorId, name, price: 500, createdAt });
+  const out = once([p("a", "x", "Sticker  Naruto", 2), p("b", "x", "sticker naruto", 1), p("c", "y", "Sticker Naruto", 3)]);
+  assert.deepEqual(out.map((x) => x.id), ["b", "c"]);
+});
+
+test("tricheur : republier dix articles d'un coup ne prend pas toute la tête des nouveautés", () => {
+  const p = (vendorId, i, createdAt) => ({ id: `${vendorId}${i}`, vendorId, createdAt });
+  const list = [...Array.from({ length: 10 }, (_, i) => p("gros", i, 100 + i)), p("b", 0, 50), p("c", 0, 40)];
+  assert.deepEqual(newest(list).slice(0, 4).map((x) => x.vendorId), ["gros", "b", "c", "gros"]);
 });
