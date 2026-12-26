@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { CATEGORIES, categoryOf, discount, formatPrice, inkOn, isLive, orderLines } from "@/lib/catalog";
+import { CATEGORIES, categoryOf, discount, formatPrice, isLive, orderLines } from "@/lib/catalog";
 import { actions, useStore, type State } from "@/lib/store";
 import { Carousel } from "@/components/Carousel";
 import { HomeHero } from "@/components/HomeHero";
@@ -15,18 +15,12 @@ import { Shelf, TONES } from "@/components/Shelf";
 import { WishBox } from "@/components/Wish";
 import { isNoel } from "@/lib/saison";
 import type { CategoryId, Product, Vendor } from "@/lib/types";
-import { atMost, mix } from "@/lib/vitrine";
+import { atMost, fold, mix } from "@/lib/vitrine";
 
 /** En dessous, une rangée « promos » ou « bientôt fini » viderait les rayons : elle attend que le marché grandisse. */
 const ROWS_FROM = 24;
 /** Un rayon qui a moins de produits que ça rejoint « Un peu de tout ». */
 const SHELF_FROM = 3;
-const BUDGETS = [
-  { max: 500, color: "#ffc21a" },
-  { max: 1000, color: "#ff8a3d" },
-  { max: 2500, color: "#e03131" },
-  { max: 5000, color: "#1c64f2" },
-];
 
 export default function Home() {
   const s = useStore();
@@ -57,9 +51,11 @@ export default function Home() {
   const all = CATEGORIES.map((c) => ({ ...c, items: inCat(c.id) }));
   const boxes = all.filter((c) => c.items.length >= SHELF_FROM);
   const rest = all.filter((c) => c.items.length && c.items.length < SHELF_FROM).flatMap((c) => c.items);
-  const small = (n: number) => n < 6;
-  const halves = [...boxes.map((b) => b.items.length), rest.length].filter((n) => n && small(n)).length;
-  const budgets = BUDGETS.map((b, i) => ({ ...b, n: live.filter((p) => p.price <= b.max && p.price > (BUDGETS[i - 1]?.max ?? 0)).length, all: live.filter((p) => p.price <= b.max).length })).filter((b) => b.n);
+  const small = (items: Product[]) => {
+    const f = fold(items);
+    return f.items.length + f.more.length < 6;
+  };
+  const halves = [...boxes.map((b) => b.items), rest].filter((x) => x.length && small(x)).length;
 
   const pick = (c: CategoryId | null) => {
     setPicked(c);
@@ -77,7 +73,7 @@ export default function Home() {
           <div ref={top} className="mt-6 scroll-mb-24 scroll-mt-44" aria-live="polite">
             {picked &&
               (chosen.length ? (
-                <Shelf grid title={categoryOf(picked).label} color={TONES[picked]} href={`/recherche?cat=${picked}`} items={chosen.slice(0, 18)} onClose={() => pick(null)} />
+                <Shelf grid title={categoryOf(picked).label} color={TONES[picked]} href={`/recherche?cat=${picked}`} items={chosen} onClose={() => pick(null)} />
               ) : (
                 <div className="panel flex items-center gap-4 p-4 sm:p-6">
                   <Jaay pose="dodo" className="w-24 shrink-0 sm:w-32" />
@@ -103,11 +99,10 @@ export default function Home() {
               <Shelf title="Bientôt fini" color="#c4203a" href="/recherche?dispo=1" items={hurry} />
               <Shelf title="Promos" color="#c4203a" href="/recherche?promo=1" items={promos} />
               {boxes.map((c) => (
-                <Shelf key={c.id} half={small(c.items.length)} title={c.label} color={TONES[c.id]} href={`/recherche?cat=${c.id}`} items={c.items} />
+                <Shelf key={c.id} half={small(c.items)} title={c.label} color={TONES[c.id]} href={`/recherche?cat=${c.id}`} items={c.items} />
               ))}
-              <Shelf half={small(rest.length)} title="Un peu de tout" color="#0f1a3c" href="/recherche" items={rest} />
+              <Shelf half={small(rest)} title="Un peu de tout" color="#0f1a3c" href="/recherche" items={rest} />
               {halves % 2 === 1 && <SellBox />}
-              {budgets.length > 1 && <Budgets items={budgets} />}
             </div>
           )}
           {noel && s.ready && (gifts.length > 0 || !live.length) && <GiftShelf items={gifts} />}
@@ -121,26 +116,6 @@ export default function Home() {
         </div>
       </div>
     </>
-  );
-}
-
-/** Combien tu veux mettre ? On ne montre que les budgets où il y a vraiment quelque chose. */
-function Budgets({ items }: { items: { max: number; color: string; all: number }[] }) {
-  return (
-    <section className="panel p-3 sm:p-4 lg:col-span-2">
-      <h2 className="mb-3 px-1 text-xl font-bold sm:text-2xl">Petit budget</h2>
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none">
-        {items.map((b) => (
-          <Link key={b.max} href={`/recherche?max=${b.max}&tri=prix`} className="lift rounded-xl p-4" style={{ background: b.color, color: inkOn(b.color) }}>
-            <span className="block text-sm font-medium">Moins de</span>
-            <span className="display block text-2xl leading-tight sm:text-3xl">{b.max.toLocaleString("fr-FR")} F</span>
-            <span className="mt-1 block text-sm">
-              {b.all} produit{b.all > 1 ? "s" : ""}
-            </span>
-          </Link>
-        ))}
-      </div>
-    </section>
   );
 }
 

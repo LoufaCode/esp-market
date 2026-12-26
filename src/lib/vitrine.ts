@@ -26,3 +26,18 @@ export function mix(products: Product[], vendors: Vendor[], at: number): Product
   for (let i = 0; out.length < products.length && i < 60; i++) for (const q of order) if (q[i]) out.push(q[i]);
   return out;
 }
+
+/** Une boutique montre quelques produits par boîte ; le reste s'ouvre d'une carte « Voir plus » vers sa page. */
+export function fold(products: Product[], perShop = 3): { items: Product[]; more: { vendorId: string; hidden: Product[] }[] } {
+  const items = atMost(products, perShop);
+  const more: { vendorId: string; hidden: Product[] }[] = [];
+  for (const p of products) {
+    if (items.includes(p)) continue;
+    const m = more.find((x) => x.vendorId === p.vendorId);
+    if (m) m.hidden.push(p);
+    else more.push({ vendorId: p.vendorId, hidden: [p] });
+  }
+  // Un seul produit caché : la carte prendrait sa place pour rien, on le montre.
+  const alone = more.filter((m) => m.hidden.length === 1).flatMap((m) => m.hidden);
+  return { items: products.filter((p) => items.includes(p) || alone.includes(p)), more: more.filter((m) => m.hidden.length > 1) };
+}
