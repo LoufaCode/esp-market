@@ -73,7 +73,8 @@ ${m.pickup ? `<p style="margin:16px 0 0;font-size:15px;line-height:1.4">Où : <s
 }
 
 /** Un mail à nos couleurs. Les boîtes mail ne lisent que des tableaux et des styles dans les balises. */
-export function mail(m: MailJob, photo: (path: string) => string = (p) => p, at = Date.now()) {
+export function mail(m: MailJob, photo: (path: string) => string = (p) => p, at = Date.now(), team: { phone: string; email: string } = { phone: "", email: "" }) {
+  const chat = `https://wa.me/${team.phone.replace(/\D/g, "")}`;
   const c = content(m);
   const d = new Date(at), month = d.getUTCMonth(), day = d.getUTCDate();
   const noel = month === 11 || (month === 0 && day === 1); // comme isNoel() sur le site
@@ -106,13 +107,17 @@ ${products.length ? section(`${h2("En vente en ce moment")}<table ${table} width
 ${welcome ? section(`${h2("Tu cherches quoi ?")}<table ${table} width="100%" style="table-layout:fixed"><tr>${RAYONS.slice(0, 2).map(rayon).join("")}</tr><tr>${RAYONS.slice(2).map(rayon).join("")}</tr></table>`, "#ffffff", "34px 23px")
     + `<tr><td><a href="${SITE}/vendeur">${image("vendre", 600, 290, "Toi aussi, vends. C'est gratuit.")}</a></td></tr>` + section(button("Ouvrir ma boutique", `${SITE}/vendeur`), CREAM, "26px 28px 30px") : ""}
 ${voeux ? `<tr><td><a href="${SITE}">${image("annee", 600, 320, "Bonne année ! De la part de Jaay et de toute l'équipe.")}</a></td></tr>` + section(`<p style="margin:0;font-size:19px;line-height:1.45;text-align:center;font-weight:bold">${wish}</p>`, CREAM, "24px 34px 26px") : ""}
-${section(`<p style="margin:0 0 6px;font-size:22px;font-weight:bold;letter-spacing:-0.4px">Ñoo ci bon</p><p style="margin:0 0 18px;font-size:16px"><a href="${SITE}/whatsapp" style="color:${GREEN};font-weight:bold">Rejoins le groupe WhatsApp</a></p><p style="margin:0;font-size:12px;line-height:1.5;color:${GREY}">${esc(why)}</p>`, "#ffffff", "30px 34px 34px").replace('<td class="s" style="', '<td class="s" align="center" style="')}
+${section(`<p style="margin:0 0 6px;font-size:22px;font-weight:bold;letter-spacing:-0.4px">Ñoo ci bon</p><p style="margin:0 0 18px;font-size:16px"><a href="${SITE}/whatsapp" style="color:${GREEN};font-weight:bold">Rejoins le groupe WhatsApp</a></p>${team.phone || team.email ? `<p style="margin:0 0 18px;font-size:15px;line-height:1.7">Un souci, une question ? Écris-nous.<br>${[
+    team.phone && `WhatsApp : <a href="${chat}" style="color:${NAVY};font-weight:bold;white-space:nowrap">${esc(team.phone)}</a>`,
+    team.email && `Mail : <a href="mailto:${esc(team.email)}" style="color:${NAVY};font-weight:bold">${esc(team.email)}</a>`,
+  ].filter(Boolean).join("<br>")}</p>` : ""}<p style="margin:0;font-size:12px;line-height:1.5;color:${GREY}">${esc(why)}</p>`, "#ffffff", "30px 34px 34px").replace('<td class="s" style="', '<td class="s" align="center" style="')}
 </table></td></tr></table></body></html>`;
 
   const rows = m.items ? [...m.items.map((i) => `${i.qty} × ${i.name}`), `Total : ${francs(m.total ?? 0)}`, ...(m.pickup ? [`Lieu : ${m.pickup}`] : [])] : [];
   const text = [
     HERO[c.hero], c.title, c.text, rows.join("\n"), products.map((p) => `${p.name}, ${francs(p.price)} : ${SITE}/p/${p.id}`).join("\n"),
-    `${c.button} : ${url}`, welcome && `Tu vends quelque chose ? Ouvre ta boutique, c'est gratuit : ${SITE}/vendeur`, voeux && wish, `Le groupe WhatsApp : ${SITE}/whatsapp`, why,
+    `${c.button} : ${url}`, welcome && `Tu vends quelque chose ? Ouvre ta boutique, c'est gratuit : ${SITE}/vendeur`, voeux && wish, `Le groupe WhatsApp : ${SITE}/whatsapp`,
+    team.phone && `Un souci, une question ? WhatsApp : ${team.phone}${team.email && `, mail : ${team.email}`}`, why,
   ].filter(Boolean).join("\n\n");
   return { to: m.to, subject: c.subject.replace(/\s+/g, " "), html, text };
 }

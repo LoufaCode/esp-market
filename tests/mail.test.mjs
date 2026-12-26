@@ -70,5 +70,7 @@ test("mails : le texte des gens ne devient jamais du code", () => {
   assert.ok(m.text.includes("2 × <b>Jus</b>") && m.text.includes("1 500 FCFA"));
   const w = mail({ to: "a@b.c", kind: "welcome", name: "<i>Awa</i>", products: [{ id: "1", name: "<b>x</b>", price: 5, image: '"><script>' }] });
   assert.equal(/<i>|<b>|<script/.test(w.html), false);
+  const team = mail({ to: "a@b.c", kind: "welcome" }, undefined, undefined, { phone: "+221 70 000 00 00", email: "equipe@exemple.test" });
+  assert.ok(team.html.includes("https://wa.me/221700000000") && team.html.includes("mailto:equipe@exemple.test") && team.text.includes("+221 70 000 00 00"));
   for (const status of ["accepted", "ready", "declined"]) assert.ok(mail({ to: "a@b.c", kind: "order_status", status, shop: "X", code: "A1", total: 1, items: [] }).subject.includes("A1"));
 });

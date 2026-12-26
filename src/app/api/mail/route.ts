@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { EDITOR } from "@/lib/legal";
 import { mail, type MailJob } from "@/lib/mail";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
@@ -42,7 +43,7 @@ export async function POST(req: Request) {
     });
     const job: MailJob | null = r.ok && r.status !== 204 ? await r.json() : null;
     if (!job) return none;
-    await send(mail(job, (p) => (p.startsWith("http") ? p : `${URL_}/storage/v1/object/public/photos/${p}`)), ticket);
+    await send(mail(job, (p) => (p.startsWith("http") ? p : `${URL_}/storage/v1/object/public/photos/${p}`), Date.now(), EDITOR), ticket);
   } catch (e) {
     // Jamais l'adresse ni le contenu dans le journal.
     console.error("[mail]", (e as { code?: string | number }).code ?? "réseau");
