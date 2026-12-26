@@ -1,16 +1,74 @@
 "use client";
 
+import { Handshake, Mail } from "lucide-react";
 import { useEffect, useState } from "react";
 import { rpc } from "@/lib/backend";
 import { ago } from "@/lib/catalog";
+import { EDITOR, teamChat } from "@/lib/legal";
 import { act, useStore } from "@/lib/store";
 import { Gate } from "@/components/Gate";
 import { Jaay } from "@/components/Jaay";
+import { WhatsAppIcon } from "@/components/icons";
 import { FEEDBACK } from "@/lib/catalog";
 import type { Feedback, FeedbackKind } from "@/lib/types";
 
 export default function FeedbackPage() {
-  return <Gate why="Connecte-toi pour nous écrire : on te répondra sur le site.">{() => <Box />}</Gate>;
+  return (
+    <>
+      <Reach />
+      <Gate why="Tu préfères écrire sur le site ? Connecte-toi : on te répondra ici.">{() => <Box />}</Gate>
+    </>
+  );
+}
+
+/** Joindre l'équipe sans compte : WhatsApp, mail, et une carte à part pour les partenariats. */
+function Reach() {
+  if (!EDITOR.phone && !EDITOR.email) return null;
+  const card = "group flex min-w-0 items-center gap-4 rounded-[18px] p-5 transition hover:-translate-y-0.5";
+  const round = "grid h-12 w-12 shrink-0 place-items-center rounded-full";
+  return (
+    <section className="wrap max-w-2xl pt-5" aria-label="Nous joindre">
+      <h1 className="display text-4xl sm:text-5xl">Parle-nous.</h1>
+      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+        {EDITOR.phone && (
+          <a href={teamChat("Salut ! ")} target="_blank" rel="noreferrer" className={`${card} bg-[#0f7a45] text-white`}>
+            <span className={`${round} bg-white text-[#0f7a45]`}>
+              <WhatsAppIcon size={28} />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm">Sur WhatsApp</span>
+              <span className="block whitespace-nowrap text-lg font-bold">{EDITOR.phone}</span>
+            </span>
+          </a>
+        )}
+        {EDITOR.email && (
+          <a href={`mailto:${EDITOR.email}`} className={`${card} bg-page`}>
+            <span className={`${round} bg-madd text-navy`}>
+              <Mail size={24} />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm text-ink-soft">Par mail</span>
+              <span className="block break-words font-bold">{EDITOR.email}</span>
+            </span>
+          </a>
+        )}
+      </div>
+      {EDITOR.phone && (
+        <div id="partenariat" className="mt-3 flex scroll-mt-32 flex-col gap-4 rounded-[18px] bg-navy p-6 text-white sm:flex-row sm:items-center">
+          <span className={`${round} bg-white/15`}>
+            <Handshake size={26} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-xl font-bold">Un partenariat ?</h2>
+            <p className="mt-1 text-white/80">Une marque, une amicale, un événement à l&apos;ESP : dis-nous ton idée.</p>
+          </div>
+          <a href={teamChat("Salut ! C'est pour un partenariat avec ESP Market : ")} target="_blank" rel="noreferrer" className="btn btn-madd self-start sm:self-auto">
+            Proposer
+          </a>
+        </div>
+      )}
+    </section>
+  );
 }
 
 function Box() {
@@ -25,11 +83,11 @@ function Box() {
     void load();
   }, []);
   return (
-    <div className="wrap max-w-2xl pt-5">
+    <div className="wrap max-w-2xl pt-10">
       <div className="flex items-center gap-5">
         <Jaay pose={sent ? "bravo" : "telephone"} className="w-20 shrink-0 sm:w-24" />
         <div>
-          <h1 className="text-2xl font-bold sm:text-3xl">{sent ? "Merci, c'est bien reçu." : "Écris-nous"}</h1>
+          <h2 className="text-2xl font-bold sm:text-3xl">{sent ? "Merci, c'est bien reçu." : "Écris-nous ici"}</h2>
           <p className="mt-1 text-ink-soft">{sent ? "Si on te répond, tu le verras ici et dans tes notifications." : "Une question, un souci, une idée : on lit tout, et on te répond ici."}</p>
         </div>
       </div>

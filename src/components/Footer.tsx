@@ -1,8 +1,10 @@
 "use client";
 
+import { Mail } from "lucide-react";
 import Link from "next/link";
 import { usePath } from "@/lib/path";
 import { CATEGORIES } from "@/lib/catalog";
+import { EDITOR, teamChat } from "@/lib/legal";
 import { useStore } from "@/lib/store";
 import { Jaay } from "./Jaay";
 import { Logo } from "./Logo";
@@ -18,7 +20,7 @@ export function Footer() {
     ["Acheter", [["/recherche?dispo=1", "Dispo maintenant"], ...CATEGORIES.slice(0, 4).map((c): [string, string] => [`/recherche?cat=${c.id}`, c.label]), ["/recherche", "Tout le catalogue"]]],
     ["Vendre", [["/vendeur", shop ? "Ma boutique" : "Ouvrir ma boutique"], ["/regles", "Règles des vendeurs"]]],
     ["Mon espace", [["/commandes", "Mes commandes"], ["/suivis", "Mes suivis"], ...(chat ? [["/messages", "Mes messages"] as [string, string]] : []), ["/compte", "Mon compte"]]],
-    ["Besoin d'aide", [["/aide", "Comment ça marche"], ["/aide#probleme", "Un problème avec une commande"], ["/avis", "Nous écrire"]]],
+    ["Besoin d'aide", [["/aide", "Comment ça marche"], ["/aide#probleme", "Un problème avec une commande"], ["/avis", "Nous écrire"], ["/avis#partenariat", "Partenariats"]]],
   ];
   return (
     <footer className="mt-20 bg-navy pb-20 text-sm text-white sm:pb-0">
@@ -67,6 +69,16 @@ export function Footer() {
               </span>
               Rejoindre le groupe WhatsApp
             </a>
+            {EDITOR.phone && (
+              <a href={teamChat("Salut ! ")} target="_blank" rel="noreferrer" className="self-start py-1 hover:underline">
+                WhatsApp de l&apos;équipe : <b className="whitespace-nowrap">{EDITOR.phone}</b>
+              </a>
+            )}
+            {EDITOR.email && (
+              <a href={`mailto:${EDITOR.email}`} className="flex items-center gap-2 self-start py-1 hover:underline">
+                <Mail size={18} aria-hidden /> {EDITOR.email}
+              </a>
+            )}
           </div>
           <nav aria-label="Informations légales" className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-white/75">
             {[

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { EDITOR, UPDATED } from "@/lib/legal";
+import { UPDATED } from "@/lib/legal";
 import { Jaay, type JaayPose } from "./Jaay";
 
 const PAGES = [
@@ -67,13 +67,9 @@ export function Cards({ title, items }: { title?: string; items: { icon: React.R
   );
 }
 
-/** Écrire à l'équipe : par e-mail si une adresse est réglée, sinon sur la page « Nous écrire ». */
+/** Écrire à l'équipe : la page « Nous écrire » donne le WhatsApp, le mail et le formulaire. */
 export function Contact({ children = "écris-nous", className }: { children?: React.ReactNode; className?: string }) {
-  return EDITOR.email ? (
-    <a href={`mailto:${EDITOR.email}`} className={className}>
-      {children}
-    </a>
-  ) : (
+  return (
     <Link href="/avis" className={className}>
       {children}
     </Link>

@@ -4,7 +4,9 @@
  */
 export const EDITOR = {
   name: process.env.NEXT_PUBLIC_EDITOR_NAME?.trim() ?? "",
-  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() ?? "",
+  email: process.env.CONTACT_EMAIL?.trim() ?? "", // sans réglage à part : l'adresse qui envoie les mails (next.config.ts)
   phone: process.env.NEXT_PUBLIC_CONTACT_PHONE?.trim() ?? "",
 };
-export const UPDATED = "19 décembre 2026";
+/** Ouvre WhatsApp sur le numéro de l'équipe, avec le début du message. */
+export const teamChat = (text: string) => `https://wa.me/${EDITOR.phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
+export const UPDATED = "26 décembre 2026";

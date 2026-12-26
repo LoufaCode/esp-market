@@ -21,6 +21,8 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // L'adresse de contact affichée est celle qui envoie les mails, sauf réglage à part. Jamais le mot de passe.
+  env: { CONTACT_EMAIL: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? process.env.GMAIL_USER ?? "" },
   async headers() {
     return [
       {
