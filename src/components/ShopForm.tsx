@@ -10,6 +10,7 @@ import { act, toast, useStore } from "@/lib/store";
 import type { Delivery, MyShop, Pay } from "@/lib/types";
 import { DeliveryFields } from "./DeliveryFields";
 import { PayPicker } from "./Pay";
+import { lostDraft, PhotoInput } from "./PhotoInput";
 import { ShopLogo } from "./ProductCard";
 
 export type ShopDraft = Pick<MyShop, "shopName" | "firstName" | "promo" | "bio" | "whatsapp" | "color" | "logo" | "cover"> & { fullName: string; delivery: Delivery | null; pay: Pay[] };
@@ -19,7 +20,7 @@ const EMPTY: ShopDraft = { shopName: "", firstName: "", fullName: "", promo: "",
 export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; submit: string; onSubmit: (d: ShopDraft & { terms: boolean }) => Promise<boolean> }) {
   const { user } = useStore();
   const [d, setD] = useState<ShopDraft>(() => {
-    if (!initial) return EMPTY;
+    if (!initial) return { ...EMPTY, ...lostDraft<ShopDraft>("couverture"), ...lostDraft<ShopDraft>("logo"), logo: null, cover: null };
     const { shopName, firstName, fullName, promo, bio, whatsapp, color, logo, cover, delivery, pay } = initial;
     return { shopName, firstName, fullName: fullName ?? "", promo, bio, whatsapp: formatPhone(whatsapp), color, logo, cover, delivery: delivery ?? null, pay: pay ?? [] };
   });
@@ -70,10 +71,8 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
     if (gone) void removePhotos([gone]);
     setSending(null);
   };
-  const pick = (kind: "logo" | "cover") => async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const input = e.currentTarget;
-    const file = input.files?.[0];
-    if (!file || sending) return;
+  const pick = (kind: "logo" | "cover") => async ([file]: File[]) => {
+    if (sending) return;
     try {
       const blob = kind === "logo" ? await square(file) : await shrink(file, 1400);
       up({ [kind]: URL.createObjectURL(blob) });
@@ -82,7 +81,6 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
     } catch (x) {
       toast(x instanceof UserError ? x.message : "Cette image n'a pas pu être lue. Essaie avec une autre.", true);
     }
-    input.value = "";
   };
   const clear = (kind: "logo" | "cover") => {
     if (initial) return void send(kind, null);
@@ -132,7 +130,7 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
           <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-lg bg-paper px-3 py-1.5 text-sm font-semibold">
             <ImagePlus size={16} /> {sending === "cover" ? "Envoi…" : d.cover ? "Changer la couverture" : "Photo de couverture"}
           </span>
-          <input type="file" accept="image/*" className="sr-only" onChange={pick("cover")} />
+          <PhotoInput name="couverture" label="Choisir la photo de couverture" draft={d} onFiles={pick("cover")} />
         </label>
         <div className="flex items-end gap-3 px-3">
           <label className="relative -mt-8 shrink-0 cursor-pointer rounded-[14px] border-4 border-paper bg-paper focus-within:outline-2">
@@ -140,8 +138,7 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
             <span className="absolute -bottom-1.5 -right-1.5 grid h-7 w-7 place-items-center rounded-lg bg-navy text-white">
               <ImagePlus size={15} />
             </span>
-            <span className="sr-only">Choisir le logo de la boutique</span>
-            <input type="file" accept="image/*" className="sr-only" onChange={pick("logo")} />
+            <PhotoInput name="logo" label="Choisir le logo de la boutique" draft={d} onFiles={pick("logo")} />
           </label>
           <div className="min-w-0 pt-2.5">
             <p className="truncate text-lg font-bold">{d.shopName || "Ma boutique"}</p>

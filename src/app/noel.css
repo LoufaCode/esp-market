@@ -59,14 +59,6 @@
   bottom: -28px;
   animation: spark 2.4s ease-in-out infinite;
 }
-/* Hors de l'accueil, elle est plus petite et la page commence dessous : elle ne passe jamais sur un titre ou un filtre. */
-:root:not(:has(.hero)) .garland-band {
-  transform: scale(0.72);
-  transform-origin: 50% 0;
-}
-header:has(.garland) ~ main {
-  padding-top: 4.5rem;
-}
 @media (max-width: 639px) {
   .garland {
     height: 66px;
@@ -75,13 +67,6 @@ header:has(.garland) ~ main {
     transform: scale(0.72);
     transform-origin: 50% 0;
   }
-  header:has(.garland) ~ main {
-    padding-top: 4.25rem;
-  }
-}
-/* La grande photo passe derrière la guirlande. */
-header:has(.garland) ~ main:has(.hero) {
-  padding-top: 0;
 }
 
 /* Sapin */

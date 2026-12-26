@@ -12,6 +12,7 @@ import { turnOff } from "@/lib/push";
 import type { User } from "@/lib/types";
 import { Avatar } from "@/components/Avatar";
 import { Gate } from "@/components/Gate";
+import { PhotoInput, wasPicking } from "@/components/PhotoInput";
 import { ShopLogo } from "@/components/ProductCard";
 import { PushButton } from "@/components/Push";
 import { Field } from "@/components/ShopForm";
@@ -109,7 +110,7 @@ function Row({ href, icon, children }: { href: string; icon: React.ReactNode; ch
 
 /** Photo, prénom et numéro : donnés une fois, puis repris à chaque commande. */
 function Profile({ u }: { u: User }) {
-  const [edit, setEdit] = useState(false);
+  const [edit, setEdit] = useState(() => wasPicking("profil"));
   const [name, setName] = useState(u.name);
   const [phone, setPhone] = useState(u.phone ? formatPhone(u.phone) : "");
   const [photo, setPhoto] = useState(u.photo ?? null);
@@ -121,10 +122,8 @@ function Profile({ u }: { u: User }) {
     setPhoto(u.photo ?? null);
     setEdit(true);
   };
-  const pick = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const input = e.currentTarget;
-    const file = input.files?.[0];
-    if (!file || busy) return;
+  const pick = async ([file]: File[]) => {
+    if (busy) return;
     setBusy(true);
     const old = u.photo;
     let path = "";
@@ -140,7 +139,6 @@ function Profile({ u }: { u: User }) {
       setPhoto(old ?? null);
       toast(x instanceof UserError ? x.message : "La photo n'est pas partie. Réessaie.", true);
     }
-    input.value = "";
     setBusy(false);
   };
   const save = async () => {
@@ -176,9 +174,9 @@ function Profile({ u }: { u: User }) {
       <div className="flex items-center gap-4">
         <Avatar name={name} photo={photo} size={76} />
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <label className="btn btn-ghost btn-sm cursor-pointer focus-within:outline-2">
+          <label className="btn btn-ghost btn-sm relative cursor-pointer focus-within:outline-2">
             <ImagePlus size={16} /> {busy ? "Envoi…" : photo ? "Changer la photo" : "Ajouter une photo"}
-            <input type="file" accept="image/*" className="sr-only" onChange={pick} />
+            <PhotoInput name="profil" label="Choisir ta photo" onFiles={pick} />
           </label>
           {photo && (
             <button

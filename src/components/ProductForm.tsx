@@ -10,6 +10,7 @@ import { act, toast, useStore } from "@/lib/store";
 import { resolveVideo } from "@/lib/video";
 import type { CategoryId, Product } from "@/lib/types";
 import { ChipInput } from "./DeliveryFields";
+import { lostDraft, PhotoInput } from "./PhotoInput";
 import { ProductImage } from "./ProductCard";
 import { Field } from "./ShopForm";
 import { Toggle } from "./Toggle";
@@ -34,6 +35,7 @@ export function ProductForm({ product }: { product?: Product }) {
     available: product?.available ?? true,
     until: product?.until ?? "",
     stock: product?.stock != null ? String(product.stock) : "",
+    ...lostDraft<object>("produit"),
   });
   const up = (patch: Partial<typeof d>) => setD((x) => ({ ...x, ...patch }));
   const price = Number(d.price);
@@ -62,10 +64,9 @@ export function ProductForm({ product }: { product?: Product }) {
     });
   };
 
-  const pick = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const input = e.currentTarget;
+  const pick = async (files: File[]) => {
     // Une par une : un petit téléphone n'a pas la mémoire pour quatre à la fois, et une photo illisible ne bloque pas les autres.
-    for (const f of Array.from(input.files ?? []).slice(0, 4 - pics.length)) {
+    for (const f of files.slice(0, 4 - pics.length)) {
       try {
         const blob = await shrink(f);
         setPics((x) => [...x, { src: URL.createObjectURL(blob), blob }].slice(0, 4));
@@ -73,7 +74,6 @@ export function ProductForm({ product }: { product?: Product }) {
         toast(x instanceof UserError ? x.message : "Cette photo n'a pas pu être lue. Essaie avec une autre.", true);
       }
     }
-    input.value = "";
   };
 
   const save = async () => {
@@ -135,10 +135,10 @@ export function ProductForm({ product }: { product?: Product }) {
             </div>
           ))}
           {pics.length < 4 && (
-            <label className={`flex aspect-square cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-line p-3 text-center text-sm hover:border-ink ${pics.length ? "" : "col-span-2"}`}>
+            <label className={`relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-line p-3 text-center text-sm hover:border-ink ${pics.length ? "" : "col-span-2"}`}>
               <ImagePlus size={26} />
               <span className="mt-2 font-semibold">{pics.length ? "Une autre" : "Ajouter une photo"}</span>
-              <input type="file" accept="image/*" multiple className="sr-only" onChange={pick} />
+              <PhotoInput name="produit" label="Ajouter une photo" multiple draft={d} onFiles={pick} />
             </label>
           )}
         </div>

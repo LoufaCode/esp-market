@@ -39,7 +39,7 @@ export function Header() {
 
 /** Avant de connaître l'adresse exacte : le même en-tête, pour que la page ne bouge pas. */
 export function HeaderShell() {
-  return <Bar path="/" q={new URLSearchParams()} />;
+  return <Bar path="" q={new URLSearchParams()} />;
 }
 
 function Bar({ path, q }: { path: string; q: { get(name: string): string | null } }) {
@@ -95,7 +95,8 @@ function Bar({ path, q }: { path: string; q: { get(name: string): string | null 
           ))}
         </nav>
       )}
-      {!work && <Garland />}
+      {/* À l'accueil seulement : ailleurs, elle passait devant les titres et les filtres. */}
+      {path === "/" && <Garland />}
     </header>
   );
 }

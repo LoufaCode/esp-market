@@ -14,6 +14,9 @@ function viaImage(blob: Blob): Promise<Picture> {
   });
 }
 
+const trouble = (step: string, file: File, e: unknown) =>
+  void rpc("photo_trouble", { p_step: step, p_type: file.type, p_size: file.size, p_info: `${(e as Error)?.message ?? e} | ${navigator.userAgent}` }).catch(() => {});
+
 /**
  * Lit la photo choisie. Sur Android, elle vient souvent d'une autre appli : on la copie tout de suite,
  * puis on l'ouvre par la balise image, qui demande bien moins de mémoire, et sinon par createImageBitmap.
@@ -30,13 +33,23 @@ async function read(file: File): Promise<Picture> {
       return { width: b.width, height: b.height, draw: b };
     });
   } catch (e) {
-    void rpc("photo_trouble", { p_step: step, p_type: file.type, p_size: file.size, p_info: `${(e as Error)?.message ?? e} | ${navigator.userAgent}` }).catch(() => {});
+    trouble(step, file, e);
     // Dire quoi faire, jamais pourquoi : personne n'a à connaître les formats de photo.
     throw new UserError(step === "copie" ? "La photo n'a pas chargé. Choisis-la encore une fois dans ta galerie." : "Cette photo ne passe pas. Ouvre-la, fais une capture d'écran, et choisis la capture.");
   }
 }
 
-async function draw(file: File, size: (w: number, h: number) => { w: number; h: number; k: number }, background?: string, top = 0.5): Promise<Blob> {
+/** Une photo qui ne répond plus ne doit pas laisser la personne attendre pour rien. */
+function draw(...a: Parameters<typeof paint>): Promise<Blob> {
+  const late = new Promise<never>((_, no) => setTimeout(() => no(new Error("trop long")), 40_000));
+  return Promise.race([paint(...a), late]).catch((e) => {
+    if (e instanceof UserError) throw e;
+    trouble("dessin", a[0], e);
+    throw new UserError("Cette photo ne passe pas. Ouvre-la, fais une capture d'écran, et choisis la capture.");
+  });
+}
+
+async function paint(file: File, size: (w: number, h: number) => { w: number; h: number; k: number }, background?: string, top = 0.5): Promise<Blob> {
   const img = await read(file);
   const { w, h, k } = size(img.width, img.height);
   const c = document.createElement("canvas");
