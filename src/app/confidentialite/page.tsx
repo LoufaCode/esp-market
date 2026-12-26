@@ -25,7 +25,7 @@ export default function Privacy() {
     >
       <h2>Ce qu&apos;on garde, et pourquoi</h2>
       <ul>
-        <li>Ton nom, ton e-mail et l&apos;adresse de ta photo Google : pour te reconnaître quand tu reviens. On n&apos;a jamais ton mot de passe.</li>
+        <li>Ton nom, ton e-mail et l&apos;adresse de ta photo Google : pour te reconnaître quand tu reviens, et t&apos;envoyer un mail de bienvenue ou des nouvelles de tes commandes et de ta boutique. Jamais de publicité. On n&apos;a jamais ton mot de passe.</li>
         <li>Ton prénom et ton numéro WhatsApp : pour tes commandes. Tu les changes quand tu veux dans « Compte ».</li>
         <li>Ta photo de profil, si tu en mets une : elle s&apos;affiche seulement chez le vendeur à qui tu commandes ou écris, et chez l&apos;administrateur si une discussion est signalée.</li>
         <li>Tes commandes, tes avis, tes suivis, tes j&apos;aime, tes signalements et tes messages dans la boîte à avis : pour faire marcher le site.</li>
@@ -38,7 +38,7 @@ export default function Privacy() {
       <h2>Qui voit ton numéro</h2>
       <p>Seulement la personne avec qui tu passes une commande. Il n&apos;est jamais affiché dans le catalogue. Les administrateurs du site voient aussi le nom, l&apos;e-mail, le numéro et le nombre de commandes de chaque compte, et le nom complet des vendeurs. Ça sert à vérifier les comptes, à vous joindre en cas de problème et à bloquer les abus. Personne d&apos;autre n&apos;y a accès.</p>
       <h2>Où sont tes données</h2>
-      <p>Chez Supabase, en Irlande. Le site est hébergé par Vercel, aux États-Unis, et la connexion passe par Google. Si tu choisis WhatsApp, ces messages-là suivent ses propres règles. Les notifications passent par le service de ton navigateur (Google, Apple, Mozilla ou Microsoft).</p>
+      <p>Chez Supabase, en Irlande. Le site est hébergé par Vercel, aux États-Unis, et la connexion passe par Google. Si tu choisis WhatsApp, ces messages-là suivent ses propres règles. Les notifications passent par le service de ton navigateur (Google, Apple, Mozilla ou Microsoft). Les mails partent d&apos;un compte Gmail, donc par Google.</p>
       <h2>Compter les visites</h2>
       <p>On compte combien de personnes viennent chaque jour. Ton navigateur tire un numéro au hasard, sans lien avec ton nom, et il change tous les jours : on ne peut pas te suivre d&apos;un jour à l&apos;autre. Tu peux refuser ici, le site marche pareil.</p>
       <MeasureChoice />
