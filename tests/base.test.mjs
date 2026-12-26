@@ -35,7 +35,7 @@ test("aucune table n'est lisible ni modifiable directement", async () => {
 
 test("un visiteur ne peut appeler que les fonctions publiques", async () => {
   const { rows } = await db.query(`select p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'execute') order by 1`);
-  assert.deepEqual(rows.map((r) => r.proname), ["catalog", "forget_push", "shop_reviews", "take_push", "track"]);
+  assert.deepEqual(rows.map((r) => r.proname), ["catalog", "forget_push", "shop_reviews", "take_mail", "take_push", "track"]);
   await refused(as(BABA, "select private.admin()"), /permission denied/);
 });
 
