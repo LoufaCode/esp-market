@@ -35,7 +35,7 @@
 .hero-text a {
   pointer-events: auto;
 }
-.hero h1 {
+.hero :is(h1, h2) {
   margin-top: 0.6rem;
   font-size: clamp(3.2rem, min(6.7vw, 13.5svh), 7.2rem);
   line-height: 0.98;
@@ -109,7 +109,7 @@
     justify-content: space-between;
     padding: 3rem 1rem 1.1rem;
   }
-  .hero h1 {
+  .hero :is(h1, h2) {
     flex: 1;
     margin-top: 0.15rem;
     font-size: clamp(1.9rem, 9.4vw, 4.4rem);
@@ -284,7 +284,7 @@
       animation-timeline: scroll(root);
       animation-range: 0 700px;
     }
-    section:not(.hero, .road) h2.display {
+    section:not(.hero-wrap, .road) h2.display {
       animation: unmask linear both;
       animation-timeline: view();
       animation-range: entry 10% entry 260%;
@@ -313,5 +313,239 @@
 @keyframes from-side {
   from {
     transform: translateX(28%);
+  }
+}
+
+/* Le carrousel : des diapos de la même hauteur que la photo. */
+.hero-wrap {
+  position: relative;
+}
+.hero-rail {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+.hero-rail > div {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.hero.hero-flat,
+[data-theme="dark"] .hero.hero-flat {
+  background: var(--flat);
+  color: #0f1a3c;
+}
+.hero.hero-flat::after {
+  content: none;
+}
+.hero-pose {
+  position: absolute;
+  right: 11%;
+  bottom: -7%;
+  width: auto;
+  height: 94%;
+}
+.hero-logo {
+  position: absolute;
+  right: 36%;
+  top: 24%;
+  color: white;
+  rotate: -12deg;
+}
+.hero-logo svg {
+  width: clamp(5rem, 11vw, 12rem);
+  height: auto;
+}
+.hero-nav {
+  position: absolute;
+  inset: auto 0 0.6rem;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  pointer-events: none;
+}
+.hero-nav[data-dark] {
+  color: #0f1a3c;
+}
+.hero-nav button {
+  display: grid;
+  place-items: center;
+  height: 1.75rem;
+  min-width: 1.75rem;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.hero-nav i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 1rem;
+  background: currentColor;
+  opacity: 0.55;
+  transition:
+    width 0.35s var(--ease-out-soft),
+    opacity 0.35s;
+}
+.hero-nav [aria-current] i {
+  width: 1.7rem;
+  opacity: 1;
+}
+@media (max-width: 767px) {
+  .hero-nav {
+    bottom: 0.1rem;
+  }
+  .hero-nav .arrow {
+    display: none;
+  }
+  .hero-text {
+    padding-bottom: 2.1rem;
+  }
+  .hero-flat :is(h1, h2) {
+    font-size: clamp(2.6rem, 12.5vw, 5rem);
+  }
+  /* Jaay se tient derrière le texte du bas. */
+  .hero-pose {
+    right: 6%;
+    bottom: 6.5rem;
+    height: 54%;
+  }
+  .hero-flat .hero-more {
+    margin: 0 -1rem -2.1rem;
+    padding: 1rem 1rem 2.3rem;
+    background: var(--flat);
+  }
+  .hero-logo {
+    right: auto;
+    left: 9%;
+    top: 44%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-logo svg {
+    animation: wa-ring 3.6s ease-in-out infinite;
+  }
+}
+
+/* Le groupe WhatsApp : vert de la marque, au-dessus de la barre du téléphone. */
+.group-wa {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  height: 3.75rem;
+  border-radius: 999px;
+  background: #25d366;
+  color: #0f1a3c;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgb(12 18 34 / 0.28);
+}
+.group-wa-icon {
+  display: grid;
+  place-items: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  color: #fff;
+}
+.group-wa-text {
+  display: grid;
+  grid-template-columns: 1fr;
+  white-space: nowrap;
+}
+.group-wa-text > span {
+  overflow: hidden;
+  min-width: 0;
+  padding-right: 1.35rem;
+}
+.group-wa.is-small:not(:hover, :focus-visible) .group-wa-text {
+  grid-template-columns: 0fr;
+}
+.group-wa.is-small:not(:hover, :focus-visible) .group-wa-text > span {
+  padding-right: 0;
+}
+@media (min-width: 640px) {
+  .group-wa {
+    right: 1.5rem;
+    bottom: 1.5rem;
+  }
+}
+/* Sur téléphone, il attend qu'on ait passé la grande photo : elle a ses propres boutons. */
+@media (max-width: 639px) {
+  .group-wa.is-waiting {
+    display: none;
+  }
+}
+@media print {
+  .group-wa {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .group-wa {
+    animation: wa-in 0.6s var(--ease-out-soft) 0.9s backwards;
+    transition: scale 0.25s var(--ease-out-soft);
+  }
+  .group-wa:hover {
+    scale: 1.05;
+  }
+  .group-wa:active {
+    scale: 0.95;
+  }
+  .group-wa-text {
+    transition: grid-template-columns 0.45s var(--ease-out-soft);
+  }
+  .group-wa-text > span {
+    transition: padding 0.45s var(--ease-out-soft);
+  }
+  /* Une onde part de la pastille, puis le téléphone sonne. */
+  .group-wa::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: #25d366;
+    animation: wa-wave 3.6s ease-out 2s infinite;
+  }
+  .group-wa-icon svg {
+    animation: wa-ring 3.6s ease-in-out 2s infinite;
+  }
+}
+@keyframes wa-in {
+  from {
+    opacity: 0;
+    transform: translateY(5rem);
+  }
+}
+@keyframes wa-wave {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  45%,
+  100% {
+    opacity: 0;
+    transform: scale(1.35, 1.7);
+  }
+}
+@keyframes wa-ring {
+  0%,
+  28%,
+  100% {
+    rotate: 0deg;
+  }
+  4%,
+  12%,
+  20% {
+    rotate: -14deg;
+  }
+  8%,
+  16%,
+  24% {
+    rotate: 14deg;
   }
 }

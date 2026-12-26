@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { Suspense } from "react";
 import { BottomNav, Header, HeaderShell } from "@/components/Chrome";
 import { Footer } from "@/components/Footer";
+import { GroupButton } from "@/components/GroupButton";
 import { OrderSheet } from "@/components/OrderSheet";
 import { StoreProvider, Track } from "@/components/StoreProvider";
 import { Toasts } from "@/components/Toasts";
@@ -37,6 +38,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <main className="flex-1">{children}</main>
           <Suspense>
             <Footer />
+            <GroupButton />
             <BottomNav />
             <OrderSheet />
             <Toasts />

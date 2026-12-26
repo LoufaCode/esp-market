@@ -6,7 +6,6 @@ import { discount, formatPrice, isLive, orderLines } from "@/lib/catalog";
 import { actions, useStore, type State } from "@/lib/store";
 import { Carousel } from "@/components/Carousel";
 import { HomeHero } from "@/components/HomeHero";
-import { Jaay } from "@/components/Jaay";
 import { CarRoad, GiftShelf } from "@/components/Noel";
 import { Goods, Handover } from "@/components/Marque";
 import { ProductCard, ProductImage, Rating, ShopLogo } from "@/components/ProductCard";
@@ -63,21 +62,6 @@ export default function Home() {
 
       <Handover />
       <WishBox />
-
-      {live.length > 0 && !s.shop && (
-        <section className="rise relative mt-16 overflow-hidden rounded-[18px] bg-navy text-white">
-          <div className="grid items-center sm:grid-cols-[1fr_auto]">
-            <div className="p-6 sm:p-12">
-              <h2 className="display text-4xl sm:text-5xl">Tu vends quelque chose ?</h2>
-              <p className="mt-3 max-w-md text-white/80">Ouvre ta boutique. C&apos;est gratuit, et tu gères tes commandes depuis ton téléphone.</p>
-              <Link href="/vendeur" className="btn btn-madd mt-6">
-                Ouvrir ma boutique
-              </Link>
-            </div>
-            <Jaay pose="telephone" className="mx-auto -mb-24 w-32 sm:-mb-28 sm:mr-20 sm:mt-8 sm:w-44" />
-          </div>
-        </section>
-      )}
 
       {/* Les sacs, puis le car ferme la page. */}
       <Goods />

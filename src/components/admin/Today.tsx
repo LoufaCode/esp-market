@@ -4,6 +4,7 @@ import { Banknote, Clock, Eye, Lightbulb, PackageOpen, Search, ShoppingBag, User
 import { ago, formatPrice } from "@/lib/catalog";
 import type { Wish } from "@/lib/types";
 import { Jaay } from "@/components/Jaay";
+import { WhatsAppIcon } from "@/components/icons";
 import { type Data, Item, WhatsApp, num, plural } from "./Kit";
 
 const sum = (l: number[]) => l.reduce((n, x) => n + x, 0);
@@ -128,6 +129,28 @@ export function Today({ d, todo, wishes }: { d: Data; todo: number; wishes: Wish
           </p>
         </section>
       </div>
+
+      <section className="panel flex flex-wrap items-center gap-x-4 gap-y-3 p-4">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#25d366] text-white">
+          <WhatsAppIcon size={26} />
+        </span>
+        <div className="min-w-0 flex-1 basis-56">
+          <h2 className="font-bold">Le groupe WhatsApp</h2>
+          <p className="text-sm text-ink-soft">Partage toujours esp-market.vercel.app/whatsapp. Si tu réinitialises le lien du groupe, colle le nouveau ici.</p>
+        </div>
+        <a className="btn btn-ghost btn-sm" href="/whatsapp" target="_blank" rel="noreferrer">
+          Essayer
+        </a>
+        <button
+          className="btn btn-madd btn-sm"
+          onClick={async () => {
+            const link = await d.ask({ title: "Le nouveau lien du groupe", text: "Dans WhatsApp : infos du groupe, puis « Inviter via un lien ».", cta: "Enregistrer" });
+            if (link) await d.run("admin_group_link", { p_link: link });
+          }}
+        >
+          Changer le lien
+        </button>
+      </section>
     </div>
   );
 }

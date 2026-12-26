@@ -6,6 +6,7 @@ import { CATEGORIES } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { Jaay } from "./Jaay";
 import { Logo } from "./Logo";
+import { WhatsAppIcon } from "./icons";
 
 export function Footer() {
   const path = usePath();
@@ -60,6 +61,12 @@ export function Footer() {
               <Logo size={30} light />
             </Link>
             <p className="max-w-sm text-xs text-white/70">Projet d&apos;étudiants, indépendant de l&apos;École supérieure polytechnique. Paiement en main propre, sans commission.</p>
+            <a href="/whatsapp" target="_blank" rel="noreferrer" className="flex items-center gap-2 self-start py-1 font-semibold hover:underline">
+              <span className="text-[#25d366]">
+                <WhatsAppIcon size={24} />
+              </span>
+              Rejoindre le groupe WhatsApp
+            </a>
           </div>
           <nav aria-label="Informations légales" className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-white/75">
             {[

@@ -35,8 +35,18 @@ test("aucune table n'est lisible ni modifiable directement", async () => {
 
 test("un visiteur ne peut appeler que les fonctions publiques", async () => {
   const { rows } = await db.query(`select p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'execute') order by 1`);
-  assert.deepEqual(rows.map((r) => r.proname), ["catalog", "forget_push", "shop_reviews", "take_mail", "take_push", "track"]);
+  assert.deepEqual(rows.map((r) => r.proname), ["catalog", "forget_push", "group_link", "shop_reviews", "take_mail", "take_push", "track"]);
   await refused(as(BABA, "select private.admin()"), /permission denied/);
+});
+
+test("le lien du groupe WhatsApp : lu par tous, changé par un admin seulement", async () => {
+  const link = "https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv";
+  assert.equal(await rpc(null, "group_link"), null);
+  await refused(rpc(BABA, "admin_group_link", { p_link: link }), /./);
+  for (const bad of ["https://exemple.com/x", "https://chat.whatsapp.com.pirate.com/AbCdEfGhIjKlMnOpQrStUv", "javascript:alert(1)"])
+    await refused(rpc(ADMIN, "admin_group_link", { p_link: bad }), /Colle le lien/);
+  await rpc(ADMIN, "admin_group_link", { p_link: ` ${link}?mode=ac ` });
+  assert.equal(await rpc(null, "group_link"), link);
 });
 
 test("ouvrir une boutique : invisible tant que l'admin n'a pas validé", async () => {
