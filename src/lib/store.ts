@@ -3,7 +3,6 @@
 /** État du site côté navigateur : le catalogue public, et « mes » données quand on est connecté. */
 import { createContext, useContext, useSyncExternalStore } from "react";
 import { MODE, UserError, cleanChatPhotos, hasSession, listen, onAuth, rpc } from "./backend";
-import { normalize } from "./catalog";
 import type { Catalog, Mine, Product, Thread } from "./types";
 
 export type Toast = { id: number; text: string; bad?: boolean };
@@ -316,18 +315,4 @@ export function track(productId?: string) {
   } catch {
     // navigation privée : on ne retient rien
   }
-}
-
-export function search(s: State, q: string) {
-  const words = normalize(q)
-    .split(/[^a-z0-9]+/)
-    .filter(Boolean)
-    // « chargeurs » trouve « chargeur »
-    .map((w) => (w.length > 3 ? w.replace(/[sx]$/, "") : w));
-  if (!words.length) return [];
-  return s.products.filter((p) => {
-    const v = s.vendors.find((x) => x.id === p.vendorId);
-    const hay = normalize(`${p.name} ${p.description} ${p.category} ${v?.shopName ?? ""} ${v?.firstName ?? ""}`);
-    return words.every((w) => hay.includes(w));
-  });
 }

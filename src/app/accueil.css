@@ -648,3 +648,37 @@
     transform: translateY(35%) scale(0.85);
   }
 }
+
+/* Les boîtes de couleur de l'accueil, une par rayon. */
+.shelf {
+  min-width: 0;
+  border-radius: 16px;
+  padding: 0.85rem 0.65rem 0.65rem;
+  scroll-margin-top: 11rem;
+}
+.shelf-more {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 99px;
+  background: white;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-navy);
+}
+.shelf-more:hover {
+  background: #e6e9f1;
+}
+@media (min-width: 640px) {
+  .shelf {
+    padding: 1rem 0.85rem 0.85rem;
+  }
+}
+/* La catégorie ouverte juste en dessous. */
+.rayon-on {
+  border-radius: 999px;
+  outline: 4px solid var(--color-madd);
+  outline-offset: 3px;
+}

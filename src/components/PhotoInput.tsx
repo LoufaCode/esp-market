@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { FolderOpen, X } from "lucide-react";
+import { FolderOpen, Loader2, X } from "lucide-react";
 import { rpc } from "@/lib/backend";
 
 /*
- * Sur Android, la galerie est une autre appli : le téléphone peut fermer la page pendant qu'on choisit,
- * et la photo se perd sans aucune erreur. On note donc l'ouverture : si la photo n'arrive pas,
+ * Sur Android, la galerie est une autre appli : la photo choisie se perd parfois sans aucune erreur
+ * (Chrome ne prévient pas la page, ou le téléphone la ferme). On note donc l'ouverture : si rien n'arrive,
  * on le dit, on propose un autre chemin, et on rend ce qui était déjà écrit.
  */
 const KEY = "esp-market:photo";
@@ -39,6 +39,13 @@ export function PhotoInput({ name, label, multiple, draft, onFiles }: { name: st
   const input = useRef<HTMLInputElement>(null);
   const [lost] = useState(() => readMark(name));
   const [help, setHelp] = useState(!!lost);
+  const [busy, setBusy] = useState(false);
+  /** Le champ ouvert en ce moment, tant qu'il n'a pas répondu. */
+  const waiting = useRef<HTMLInputElement | null>(null);
+  const last = useRef(onFiles);
+  useEffect(() => {
+    last.current = onFiles;
+  });
 
   const tell = (step: string) => void rpc("photo_trouble", { p_step: step, p_type: name, p_size: 0, p_info: navigator.userAgent }).catch(() => {});
 
@@ -53,6 +60,7 @@ export function PhotoInput({ name, label, multiple, draft, onFiles }: { name: st
     const el = input.current;
     const cancel = () => {
       writeMark(null);
+      waiting.current = null;
       if (!/Android/.test(navigator.userAgent)) return;
       tell("revenu sans photo");
       setHelp(true);
@@ -62,24 +70,63 @@ export function PhotoInput({ name, label, multiple, draft, onFiles }: { name: st
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const open = () => writeMark({ name, at: Date.now(), draft });
-  const take = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const el = e.currentTarget;
-    const files = Array.from(el.files ?? []);
+  const receive = async (el: HTMLInputElement) => {
+    waiting.current = null;
     writeMark(null);
+    const files = Array.from(el.files ?? []);
     if (!files.length) {
       tell("choix vide");
       setHelp(true);
       return;
     }
     setHelp(false);
-    await onFiles(files);
-    el.value = "";
+    setBusy(true);
+    try {
+      await last.current(files);
+    } finally {
+      setBusy(false);
+      el.value = "";
+    }
   };
+
+  // Sur certains Android, on revient de la galerie sans que Chrome prévienne la page : on va voir nous-mêmes.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const back = () => {
+      if (!waiting.current || document.visibilityState !== "visible") return;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const el = waiting.current;
+        if (!el || !document.hasFocus()) return;
+        tell(el.files?.length ? "photo la mais pas annoncee" : "retour sans rien");
+        void receive(el);
+      }, 2500);
+    };
+    const events = ["focus", "pageshow", "pointerdown"] as const;
+    events.forEach((n) => addEventListener(n, back));
+    document.addEventListener("visibilitychange", back);
+    return () => {
+      clearTimeout(timer);
+      events.forEach((n) => removeEventListener(n, back));
+      document.removeEventListener("visibilitychange", back);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const open = (e: React.MouseEvent<HTMLInputElement>) => {
+    writeMark({ name, at: Date.now(), draft });
+    waiting.current = /Android/.test(navigator.userAgent) ? e.currentTarget : null;
+  };
+  const take = (e: React.ChangeEvent<HTMLInputElement>) => void receive(e.currentTarget);
 
   return (
     <>
       <input ref={input} type="file" accept="image/*" aria-label={label} multiple={multiple} onClick={open} onChange={take} className="absolute inset-0 h-full w-full cursor-pointer text-[0] opacity-0" />
+      {busy && (
+        <span role="status" className="absolute inset-0 z-10 grid place-items-center rounded-[inherit] bg-paper/85 text-sm font-semibold text-ink">
+          <Loader2 size={24} className="animate-spin" aria-label="Chargement de la photo" />
+        </span>
+      )}
       {help &&
         createPortal(
           <div role="dialog" aria-label="Ta photo n'est pas arrivée" className="fixed inset-x-3 bottom-20 z-[70] mx-auto max-w-md rounded-2xl border border-line bg-paper p-4 text-ink shadow-xl sm:bottom-6">

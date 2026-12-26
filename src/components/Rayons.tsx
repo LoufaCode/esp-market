@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CATEGORIES } from "@/lib/catalog";
 import { Carousel } from "./Carousel";
+import type { CategoryId } from "@/lib/types";
 import { ProductImage } from "./ProductCard";
 
 const COLORS = ["#ff3b30", "#ffc21a", "#2f8cff", "#34c759", "#ff7a1a"];
@@ -14,7 +15,7 @@ const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches || do
  * Les catégories. Sur téléphone, trois seulement tiennent à l'écran : la rangée fait un aller-retour
  * la première fois qu'on la voit, et une ampoule par catégorie dit où l'on en est.
  */
-export function Rayons({ noel }: { noel: boolean }) {
+export function Rayons({ noel, value, onPick }: { noel: boolean; value: CategoryId | null; onPick: (c: CategoryId | null) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<[number, number]>([0, 3]);
 
@@ -98,13 +99,20 @@ export function Rayons({ noel }: { noel: boolean }) {
           <Link
             key={c.id}
             href={`/recherche?cat=${c.id}`}
+            aria-current={value === c.id || undefined}
+            onClick={(e) => {
+              // On reste à l'accueil : la catégorie s'ouvre juste en dessous.
+              if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+              e.preventDefault();
+              onPick(value === c.id ? null : c.id);
+            }}
             className={`group w-[6.2rem] shrink-0 snap-start text-center text-[15px] font-medium sm:w-[10.5rem] sm:text-lg xl:w-auto xl:min-w-0 xl:flex-1 xl:text-xl ${noel ? "ornament" : ""}`}
             style={{ "--cord": `${[28, 48, 36, 56, 32][i % 5]}px`, "--k": 0.7 + ((i * 7) % 5) * 0.15 } as React.CSSProperties}
           >
-            <span className={noel ? "ball" : undefined}>
+            <span className={`${noel ? "ball" : "block"} ${value === c.id ? "rayon-on" : ""}`}>
               <ProductImage tiny src={`/rayons/${c.id}.webp`} className={`aspect-square ${noel ? "rounded-full" : "rounded-xl"}`} />
             </span>
-            <span className="mt-1.5 block group-hover:underline">{c.label}</span>
+            <span className={`mt-1.5 block group-hover:underline ${value === c.id ? "font-bold" : ""}`}>{c.label}</span>
           </Link>
         ))}
       </Carousel>

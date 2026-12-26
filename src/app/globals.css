@@ -28,7 +28,7 @@
 
 /* Le site va presque d'un bord à l'autre : --side est la marge, --page la largeur maximale. */
 :root {
-  --page: 122rem;
+  --page: 96rem;
   --side: 1rem;
   --logo: var(--color-navy);
 }

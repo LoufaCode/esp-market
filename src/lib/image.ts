@@ -17,34 +17,50 @@ function viaImage(blob: Blob): Promise<Picture> {
 const trouble = (step: string, file: File, e: unknown) =>
   void rpc("photo_trouble", { p_step: step, p_type: file.type, p_size: file.size, p_info: `${(e as Error)?.message ?? e} | ${navigator.userAgent}` }).catch(() => {});
 
+const viaBitmap = async (blob: Blob): Promise<Picture> => {
+  const b = await createImageBitmap(blob);
+  return { width: b.width, height: b.height, draw: b };
+};
+
+/** La copie passe avant : sur Android, la photo vient d'une autre appli et peut disparaître. */
+async function viaCopy(file: File): Promise<Picture> {
+  const bytes = await file.arrayBuffer();
+  if (!bytes.byteLength) throw new Error("fichier vide");
+  const blob = new Blob([bytes], { type: file.type || "image/jpeg" });
+  return viaImage(blob).catch(() => viaBitmap(blob));
+}
+
 /**
- * Lit la photo choisie. Sur Android, elle vient souvent d'une autre appli : on la copie tout de suite,
- * puis on l'ouvre par la balise image, qui demande bien moins de mémoire, et sinon par createImageBitmap.
+ * Lit la photo choisie. Certains téléphones ne répondent jamais à l'une des méthodes, sans erreur :
+ * si la première échoue ou traîne, les suivantes partent à côté, et la première qui réussit gagne.
  */
 async function read(file: File): Promise<Picture> {
-  let step = "copie";
-  try {
-    const bytes = await file.arrayBuffer().catch(() => new Response(file).arrayBuffer());
-    if (!bytes.byteLength) throw new Error("fichier vide");
-    const blob = new Blob([bytes], { type: file.type || "image/jpeg" });
-    step = "lecture";
-    return await viaImage(blob).catch(async () => {
-      const b = await createImageBitmap(blob);
-      return { width: b.width, height: b.height, draw: b };
-    });
-  } catch (e) {
-    trouble(step, file, e);
-    // Dire quoi faire, jamais pourquoi : personne n'a à connaître les formats de photo.
-    throw new UserError(step === "copie" ? "La photo n'a pas chargé. Choisis-la encore une fois dans ta galerie." : "Cette photo ne passe pas. Ouvre-la, fais une capture d'écran, et choisis la capture.");
-  }
+  const ways = [viaCopy, viaImage, viaBitmap];
+  const errors: string[] = [];
+  return new Promise((ok, no) => {
+    let next = 0;
+    const start = () => {
+      const k = next++;
+      if (k >= ways.length) return;
+      const slow = setTimeout(start, 3000);
+      ways[k](file)
+        .then(ok)
+        .catch((e) => {
+          errors.push(`${k + 1}: ${(e as Error)?.message ?? e}`);
+          clearTimeout(slow);
+          if (errors.length === ways.length) no(new Error(errors.join(" ; ")));
+          else if (next === k + 1) start();
+        });
+    };
+    start();
+  });
 }
 
 /** Une photo qui ne répond plus ne doit pas laisser la personne attendre pour rien. */
 function draw(...a: Parameters<typeof paint>): Promise<Blob> {
-  const late = new Promise<never>((_, no) => setTimeout(() => no(new Error("trop long")), 40_000));
+  const late = new Promise<never>((_, no) => setTimeout(() => no(new Error("trop long")), 20_000));
   return Promise.race([paint(...a), late]).catch((e) => {
-    if (e instanceof UserError) throw e;
-    trouble("dessin", a[0], e);
+    trouble("lecture", a[0], e);
     throw new UserError("Cette photo ne passe pas. Ouvre-la, fais une capture d'écran, et choisis la capture.");
   });
 }

@@ -472,3 +472,21 @@ a:hover > * > .logo-hat img {
     font-size: 1.05rem;
   }
 }
+
+/* Les propositions de la recherche s'ouvrent par-dessus le menu, avec les couleurs normales du site. */
+.noel-bar > div.wrap {
+  z-index: 12;
+}
+.noel-bar #propositions {
+  --color-ink: #161a2b;
+  --color-ink-soft: #5c6377;
+  --color-madd: #ff6b1a;
+  color: var(--color-ink);
+}
+[data-theme="dark"] .noel-bar #propositions {
+  --color-ink: #eceff7;
+  --color-ink-soft: #a5aec6;
+}
+.noel-bar form[role="search"] button[type="button"] {
+  color: inherit;
+}
