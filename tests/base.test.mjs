@@ -616,6 +616,12 @@ test("photos : une boutique suspendue garde la photo de profil, trois envois par
   await refused(send(seller), /row-level security/);
 });
 
+test("quantité du prix : un montant retapé ne s'affiche pas, une vraie quantité si", async () => {
+  const { unitOf } = await import("../src/lib/catalog.ts");
+  for (const x of ["", "100f", "100 F", "1 000 FCFA", "500", "/ 100f", "250 francs"]) assert.equal(unitOf(x), "", x);
+  for (const x of ["/ paquet", "les 3", "/ 100 g", "33 cl", "/ heure", "3 pages"]) assert.equal(unitOf(x), x);
+});
+
 test("comptes : l'admin voit tout le monde, les autres rien, et personne ne devient admin depuis le site", async () => {
   const list = await rpc(ADMIN, "admin_accounts");
   const { rows } = await db.query("select count(*)::int as n from public.profiles");
