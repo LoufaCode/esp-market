@@ -16,6 +16,8 @@ export type Vendor = {
   delivery?: Delivery | null;
   /** Interrupteur « je vends aujourd'hui ». */
   selling: boolean;
+  /** Le produit phare choisi par le vendeur. */
+  star?: string | null;
   status: "pending" | "active" | "suspended";
   followers: number;
   /** Note moyenne des commandes récupérées, null sans avis. */

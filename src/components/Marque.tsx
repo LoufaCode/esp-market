@@ -21,23 +21,27 @@ export function Handover() {
 /* ---------- La marque à l'ESP : des maquettes, et on le dit ---------- */
 
 const GOODS = [
-  { id: "sacs", w: 1000, h: 1000, alt: "Deux sacs en papier ESP Market, un orange avec le sourire du logo et un en kraft", cls: "col-span-2 aspect-[3/2] [&_img]:object-[50%_60%] md:row-span-2 md:aspect-auto" },
-  { id: "tote", w: 800, h: 635, alt: "Un tote bag « Je l'ai pris sur ESP Market »", cls: "aspect-square" },
-  { id: "badges", w: 900, h: 900, alt: "Six badges à épingle ESP Market accrochés sur un sac à dos", cls: "aspect-square" },
-  { id: "bouteille", w: 800, h: 727, alt: "Une bouteille avec l'étiquette ESP Market", cls: "aspect-square" },
-  { id: "autocollants-2", w: 900, h: 900, alt: "Une planche d'autocollants ESP Market", cls: "aspect-square" },
+  { id: "sacs", alt: "Deux sacs en papier ESP Market, un brun et un orange", cls: "col-span-2 row-span-2" },
+  { id: "tote", alt: "Un tote bag « Je l'ai pris sur ESP Market »", cls: "" },
+  { id: "autocollants-2", alt: "Une planche d'autocollants ESP Market", cls: "" },
 ];
 
+/** Tout en bas de l'accueil, pour ne pas gêner les produits. */
 export function Goods() {
   return (
-    <section className="mt-14">
-      <h2 className="display text-3xl sm:text-5xl">Bientôt dans tes mains ?</h2>
-      <p className="mt-2 max-w-xl text-ink-soft">Des sacs, des badges, des autocollants : voilà ce qu&apos;on imagine pour l&apos;ESP. Ce sont des maquettes, rien n&apos;est encore imprimé. Dis-nous lequel tu voudrais en premier.</p>
-      <div className="rise-row mt-5 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+    <section className="rise mt-16 grid items-center gap-6 lg:grid-cols-[1fr_1.5fr] lg:gap-12">
+      <div>
+        <h2 className="display text-4xl sm:text-5xl">Bientôt dans tes mains ?</h2>
+        <p className="mt-3 max-w-md text-ink-soft">Des sacs et des autocollants aux couleurs de l&apos;ESP. Pour l&apos;instant, ce sont des maquettes : rien n&apos;est encore imprimé.</p>
+        <Link href="/avis" className="btn btn-ghost mt-5">
+          Dis-nous lequel tu veux
+        </Link>
+      </div>
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
         {GOODS.map((g) => (
-          <div key={g.id} className={`goods overflow-hidden rounded-[18px] ${g.cls}`}>
+          <div key={g.id} className={`goods aspect-square overflow-hidden rounded-[18px] ${g.cls}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/marque/${g.id}.webp`} alt={g.alt} width={g.w} height={g.h} loading="lazy" className="h-full w-full object-cover" />
+            <img src={`/marque/${g.id}.webp`} alt={g.alt} loading="lazy" decoding="async" className="h-full w-full object-cover" />
           </div>
         ))}
       </div>

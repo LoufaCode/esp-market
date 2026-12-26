@@ -22,3 +22,8 @@ test("chaque boutique a son jour en tête", () => {
 test("une rangée de l'accueil : deux produits par boutique au plus", () => {
   assert.deepEqual(atMost(all).map((p) => p.vendorId), ["gros", "gros", "b", "b", "c"]);
 });
+
+test("le produit phare passe avant les plus commandés de sa boutique", () => {
+  const list = [...make("b", 3, 9), { id: "phare", vendorId: "b", orders: 0, createdAt: 0 }];
+  assert.equal(mix(list, [{ id: "b", star: "phare" }], 0)[0].id, "phare");
+});

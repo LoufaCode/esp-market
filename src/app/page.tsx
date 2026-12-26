@@ -8,7 +8,7 @@ import { Carousel } from "@/components/Carousel";
 import { HomeHero } from "@/components/HomeHero";
 import { Jaay } from "@/components/Jaay";
 import { CarRoad, GiftShelf } from "@/components/Noel";
-import { Handover } from "@/components/Marque";
+import { Goods, Handover } from "@/components/Marque";
 import { ProductCard, ProductImage, Rating, ShopLogo } from "@/components/ProductCard";
 import { Rayons } from "@/components/Rayons";
 import { Row } from "@/components/Row";
@@ -79,7 +79,8 @@ export default function Home() {
         </section>
       )}
 
-      {/* Le car ferme la page. */}
+      {/* Les sacs, puis le car ferme la page. */}
+      <Goods />
       {noel && <CarRoad />}
     </div>
     </>

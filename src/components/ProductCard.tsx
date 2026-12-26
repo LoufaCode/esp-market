@@ -78,7 +78,7 @@ export function Hurry({ product: p, at }: { product: Product; at: number }) {
   );
 }
 
-export function ProductCard({ product: p }: { product: Product }) {
+export function ProductCard({ product: p, star }: { product: Product; star?: boolean }) {
   const s = useStore();
   const v = s.vendors.find((x) => x.id === p.vendorId);
   const live = isLive(p, v);
@@ -86,7 +86,13 @@ export function ProductCard({ product: p }: { product: Product }) {
     <Link href={`/p/${p.id}`} className="group block min-w-0">
       <span className="relative block">
         <ProductImage src={p.images[0]} alt={p.name} className={`aspect-square rounded-xl ${live ? "" : "opacity-45"}`} />
-        <span className="absolute left-2 top-2">
+        <span className="absolute left-2 top-2 flex flex-wrap gap-1">
+          {star && (
+            <span className="inline-flex items-center gap-1 rounded bg-[#ffc21a] px-1.5 py-0.5 text-xs font-bold text-[#0f1a3c]">
+              <Star size={12} className="fill-current" aria-hidden="true" />
+              Produit phare
+            </span>
+          )}
           <DiscountTag product={p} />
         </span>
       </span>
@@ -105,11 +111,11 @@ export function ProductCard({ product: p }: { product: Product }) {
   );
 }
 
-export function ProductGrid({ items }: { items: Product[] }) {
+export function ProductGrid({ items, star }: { items: Product[]; star?: string | null }) {
   return (
     <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
       {items.map((p) => (
-        <ProductCard key={p.id} product={p} />
+        <ProductCard key={p.id} product={p} star={p.id === star} />
       ))}
     </div>
   );

@@ -642,3 +642,24 @@ test("comptes : l'admin voit tout le monde, les autres rien, et personne ne devi
   assert.ok((await rpc(ADMIN, "my_state")).notices.some((n) => n.title.startsWith("Nouvel admin")));
   await db.query("update public.profiles set role = 'user' where id = $1", [user]);
 });
+
+test("produit phare : un seul par boutique, choisi par son vendeur, oublié si le produit disparaît", async () => {
+  const { seller, buyer, sid } = await chatShop("Chez Phare", "77 000 08 15");
+  const ids = [];
+  for (const name of ["Fataya", "Bissap"]) ids.push(await rpc(seller, "save_product", { p: product(seller, { name }) }));
+  const star = async () => (await rpc(null, "catalog")).vendors.find((v) => v.id === sid).star;
+  assert.equal(await star(), null);
+  await rpc(seller, "set_star", { p_product: ids[0] });
+  await rpc(seller, "set_star", { p_product: ids[1] });
+  assert.equal(await star(), ids[1]);
+  assert.equal((await rpc(seller, "my_state")).shop.star, ids[1]);
+  const other = await chatShop("Chez Autre", "77 000 08 16");
+  await refused(rpc(other.seller, "set_star", { p_product: ids[0] }), /introuvable/);
+  await refused(rpc(buyer, "set_star", { p_product: ids[0] }), /boutique/);
+  await refused(rpc(null, "set_star", { p_product: ids[0] }), /permission denied/);
+  await rpc(seller, "delete_product", { p_product: ids[1] });
+  assert.equal(await star(), null);
+  await rpc(seller, "set_star", { p_product: ids[0] });
+  await rpc(seller, "set_star", { p_product: null });
+  assert.equal(await star(), null);
+});
