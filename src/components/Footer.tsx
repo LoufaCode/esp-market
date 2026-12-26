@@ -60,7 +60,7 @@ export function Footer() {
             <Link href="/" aria-label="ESP Market, accueil" className="self-start">
               <Logo size={30} light />
             </Link>
-            <p className="max-w-sm text-xs text-white/70">Projet d&apos;étudiants, indépendant de l&apos;École supérieure polytechnique. Paiement en main propre, sans commission.</p>
+            <p className="max-w-sm text-xs text-white/70">Projet d&apos;étudiants, indépendant de l&apos;École supérieure polytechnique. Tu paies directement le vendeur, sans commission.</p>
             <a href="/whatsapp" target="_blank" rel="noreferrer" className="flex items-center gap-2 self-start py-1 font-semibold hover:underline">
               <span className="text-[#25d366]">
                 <WhatsAppIcon size={24} />

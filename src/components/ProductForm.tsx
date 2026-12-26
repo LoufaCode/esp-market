@@ -63,14 +63,17 @@ export function ProductForm({ product }: { product?: Product }) {
   };
 
   const pick = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files ?? []).slice(0, 4 - pics.length);
-    e.target.value = "";
-    try {
-      const blobs = await Promise.all(files.map((f) => shrink(f)));
-      setPics((x) => [...x, ...blobs.map((blob) => ({ src: URL.createObjectURL(blob), blob }))].slice(0, 4));
-    } catch {
-      toast("Cette photo n'a pas pu être lue. Essaie avec une autre.", true);
+    const input = e.currentTarget;
+    // Une par une : un petit téléphone n'a pas la mémoire pour quatre à la fois, et une photo illisible ne bloque pas les autres.
+    for (const f of Array.from(input.files ?? []).slice(0, 4 - pics.length)) {
+      try {
+        const blob = await shrink(f);
+        setPics((x) => [...x, { src: URL.createObjectURL(blob), blob }].slice(0, 4));
+      } catch (x) {
+        toast(x instanceof UserError ? x.message : "Cette photo n'a pas pu être lue. Essaie avec une autre.", true);
+      }
     }
+    input.value = "";
   };
 
   const save = async () => {

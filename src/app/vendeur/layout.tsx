@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 const title = "Ouvre ta boutique sur ESP Market";
-const description = "Tes photos, tes prix, un seul lien à partager. C'est gratuit, et on te paie en main propre.";
+const description = "Tes photos, tes prix, un seul lien à partager. C'est gratuit, et les clients te paient directement.";
 
 /** L'aperçu du lien qu'on envoie aux vendeurs. */
 export const metadata: Metadata = {

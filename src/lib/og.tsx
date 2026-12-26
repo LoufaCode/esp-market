@@ -116,7 +116,7 @@ export async function productImage(p: Product, v: Vendor | undefined, origin: st
           </div>
         </div>
         {v && <div style={{ ...clamp(1), fontSize: 32, fontWeight: 700 }}>{v.shopName}</div>}
-        <div style={{ fontSize: 26, marginTop: 4, color: "#55506a" }}>Tu paies en main propre</div>
+        <div style={{ fontSize: 26, marginTop: 4, color: "#55506a" }}>Tu paies directement le vendeur</div>
       </div>
       <Stripe />
     </div>,

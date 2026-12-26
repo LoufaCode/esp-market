@@ -14,13 +14,14 @@ export default function FollowsPage() {
 function Follows() {
   const s = useStore();
   const waiting = s.products.filter((p) => s.alerts.includes(p.id));
+  const liked = s.products.filter((p) => s.likes.includes(p.id));
   const shops = s.vendors.filter((v) => s.follows.includes(v.id));
-  if (!s.notices.length && !waiting.length && !shops.length)
+  if (!s.notices.length && !waiting.length && !shops.length && !liked.length)
     return (
       <div className="wrap flex flex-col items-center py-14 text-center">
         <Jaay pose="dodo" className="w-52" />
         <h1 className="mt-6 text-2xl font-bold">Rien de neuf pour l&apos;instant.</h1>
-        <p className="mt-2 max-w-sm text-ink-soft">Suis une boutique ou demande à être prévenu du retour d&apos;un produit : tout arrive ici.</p>
+        <p className="mt-2 max-w-sm text-ink-soft">Mets un cœur sur un produit, suis une boutique ou demande à être prévenu du retour d&apos;un produit : tout arrive ici.</p>
         <Link href="/recherche" className="btn btn-madd mt-5">
           Voir le catalogue
         </Link>
@@ -72,6 +73,12 @@ function Follows() {
           </ul>
         </section>
       </div>
+      {liked.length > 0 && (
+        <section className="mt-10">
+          <h2 className="mb-4 text-lg font-bold">Ce que tu aimes</h2>
+          <ProductGrid items={liked} />
+        </section>
+      )}
       {waiting.length > 0 && (
         <section className="mt-10">
           <h2 className="mb-4 text-lg font-bold">Tu attends leur retour</h2>

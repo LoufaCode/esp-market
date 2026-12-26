@@ -14,6 +14,8 @@ export type Vendor = {
   cover: string | null;
   /** « J'apporte » : absent si tout se passe en rendez-vous. */
   delivery?: Delivery | null;
+  /** Moyens de paiement acceptés, dans l'ordre. */
+  pay?: Pay[];
   /** Interrupteur « je vends aujourd'hui ». */
   selling: boolean;
   /** Le produit phare choisi par le vendeur. */
@@ -29,6 +31,8 @@ export type Vendor = {
   /** Délai de réponse habituel en minutes, null sans assez de réponses. */
   reply?: number | null;
 };
+
+export type Pay = "wave" | "om" | "especes";
 
 export type Delivery = { places: string[]; when: string; fee: number; min: number };
 
@@ -60,6 +64,8 @@ export type Product = {
   orders: number;
   /** Personnes qui attendent le retour du produit. */
   waiting: number;
+  /** Personnes qui aiment ce produit. */
+  likes?: number;
   createdAt: number;
   /** Calculé ici : l'heure limite du jour est passée. */
   expired?: boolean;
@@ -131,6 +137,8 @@ export type MyShop = Vendor & { whatsapp: string; fullName?: string | null; reas
 export type Mine = {
   user: User;
   follows: string[];
+  /** Produits aimés. */
+  likes: string[];
   alerts: string[];
   notices: Notice[];
   orders: Order[];

@@ -16,6 +16,18 @@ function sb() {
   return client;
 }
 
+/** Ce que la base répond, dit autrement quand c'est trop technique. */
+const PLAIN: Record<string, string> = {
+  "Photo invalide": "Cette photo ne passe pas. Choisis-la encore une fois.",
+  "Photo non autorisée": "Cette photo ne passe pas. Choisis-la encore une fois.",
+  "Image inconnue": "Cette photo ne passe pas. Choisis-la encore une fois.",
+  "Statut inconnu": "Ça n'a pas marché. Recharge la page et réessaie.",
+  "Quantité invalide": "Vérifie la quantité, puis réessaie.",
+  "Numéro WhatsApp invalide": "Vérifie ton numéro WhatsApp : 9 chiffres, comme 77 123 45 67.",
+  "Produit introuvable": "Ce produit n'est plus en vente.",
+  "Ce navigateur n'est pas pris en charge": "Les notifications ne marchent pas sur cette appli. Ouvre le site dans Chrome ou Safari.",
+};
+
 /** Erreur dont le message peut être montré tel quel. */
 export class UserError extends Error {}
 
@@ -35,11 +47,11 @@ export async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Pr
     });
     ({ data, error } = await r.json());
   } else {
-    throw new UserError("Le site n'est pas encore relié à sa base de données");
+    throw new UserError("Le site est en pause un instant. Réessaie dans quelques minutes.");
   }
   if (error) {
     // P0001 : message écrit par nous dans la base, pour l'utilisateur.
-    if (error.code === "P0001") throw new UserError(error.message);
+    if (error.code === "P0001") throw new UserError(PLAIN[error.message] ?? error.message);
     if (error.code !== "42501") console.error(`[${fn}]`, error.message);
     throw new Error(error.message);
   }
@@ -86,7 +98,15 @@ export function imageUrl(path: string | null | undefined) {
 export async function uploadPhoto(userId: string, blob: Blob) {
   const path = `${userId}/${crypto.randomUUID()}.${blob.type === "image/webp" ? "webp" : "jpg"}`;
   if (MODE === "supabase") {
-    const { error } = await sb().storage.from("photos").upload(path, blob, { contentType: blob.type, cacheControl: "31536000" });
+    const send = () => sb().storage.from("photos").upload(path, blob, { contentType: blob.type, cacheControl: "31536000" });
+    let { error } = await send();
+    // Réseau qui coupe au retour de la galerie : on retente une fois. « Existe déjà » : le premier envoi était passé.
+    if (error && !/row-level/i.test(error.message)) {
+      await new Promise((r) => setTimeout(r, 1200));
+      ({ error } = await send());
+      if (error && /exists|duplicate/i.test(error.message)) error = null;
+    }
+    if (error) void rpc("photo_trouble", { p_step: "envoi", p_type: blob.type, p_size: blob.size, p_info: `${error.message} | ${navigator.userAgent}` }).catch(() => {});
     if (error) throw new UserError(/row-level/i.test(error.message) ? "Tu ne peux plus envoyer de photo pour le moment. Réessaie demain, ou écris à l'équipe." : "La photo n'est pas partie. Vérifie ta connexion et réessaie.");
   } else {
     await fetch(`/api/local?photo=${encodeURIComponent(path)}`, { method: "POST", body: blob });

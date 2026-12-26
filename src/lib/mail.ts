@@ -35,7 +35,7 @@ function content(m: MailJob): Content {
   if (m.kind === "new_order")
     return { subject: `Tu as une commande (n° ${m.code})`, title: "Tu as une commande !", text: `${m.buyer} attend ta réponse. Accepte vite, avant qu'on aille voir ailleurs.`, button: "Voir la commande", path: "/vendeur", pose: "telephone", color: ORANGE, ink: NAVY };
   if (m.status === "accepted") return { subject: `Ta commande est acceptée (n° ${m.code})`, title: "Ta commande est acceptée", text: `${m.shop} s'en occupe. On te prévient dès que c'est prêt.`, button: "Suivre ma commande", path: "/commandes", pose: "bravo", color: BLUE, ink: "#ffffff" };
-  if (m.status === "ready") return { subject: `Ta commande est prête (n° ${m.code})`, title: "Ta commande est prête !", text: `${m.shop} t'attend. Tu paies en main propre.`, button: "Voir ma commande", path: "/commandes", pose: "sac", color: GREEN, ink: "#ffffff" };
+  if (m.status === "ready") return { subject: `Ta commande est prête (n° ${m.code})`, title: "Ta commande est prête !", text: `${m.shop} t'attend. Tu paies directement le vendeur.`, button: "Voir ma commande", path: "/commandes", pose: "sac", color: GREEN, ink: "#ffffff" };
   return { subject: `Ta commande n'est pas possible (n° ${m.code})`, title: "Cette fois, ce n'est pas possible", text: `${m.shop} ne peut pas préparer ta commande${m.reason ? ` : « ${m.reason} »` : ""}. Tu n'as rien à payer.`, button: "Chercher ailleurs", path: "/recherche", pose: "cherche", color: YELLOW, ink: NAVY };
 }
 

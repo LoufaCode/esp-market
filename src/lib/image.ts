@@ -1,5 +1,43 @@
+import { rpc, UserError } from "./backend";
+
+type Picture = { width: number; height: number; draw: CanvasImageSource };
+
+function viaImage(blob: Blob): Promise<Picture> {
+  return new Promise((ok, no) => {
+    const url = URL.createObjectURL(blob);
+    const el = new Image();
+    // On garde l'adresse un moment : la photo n'est vraiment lue qu'au dessin.
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    el.onload = () => (el.naturalWidth ? ok({ width: el.naturalWidth, height: el.naturalHeight, draw: el }) : no(new Error("vide")));
+    el.onerror = () => no(new Error("balise image"));
+    el.src = url;
+  });
+}
+
+/**
+ * Lit la photo choisie. Sur Android, elle vient souvent d'une autre appli : on la copie tout de suite,
+ * puis on l'ouvre par la balise image, qui demande bien moins de mémoire, et sinon par createImageBitmap.
+ */
+async function read(file: File): Promise<Picture> {
+  let step = "copie";
+  try {
+    const bytes = await file.arrayBuffer().catch(() => new Response(file).arrayBuffer());
+    if (!bytes.byteLength) throw new Error("fichier vide");
+    const blob = new Blob([bytes], { type: file.type || "image/jpeg" });
+    step = "lecture";
+    return await viaImage(blob).catch(async () => {
+      const b = await createImageBitmap(blob);
+      return { width: b.width, height: b.height, draw: b };
+    });
+  } catch (e) {
+    void rpc("photo_trouble", { p_step: step, p_type: file.type, p_size: file.size, p_info: `${(e as Error)?.message ?? e} | ${navigator.userAgent}` }).catch(() => {});
+    // Dire quoi faire, jamais pourquoi : personne n'a à connaître les formats de photo.
+    throw new UserError(step === "copie" ? "La photo n'a pas chargé. Choisis-la encore une fois dans ta galerie." : "Cette photo ne passe pas. Ouvre-la, fais une capture d'écran, et choisis la capture.");
+  }
+}
+
 async function draw(file: File, size: (w: number, h: number) => { w: number; h: number; k: number }, background?: string, top = 0.5): Promise<Blob> {
-  const img = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const img = await read(file);
   const { w, h, k } = size(img.width, img.height);
   const c = document.createElement("canvas");
   c.width = w;
@@ -9,7 +47,7 @@ async function draw(file: File, size: (w: number, h: number) => { w: number; h: 
     g.fillStyle = background;
     g.fillRect(0, 0, w, h);
   }
-  g.drawImage(img, (w - img.width * k) / 2, (h - img.height * k) * top, img.width * k, img.height * k);
+  g.drawImage(img.draw, (w - img.width * k) / 2, (h - img.height * k) * top, img.width * k, img.height * k);
   const as = (type: string) => new Promise<Blob | null>((ok) => c.toBlob(ok, type, 0.78));
   const webp = await as("image/webp");
   // Safari ancien ne sait pas écrire le WebP et renvoie autre chose.

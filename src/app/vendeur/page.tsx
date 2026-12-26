@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { ago, formatPhone, formatPrice, isLive, isOpen, priceLabel, sellerStatus, wa } from "@/lib/catalog";
@@ -11,9 +12,10 @@ import { Jaay } from "@/components/Jaay";
 import { PushButton } from "@/components/Push";
 import { ProductImage, ShopLogo } from "@/components/ProductCard";
 import { ShareButton } from "@/components/Share";
+import { PayPicker } from "@/components/Pay";
 import { ShopForm } from "@/components/ShopForm";
 import { Toggle } from "@/components/Toggle";
-import type { MyShop, Order, OrderStatus, Product } from "@/lib/types";
+import type { MyShop, Order, OrderStatus, Pay, Product } from "@/lib/types";
 
 export default function SellerPage() {
   const { shop, ready, user } = useStore();
@@ -29,7 +31,7 @@ function Onboarding({ logged }: { logged: boolean }) {
           <div className="self-center p-6 sm:p-10 lg:self-auto">
             <h1 className="display text-4xl sm:text-6xl">Ta boutique à l&apos;ESP</h1>
             <p className="mt-4 max-w-md text-white/80">
-              Tu ajoutes tes produits, les commandes arrivent ici et sur ton WhatsApp. Tu es payé en main propre, et ESP Market ne prend rien.
+              Tu ajoutes tes produits, les commandes arrivent ici et sur ton WhatsApp. Le client te paie directement, et ESP Market ne prend rien.
             </p>
           </div>
           <Jaay pose="coucou" className="hop -mb-10 w-32 self-end sm:w-48 lg:mr-10 lg:w-60" />
@@ -46,6 +48,21 @@ function Onboarding({ logged }: { logged: boolean }) {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Boutiques ouvertes avant les logos de paiement : une question, une réponse. */
+function HowPaid() {
+  const [pay, setPay] = useState<Pay[]>([]);
+  return (
+    <section className="panel mt-5 max-w-xl p-4">
+      <h2 className="text-lg font-bold">Comment on te paie ?</h2>
+      <p className="mb-3 text-sm text-ink-soft">Les clients verront ces logos sur tes produits.</p>
+      <PayPicker value={pay} onChange={setPay} />
+      <button className="btn btn-madd mt-3 w-full" disabled={!pay.length} onClick={() => void act("set_pay", { p_pay: pay }, "Enregistré")}>
+        Enregistrer
+      </button>
+    </section>
   );
 }
 
@@ -97,6 +114,7 @@ function Dashboard({ shop: v }: { shop: MyShop }) {
           Raison : {v.reason}
         </Note>
       )}
+      {!v.pay?.length && v.status !== "suspended" && <HowPaid />}
       {v.change && (
         <p className="mt-4 rounded-[10px] bg-page p-3 text-sm">
           En attente de validation : {v.change.shopName}, {formatPhone(v.change.whatsapp)}.
@@ -345,7 +363,7 @@ function ProductLine({ product: p, shop: v, canStar }: { product: Product; shop:
         <span className="min-w-0">
           <span className="block truncate font-medium group-hover:underline">{p.name}</span>
           <span className="block text-sm text-ink-soft">
-            {[priceLabel(p), p.stock !== null && `${p.stock} en stock`, p.orders > 0 && `${p.orders} client${p.orders > 1 ? "s" : ""} cette semaine`].filter(Boolean).join(", ")}
+            {[priceLabel(p), p.stock !== null && `${p.stock} en stock`, p.orders > 0 && `${p.orders} client${p.orders > 1 ? "s" : ""} cette semaine`, !!p.likes && `${p.likes} j'aime`].filter(Boolean).join(", ")}
           </span>
           <span className={`text-sm ${p.hidden ? "text-bad" : isLive(p, v) ? "text-ok" : "text-ink-soft"}`}>{state}</span>
         </span>

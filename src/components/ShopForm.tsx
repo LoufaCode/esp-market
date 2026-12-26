@@ -6,21 +6,22 @@ import { ImagePlus } from "lucide-react";
 import { UserError, imageUrl, removePhotos, uploadPhoto } from "@/lib/backend";
 import { CLASSES, DEPARTMENTS, formatPhone, inkOn, joinPromo, SHOP_COLORS, splitPromo, STAFF } from "@/lib/catalog";
 import { shrink, square } from "@/lib/image";
-import { toast, useStore } from "@/lib/store";
-import type { Delivery, MyShop } from "@/lib/types";
+import { act, toast, useStore } from "@/lib/store";
+import type { Delivery, MyShop, Pay } from "@/lib/types";
 import { DeliveryFields } from "./DeliveryFields";
+import { PayPicker } from "./Pay";
 import { ShopLogo } from "./ProductCard";
 
-export type ShopDraft = Pick<MyShop, "shopName" | "firstName" | "promo" | "bio" | "whatsapp" | "color" | "logo" | "cover"> & { fullName: string; delivery: Delivery | null };
-const EMPTY: ShopDraft = { shopName: "", firstName: "", fullName: "", promo: "", bio: "", whatsapp: "", color: SHOP_COLORS[0], logo: null, cover: null, delivery: null };
+export type ShopDraft = Pick<MyShop, "shopName" | "firstName" | "promo" | "bio" | "whatsapp" | "color" | "logo" | "cover"> & { fullName: string; delivery: Delivery | null; pay: Pay[] };
+const EMPTY: ShopDraft = { shopName: "", firstName: "", fullName: "", promo: "", bio: "", whatsapp: "", color: SHOP_COLORS[0], logo: null, cover: null, delivery: null, pay: [] };
 
 /** Formulaire de boutique (création et modification) : on remplit, et la boutique se dessine au-dessus. */
 export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; submit: string; onSubmit: (d: ShopDraft & { terms: boolean }) => Promise<boolean> }) {
   const { user } = useStore();
   const [d, setD] = useState<ShopDraft>(() => {
     if (!initial) return EMPTY;
-    const { shopName, firstName, fullName, promo, bio, whatsapp, color, logo, cover, delivery } = initial;
-    return { shopName, firstName, fullName: fullName ?? "", promo, bio, whatsapp: formatPhone(whatsapp), color, logo, cover, delivery: delivery ?? null };
+    const { shopName, firstName, fullName, promo, bio, whatsapp, color, logo, cover, delivery, pay } = initial;
+    return { shopName, firstName, fullName: fullName ?? "", promo, bio, whatsapp: formatPhone(whatsapp), color, logo, cover, delivery: delivery ?? null, pay: pay ?? [] };
   });
   // Images choisies mais pas encore envoyées.
   const [files, setFiles] = useState<{ logo?: Blob; cover?: Blob }>({});
@@ -37,6 +38,7 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
     !dept && { id: "b-dept", text: "ton département" },
     cls.trim().length < 2 && { id: "b-promo", text: dept === STAFF ? "ton service" : "ta classe" },
     phone.length < 9 && { id: "b-phone", text: "ton numéro WhatsApp" },
+    !d.pay.length && { id: "b-pay", text: "comment on te paie" },
     !!d.delivery && !d.delivery.places.length && { id: "b-places", text: "un endroit où tu apportes" },
     !terms && { id: "b-terms", text: "ton accord avec les règles" },
   ].filter((x) => !!x);
@@ -49,19 +51,41 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
     (el?.matches("input, select") ? el : el?.querySelector<HTMLElement>("input:not([type=checkbox])"))?.focus({ preventScroll: true });
   };
 
+  // Boutique déjà ouverte : l'image part dès qu'on la choisit, sans attendre « Enregistrer ».
+  const [sending, setSending] = useState<"logo" | "cover" | null>(null);
+  const send = async (kind: "logo" | "cover", blob: Blob | null) => {
+    if (!user) return;
+    const old = initial?.[kind] ?? null;
+    let path: string | null = null;
+    let ok = false;
+    setSending(kind);
+    try {
+      path = blob && (await uploadPhoto(user.id, blob));
+      ok = !!(await act("set_shop_image", { p_kind: kind, p_path: path }, blob ? "Image enregistrée" : "Image retirée"));
+    } catch (e) {
+      toast(e instanceof UserError ? e.message : "L'image n'est pas partie. Réessaie.", true);
+    }
+    up({ [kind]: ok ? path : old });
+    const gone = ok ? old : path;
+    if (gone) void removePhotos([gone]);
+    setSending(null);
+  };
   const pick = (kind: "logo" | "cover") => async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
+    const input = e.currentTarget;
+    const file = input.files?.[0];
+    if (!file || sending) return;
     try {
       const blob = kind === "logo" ? await square(file) : await shrink(file, 1400);
-      setFiles((x) => ({ ...x, [kind]: blob }));
       up({ [kind]: URL.createObjectURL(blob) });
-    } catch {
-      toast("Cette image n'a pas pu être lue. Essaie avec une autre.", true);
+      if (initial) await send(kind, blob);
+      else setFiles((x) => ({ ...x, [kind]: blob }));
+    } catch (x) {
+      toast(x instanceof UserError ? x.message : "Cette image n'a pas pu être lue. Essaie avec une autre.", true);
     }
+    input.value = "";
   };
   const clear = (kind: "logo" | "cover") => {
+    if (initial) return void send(kind, null);
     setFiles((x) => ({ ...x, [kind]: undefined }));
     up({ [kind]: null });
   };
@@ -106,7 +130,7 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
             <img src={imageUrl(d.cover)} alt="" className="h-full w-full object-cover" />
           )}
           <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-lg bg-paper px-3 py-1.5 text-sm font-semibold">
-            <ImagePlus size={16} /> {d.cover ? "Changer la couverture" : "Photo de couverture"}
+            <ImagePlus size={16} /> {sending === "cover" ? "Envoi…" : d.cover ? "Changer la couverture" : "Photo de couverture"}
           </span>
           <input type="file" accept="image/*" className="sr-only" onChange={pick("cover")} />
         </label>
@@ -125,7 +149,7 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
           </div>
         </div>
         <p className="mt-3 flex flex-wrap gap-x-4 text-sm text-ink-soft">
-          <span>Logo et couverture sont facultatifs. Touche l&apos;image pour la choisir.</span>
+          <span role="status">{sending ? "Envoi de ton image…" : initial ? "Touche une image pour la changer. Elle s'enregistre toute seule." : "Logo et couverture sont facultatifs. Touche l'image pour la choisir."}</span>
           {d.logo && (
             <button type="button" className="underline" onClick={() => clear("logo")}>
               Retirer le logo
@@ -198,6 +222,10 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
           </label>
         </div>
       </fieldset>
+      <div id="b-pay" role="group" aria-label="Comment on te paie">
+        <p className="mb-1.5 text-sm font-medium">Comment on te paie</p>
+        <PayPicker value={d.pay} onChange={(pay) => up({ pay })} />
+      </div>
       <div id="b-places">
         <DeliveryFields value={d.delivery} onChange={(delivery) => up({ delivery })} />
       </div>
@@ -222,7 +250,7 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
           Il manque {missing.map((x) => x.text).join(", ")}.
         </p>
       )}
-      <button className="btn btn-madd mt-2 py-3.5" disabled={busy}>
+      <button className="btn btn-madd mt-2 py-3.5" disabled={busy || !!sending}>
         {busy ? "Envoi…" : submit}
       </button>
     </form>

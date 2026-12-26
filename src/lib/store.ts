@@ -26,7 +26,7 @@ export type State = Catalog &
 export type Draft = { thread: string; product?: string; text?: string };
 export type Ordering = { productId: string; qty?: Record<string, number>; pickup?: string; note?: string; place?: string | null };
 
-const NOBODY = { user: null, follows: [], alerts: [], notices: [], orders: [], shop: null, shopProducts: [], shopOrders: [], threads: [] as Thread[] };
+const NOBODY = { user: null, follows: [], likes: [], alerts: [], notices: [], orders: [], shop: null, shopProducts: [], shopOrders: [], threads: [] as Thread[] };
 
 /** Dakar est à l'heure UTC toute l'année. */
 const clock = (at: number) => new Date(at).toISOString().slice(11, 16);
@@ -105,7 +105,12 @@ export function refresh(): Promise<void> {
 
 /** Un visiteur n'a pas le droit d'appeler my_state : ce refus veut dire « pas connecté ». */
 async function loadMine(): Promise<Mine | null> {
-  if (!(await hasSession())) return null;
+  if (!(await hasSession())) {
+    // Au retour de la galerie, la session met parfois un instant à revenir : on ne ferme pas la page de la personne pour ça.
+    if (!state?.user) return null;
+    await new Promise((r) => setTimeout(r, 1500));
+    if (!(await hasSession())) return null;
+  }
   try {
     return await rpc<Mine | null>("my_state");
   } catch (e) {
@@ -176,7 +181,7 @@ export function toast(text: string, bad = false) {
   set({ toast: { id, text, bad } });
   setTimeout(() => {
     if (state?.toast?.id === id) set({ toast: null });
-  }, 4500);
+  }, bad ? 9000 : 4500);
 }
 
 export function askLogin(next = window.location.pathname + window.location.search) {
@@ -219,6 +224,12 @@ export const actions = {
     if (!(await logged()) || !state) return;
     set({ follows: flip(state.follows, id) });
     void act("toggle_follow", { p_shop: id });
+  },
+  async like(id: string) {
+    if (!(await logged()) || !state) return;
+    const n = state.likes.includes(id) ? -1 : 1;
+    set({ likes: flip(state.likes, id), products: state.products.map((p) => (p.id === id ? { ...p, likes: Math.max(0, (p.likes ?? 0) + n) } : p)) });
+    void act("toggle_like", { p_product: id });
   },
   async alert(id: string) {
     if (!(await logged()) || !state) return;

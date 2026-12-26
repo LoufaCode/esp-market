@@ -52,7 +52,7 @@ function Print({ shop: v }: { shop: MyShop }) {
               </div>
               <div>
                 <p className="display text-[10mm]">Scanne et commande</p>
-                <p className="mt-[2mm] text-[5.5mm]">{v.delivery ? "On te l'apporte, ou tu viens chercher." : "Tu paies en main propre."}</p>
+                <p className="mt-[2mm] text-[5.5mm]">{v.delivery ? "On te l'apporte, ou tu viens chercher." : "Tu paies directement le vendeur."}</p>
               </div>
             </div>
           ) : (

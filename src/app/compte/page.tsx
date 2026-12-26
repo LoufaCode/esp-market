@@ -113,42 +113,42 @@ function Profile({ u }: { u: User }) {
   const [name, setName] = useState(u.name);
   const [phone, setPhone] = useState(u.phone ? formatPhone(u.phone) : "");
   const [photo, setPhoto] = useState(u.photo ?? null);
-  const [blob, setBlob] = useState<Blob | null>(null);
   const [busy, setBusy] = useState(false);
 
   const start = () => {
     setName(u.name);
     setPhone(u.phone ? formatPhone(u.phone) : "");
     setPhoto(u.photo ?? null);
-    setBlob(null);
     setEdit(true);
   };
   const pick = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
+    const input = e.currentTarget;
+    const file = input.files?.[0];
+    if (!file || busy) return;
+    setBusy(true);
+    const old = u.photo;
+    let path = "";
     try {
       const b = await face(file);
-      setBlob(b);
       setPhoto(URL.createObjectURL(b));
-    } catch {
-      toast("Cette image n'a pas pu être lue. Essaie avec une autre.", true);
+      path = await uploadPhoto(u.id, b);
+      const ok = await act("set_photo", { p_path: path }, "Photo enregistrée");
+      setPhoto(ok ? path : (old ?? null));
+      const gone = ok ? old : path;
+      if (gone) void removePhotos([gone]);
+    } catch (x) {
+      setPhoto(old ?? null);
+      toast(x instanceof UserError ? x.message : "La photo n'est pas partie. Réessaie.", true);
     }
+    input.value = "";
+    setBusy(false);
   };
   const save = async () => {
     setBusy(true);
-    let sent = "";
-    try {
-      const path = blob ? (sent = await uploadPhoto(u.id, blob)) : photo;
-      const old = u.photo;
-      const ok = await act("save_profile", { p_name: name, p_phone: phone, p_photo: path }, "Profil enregistré");
-      // Refusé : on retire la nouvelle photo. Accepté : on retire l'ancienne.
-      if (!ok && sent) void removePhotos([sent]);
-      if (ok && old && old !== path) void removePhotos([old]);
-      if (ok) setEdit(false);
-    } catch (e) {
-      toast(e instanceof UserError ? e.message : "La photo n'est pas partie. Réessaie.", true);
-    }
+    const old = u.photo;
+    const ok = await act("save_profile", { p_name: name, p_phone: phone, p_photo: photo }, "Profil enregistré");
+    if (ok && old && old !== photo) void removePhotos([old]);
+    if (ok) setEdit(false);
     setBusy(false);
   };
 
@@ -177,7 +177,7 @@ function Profile({ u }: { u: User }) {
         <Avatar name={name} photo={photo} size={76} />
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <label className="btn btn-ghost btn-sm cursor-pointer focus-within:outline-2">
-            <ImagePlus size={16} /> {photo ? "Changer la photo" : "Ajouter une photo"}
+            <ImagePlus size={16} /> {busy ? "Envoi…" : photo ? "Changer la photo" : "Ajouter une photo"}
             <input type="file" accept="image/*" className="sr-only" onChange={pick} />
           </label>
           {photo && (
@@ -186,7 +186,6 @@ function Profile({ u }: { u: User }) {
               className="text-sm underline"
               onClick={() => {
                 setPhoto(null);
-                setBlob(null);
               }}
             >
               Retirer

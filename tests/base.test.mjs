@@ -80,6 +80,22 @@ test("logo et couverture : seulement une photo de son dossier", async () => {
   assert.equal(s.cover, photo(AWA));
 });
 
+test("photos seules et moyens de paiement", async () => {
+  const mine = async () => (await rpc(AWA, "my_state")).shop;
+  await rpc(AWA, "set_shop_image", { p_kind: "logo", p_path: photo(AWA) });
+  assert.ok((await mine()).logo.startsWith(AWA));
+  await refused(rpc(AWA, "set_shop_image", { p_kind: "logo", p_path: photo(BABA) }), /non autorisée/);
+  await refused(rpc(AWA, "set_shop_image", { p_kind: "slug", p_path: null }), /inconnue/);
+  await refused(rpc(COUMBA, "set_shop_image", { p_kind: "logo", p_path: photo(COUMBA) }), /Ouvre d'abord/);
+  await rpc(COUMBA, "set_photo", { p_path: photo(COUMBA) });
+  assert.ok((await rpc(COUMBA, "my_state")).user.photo.startsWith(COUMBA));
+  await refused(rpc(COUMBA, "set_photo", { p_path: photo(AWA) }), /invalide/);
+  await rpc(COUMBA, "set_photo", {});
+  await rpc(AWA, "set_pay", { p_pay: ["especes", "wave", "bitcoin"] });
+  assert.deepEqual((await mine()).pay, ["wave", "especes"]);
+  await rpc(COUMBA, "photo_trouble", { p_step: "lecture", p_type: "image/jpeg", p_size: 1, p_info: "x".repeat(900) });
+});
+
 test("les fonctions admin sont refusées aux autres", async () => {
   for (const [f, a] of [["admin_state", {}], ["admin_shop", { p_shop: awaShop, p_status: "active" }], ["admin_change", { p_shop: awaShop, p_accept: true }],
     ["admin_product", { p_product: jus, p_hidden: true, p_reason: "test" }], ["admin_close_report", { p_report: jus }], ["admin_hide_wish", { p_wish: jus }]])
@@ -88,6 +104,18 @@ test("les fonctions admin sont refusées aux autres", async () => {
   const c = await rpc(null, "catalog");
   assert.equal(c.vendors.length, 1);
   assert.equal(c.products.length, 2);
+});
+
+test("les j'aime : un par personne, jamais sur son propre produit", async () => {
+  const likes = async () => (await rpc(null, "catalog", {})).products.find((p) => p.id === fataya).likes;
+  await refused(rpc(null, "toggle_like", { p_product: fataya }), /permission denied/);
+  await refused(rpc(AWA, "toggle_like", { p_product: fataya }), /ton produit/);
+  const n = await likes();
+  await rpc(BABA, "toggle_like", { p_product: fataya });
+  assert.equal(await likes(), n + 1);
+  assert.ok((await rpc(BABA, "my_state")).likes.includes(fataya));
+  await rpc(BABA, "toggle_like", { p_product: fataya });
+  assert.equal(await likes(), n);
 });
 
 test("le numéro du vendeur n'est jamais dans le catalogue", async () => {

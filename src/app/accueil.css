@@ -549,3 +549,102 @@
     rotate: 14deg;
   }
 }
+
+/* ---------- Le cœur, et le bloc prix de la fiche produit ---------- */
+
+.like {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.94);
+  color: #0f1a3c;
+  cursor: pointer;
+}
+/* La zone sous le doigt est plus grande que le rond. */
+.like::after {
+  content: "";
+  position: absolute;
+  inset: -0.3rem;
+}
+.like[aria-pressed="true"] svg {
+  fill: #e0243f;
+  stroke: #e0243f;
+}
+.like-big {
+  top: auto;
+  right: 1rem;
+  bottom: 1rem;
+  width: auto;
+  min-width: 3.4rem;
+  height: 3.4rem;
+  padding: 0 0.95rem;
+  font-size: 1.15rem;
+}
+.buy {
+  position: relative;
+  padding: 1.1rem 7.5rem 1.1rem 1.25rem;
+  border-radius: 18px;
+}
+.buy-say {
+  margin-top: 0.35rem;
+  font-weight: 600;
+  text-wrap: balance;
+}
+/* Jaay regarde par-dessus le bord du bloc. */
+.buy-jaay {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0;
+  width: auto;
+  height: 9.5rem;
+  pointer-events: none;
+}
+.photo-bow {
+  position: absolute;
+  top: -0.35rem;
+  left: -0.6rem;
+  z-index: 1;
+  width: clamp(4.5rem, 20%, 7rem);
+  rotate: -14deg;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .like svg {
+    transition: scale 0.2s var(--ease-out-soft);
+  }
+  .like:hover svg {
+    scale: 1.15;
+  }
+  .like:active svg {
+    scale: 0.8;
+  }
+  .like-pop {
+    animation: like-pop 0.55s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+  .buy-jaay {
+    animation: jaay-up 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) 0.25s backwards;
+    transform-origin: 50% 100%;
+  }
+}
+@keyframes like-pop {
+  0% {
+    transform: scale(0.4) rotate(-20deg);
+  }
+  50% {
+    transform: scale(1.5);
+  }
+}
+@keyframes jaay-up {
+  from {
+    opacity: 0;
+    transform: translateY(35%) scale(0.85);
+  }
+}

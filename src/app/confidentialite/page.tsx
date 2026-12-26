@@ -28,9 +28,10 @@ export default function Privacy() {
         <li>Ton nom, ton e-mail et l&apos;adresse de ta photo Google : pour te reconnaître quand tu reviens. On n&apos;a jamais ton mot de passe.</li>
         <li>Ton prénom et ton numéro WhatsApp : pour tes commandes. Tu les changes quand tu veux dans « Compte ».</li>
         <li>Ta photo de profil, si tu en mets une : elle s&apos;affiche seulement chez le vendeur à qui tu commandes ou écris, et chez l&apos;administrateur si une discussion est signalée.</li>
-        <li>Tes commandes, tes avis, tes suivis, tes signalements et tes messages dans la boîte à avis : pour faire marcher le site.</li>
+        <li>Tes commandes, tes avis, tes suivis, tes j&apos;aime, tes signalements et tes messages dans la boîte à avis : pour faire marcher le site.</li>
         <li>Tes messages avec une boutique ou un client : pour que vous puissiez vous parler. Vous êtes les deux seuls à les lire sur le site. Si l&apos;un de vous signale la discussion, l&apos;administrateur peut la lire pour régler le problème.</li>
         <li>Si tu actives les notifications : l&apos;adresse technique de ton appareil, pour te prévenir. Tu peux les couper dans « Compte ».</li>
+        <li>Si une photo refuse de partir : le modèle de ton navigateur, le type et la taille du fichier, sans ton nom ni la photo. Ça sert à réparer.</li>
         <li>Si tu vends : ta boutique, tes produits, tes images, ta classe, ton nom complet, et la date où tu as accepté les règles.</li>
       </ul>
       <p>Ne mets rien de sensible (santé, religion, pièce d&apos;identité) dans une commande ou un message.</p>

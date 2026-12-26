@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { MODE, signIn, signInLocal } from "@/lib/backend";
+import { UserError, MODE, signIn, signInLocal } from "@/lib/backend";
 import { refresh, toast, useStore } from "@/lib/store";
 import { GoogleLogo } from "@/components/GoogleLogo";
 import { Jaay } from "@/components/Jaay";
@@ -52,7 +52,7 @@ function Login() {
             try {
               await signIn(next);
             } catch (e) {
-              toast((e as Error).message, true);
+              toast(e instanceof UserError ? e.message : "La connexion n'a pas marché. Réessaie.", true);
               setBusy(false);
             }
           }}

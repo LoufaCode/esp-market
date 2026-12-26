@@ -6,6 +6,7 @@ import { imageUrl } from "@/lib/backend";
 import { discount, formatUntil, initials, isLive, timeLeft, inkOn, unitOf } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import type { Product, Vendor } from "@/lib/types";
+import { LikeButton } from "./LikeButton";
 
 /** Une vignette n'a pas besoin de la grande photo : trois fois moins lourd sur une connexion mobile. */
 const small = (url: string, width: number) => url.replace(/(images\.pexels\.com.*)w=900/, `$1w=${width}`);
@@ -83,31 +84,34 @@ export function ProductCard({ product: p, star }: { product: Product; star?: boo
   const v = s.vendors.find((x) => x.id === p.vendorId);
   const live = isLive(p, v);
   return (
-    <Link href={`/p/${p.id}`} className="group block min-w-0">
-      <span className="relative block">
-        <ProductImage src={p.images[0]} alt={p.name} className={`aspect-square rounded-xl ${live ? "" : "opacity-45"}`} />
-        <span className="absolute left-2 top-2 flex flex-wrap gap-1">
-          {star && (
-            <span className="inline-flex items-center gap-1 rounded bg-[#ffc21a] px-1.5 py-0.5 text-xs font-bold text-[#0f1a3c]">
-              <Star size={12} className="fill-current" aria-hidden="true" />
-              Produit phare
-            </span>
-          )}
-          <DiscountTag product={p} />
+    <div className="relative min-w-0">
+      <Link href={`/p/${p.id}`} className="group block">
+        <span className="relative block">
+          <ProductImage src={p.images[0]} alt={p.name} className={`aspect-square rounded-xl ${live ? "" : "opacity-45"}`} />
+          <span className="absolute left-2 top-2 flex flex-wrap gap-1">
+            {star && (
+              <span className="inline-flex items-center gap-1 rounded bg-[#ffc21a] px-1.5 py-0.5 text-xs font-bold text-[#0f1a3c]">
+                <Star size={12} className="fill-current" aria-hidden="true" />
+                Produit phare
+              </span>
+            )}
+            <DiscountTag product={p} />
+          </span>
         </span>
-      </span>
-      <span className="clamp-2 mt-2 text-[15px] leading-snug sm:text-base group-hover:underline">{p.name}</span>
-      <span className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
-        {p.priceFrom && <span className="text-sm">Dès</span>}
-        <Price value={p.price} className="text-xl leading-tight" />
-        {unitOf(p.unit) && <span className="text-xs text-ink-soft">{unitOf(p.unit)}</span>}
-        {discount(p) > 0 && <s className="text-xs text-ink-soft">{p.oldPrice!.toLocaleString("fr-FR")}</s>}
-      </span>
-      <span className="mt-0.5 flex flex-wrap gap-x-2 text-[13px] text-ink-soft">
-        {live ? <Hurry product={p} at={s.at} /> : <span>Pas dispo pour l&apos;instant</span>}
-        {v && <Rating vendor={v} />}
-      </span>
-    </Link>
+        <span className="clamp-2 mt-2 text-[15px] leading-snug sm:text-base group-hover:underline">{p.name}</span>
+        <span className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
+          {p.priceFrom && <span className="text-sm">Dès</span>}
+          <Price value={p.price} className="text-xl leading-tight" />
+          {unitOf(p.unit) && <span className="text-xs text-ink-soft">{unitOf(p.unit)}</span>}
+          {discount(p) > 0 && <s className="text-xs text-ink-soft">{p.oldPrice!.toLocaleString("fr-FR")}</s>}
+        </span>
+        <span className="mt-0.5 flex flex-wrap gap-x-2 text-[13px] text-ink-soft">
+          {live ? <Hurry product={p} at={s.at} /> : <span>Pas dispo pour l&apos;instant</span>}
+          {v && <Rating vendor={v} />}
+        </span>
+      </Link>
+      <LikeButton product={p} />
+    </div>
   );
 }
 

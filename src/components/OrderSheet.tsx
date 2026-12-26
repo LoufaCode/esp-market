@@ -10,6 +10,7 @@ import type { Order, Product, User, Vendor } from "@/lib/types";
 import { Avatar } from "./Avatar";
 import { Jaay } from "./Jaay";
 import { PushButton } from "./Push";
+import { PayList } from "./Pay";
 import { ProductImage } from "./ProductCard";
 import { Field } from "./ShopForm";
 import { WhatsAppIcon } from "./icons";
@@ -216,10 +217,11 @@ function Sheet({ start, vendor: v, products, user }: { start: Ordering; vendor: 
 
       <div className="sticky bottom-0 border-t border-line bg-paper px-5 py-4">
         <div className="mb-3 flex items-baseline justify-between">
-          <span className="text-sm text-ink-soft">À payer en main propre{brought && d.fee ? `, dont ${formatPrice(d.fee)} pour l'apporter` : ""}</span>
+          <span className="text-sm text-ink-soft">À payer à {v.firstName}{brought && d.fee ? `, dont ${formatPrice(d.fee)} pour l'apporter` : ""}</span>
           <span className="shrink-0 text-xl font-bold">{quote && "dès "}
             {formatPrice(due)}</span>
         </div>
+        <PayList pay={v.pay} size={24} className="mb-3" />
         <button className="btn btn-madd w-full py-3.5" disabled={!chosen.length || !!missing || short > 0 || busy}>
           {busy ? "Envoi…" : missing ? "Choisis d'abord une option" : user ? "Envoyer la commande" : "Se connecter et commander"}
         </button>

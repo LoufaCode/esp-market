@@ -115,6 +115,12 @@ export const CLASSES = ["DUT1", "DUT2", "L1", "L2", "L3", "DIT1", "DIT2", "DIC1"
 /** Une boutique garde un seul texte, « DIT1 Génie civil » : on le coupe pour le remplir, on le recolle pour l'enregistrer. */
 export function splitPromo(promo: string): { cls: string; dept: string } {
   const dept = [...DEPARTMENTS, STAFF].find((d) => promo === d || promo.endsWith(` ${d}`)) ?? "";
-  return { cls: dept ? promo.slice(0, -dept.length).replace(/,? $/, "") : promo, dept };
+  if (dept) return { cls: promo.slice(0, -dept.length).replace(/,? $/, ""), dept };
+  // Écrit à la main avant la liste (« DIC1 Genie Civil », « Informatique ») : on reconnaît le département et la classe.
+  const n = normalize(promo);
+  const i = [/civil|btp/, /info|telecom|reseau/, /elec/, /meca/, /chimi|bio/, /gestion|compta|finance|management/].findIndex((r) => r.test(n));
+  const cls = /\b(dut|dit|dic|descaf|licence|master|doctorat|[lm]) ?\d?\b/.exec(n)?.[0].replace(" ", "") ?? "";
+  const known = CLASSES.find((c) => normalize(c) === cls) ?? cls.replace(/^./, (x) => x.toUpperCase());
+  return i < 0 ? { cls: known || promo, dept: "" } : { cls: known, dept: DEPARTMENTS[i] };
 }
 export const joinPromo = (cls: string, dept: string) => (dept && cls ? `${cls.slice(0, 20)}${dept === STAFF ? "," : ""} ${dept}` : cls || dept);

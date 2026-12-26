@@ -6,6 +6,7 @@ import { rpc } from "@/lib/backend";
 import { ago } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import type { Review, Vendor } from "@/lib/types";
+import { Jaay } from "./Jaay";
 
 export function Stars({ n, size = 15 }: { n: number; size?: number }) {
   return (
@@ -18,7 +19,7 @@ export function Stars({ n, size = 15 }: { n: number; size?: number }) {
 }
 
 /** Avis de la boutique : seulement des clients qui ont récupéré leur commande. */
-export function Reviews({ vendor: v }: { vendor: Vendor }) {
+export function Reviews({ vendor: v, invite }: { vendor: Vendor; invite?: boolean }) {
   const { at } = useStore();
   const [list, setList] = useState<Review[]>([]);
   useEffect(() => {
@@ -28,7 +29,16 @@ export function Reviews({ vendor: v }: { vendor: Vendor }) {
       on = false;
     };
   }, [v.id, v.ratings]);
-  if (!list.length) return null;
+  if (!list.length)
+    return invite && !v.ratings ? (
+      <section className="tone-peach relative mt-14 flex min-h-40 items-center overflow-hidden rounded-[18px] pl-5 pr-32 sm:pl-10 sm:pr-60">
+        <div className="py-6">
+          <h2 className="display text-3xl sm:text-4xl">Donne la première note</h2>
+          <p className="mt-2 max-w-md">Commande chez {v.shopName}, puis dis ce que tu en as pensé. Ici, seuls les vrais clients notent.</p>
+        </div>
+        <Jaay pose="cherche" className="absolute -bottom-12 right-1 h-44 w-auto sm:-bottom-20 sm:right-12 sm:h-56" />
+      </section>
+    ) : null;
   return (
     <section className="mt-12">
       <h2 className="text-xl font-bold">Avis sur {v.shopName}</h2>

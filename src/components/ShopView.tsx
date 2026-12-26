@@ -7,6 +7,7 @@ import { ChatButton, ReplyTime } from "./Chat";
 import { FollowButton } from "./FollowButton";
 import { Jaay } from "./Jaay";
 import { ProductGrid, ProductImage, Rating, ShopLogo } from "./ProductCard";
+import { PayList } from "./Pay";
 import { DeliveryLine, Missing } from "./ProductView";
 import { ReportButton } from "./ReportButton";
 import { Reviews } from "./Reviews";
@@ -56,6 +57,7 @@ export function ShopView() {
         </p>
       )}
       {v.bio && <p className="mt-4 max-w-2xl">{v.bio}</p>}
+      <PayList pay={v.pay} className="mt-4" />
       <div className="max-w-2xl">
         <DeliveryLine vendor={v} />
       </div>
