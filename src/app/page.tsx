@@ -15,7 +15,7 @@ import { Shelf, TONES } from "@/components/Shelf";
 import { WishBox } from "@/components/Wish";
 import { isNoel } from "@/lib/saison";
 import type { CategoryId, Product, Vendor } from "@/lib/types";
-import { atMost, fold, mix } from "@/lib/vitrine";
+import { atMost, fair, fold, mix } from "@/lib/vitrine";
 
 /** En dessous, une rangée « promos » ou « bientôt fini » viderait les rayons : elle attend que le marché grandisse. */
 const ROWS_FROM = 24;
@@ -95,7 +95,7 @@ export default function Home() {
           {!picked && (
             <div className="grid gap-4 sm:gap-5 lg:grid-flow-dense lg:grid-cols-2">
               <Again s={s} live={live} />
-              <Shops items={open} />
+              {open.length >= 3 && <Shops items={open} at={s.at} />}
               <Shelf title="Bientôt fini" color="#c4203a" href="/recherche?dispo=1" items={hurry} />
               <Shelf title="Promos" color="#c4203a" href="/recherche?promo=1" items={promos} />
               {boxes.map((c) => (
@@ -133,13 +133,14 @@ function SellBox() {
   );
 }
 
-function Shops({ items }: { items: Vendor[] }) {
-  if (items.length < 3) return null;
+function Shops({ items, at }: { items: Vendor[]; at: number }) {
+  // L'heure d'arrivée : l'ordre ne bouge pas pendant qu'on regarde.
+  const [since] = useState(at);
   return (
     <section className="panel min-w-0 p-3 sm:p-4 lg:col-span-2">
       <h2 className="mb-3 px-1 text-xl font-bold sm:text-2xl">Ouvert en ce moment</h2>
       <Carousel className="flex gap-3">
-        {items.slice(0, 15).map((v) => (
+        {fair(items, since).slice(0, 15).map((v) => (
           <Link key={v.id} href={`/v/${v.slug}`} className="group flex w-60 rounded-xl bg-page shrink-0 snap-start items-center gap-3 p-3">
             <ShopLogo vendor={v} size={56} />
             <span className="min-w-0 flex-1">

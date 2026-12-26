@@ -27,6 +27,30 @@ export function mix(products: Product[], vendors: Vendor[], at: number): Product
   return out;
 }
 
+/**
+ * « Ouvert en ce moment » : une autre boutique passe devant toutes les dix minutes.
+ * À chaque tour complet, l'ordre est retiré au sort, donc chacune est première aussi souvent que les autres.
+ */
+export function fair<T extends { id: string }>(shops: T[], at: number): T[] {
+  const n = shops.length;
+  if (n < 2) return shops;
+  const slot = Math.floor(at / 600_000);
+  let seed = (Math.floor(slot / n) + 1) * 2654435761;
+  const next = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const order = [...shops].sort((a, b) => (a.id < b.id ? -1 : 1));
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(next() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  const first = slot % n;
+  return [...order.slice(first), ...order.slice(0, first)];
+}
+
 /** Une boutique montre quelques produits par boîte ; le reste s'ouvre d'une carte « Voir plus » vers sa page. */
 export function fold(products: Product[], perShop = 3): { items: Product[]; more: { vendorId: string; hidden: Product[] }[] } {
   const items = atMost(products, perShop);

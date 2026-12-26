@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { atMost, fold, mix } from "../src/lib/vitrine.ts";
+import { atMost, fair, fold, mix } from "../src/lib/vitrine.ts";
 
 const vendors = ["gros", "b", "c"].map((id) => ({ id }));
 const make = (vendorId, n, orders = 0) => Array.from({ length: n }, (_, i) => ({ id: `${vendorId}${i}`, vendorId, orders, createdAt: i }));
@@ -36,4 +36,15 @@ test("fold : une boutique garde trois places, le reste va dans une carte", () =>
   const one = fold([p("a", 1), p("b", 1), p("c", 1), p("d", 1)]);
   assert.equal(one.items.length, 4);
   assert.equal(one.more.length, 0);
+});
+
+test("fair : à chaque tour, chaque boutique passe une fois en tête, et l'ordre change d'un tour à l'autre", () => {
+  const shops = Array.from({ length: 20 }, (_, i) => ({ id: `s${i}` }));
+  const tour = (k) => shops.map((_, i) => fair(shops, (k * 20 + i) * 600_000));
+  for (let k = 0; k < 5; k++) assert.equal(new Set(tour(k).map((o) => o[0].id)).size, 20);
+  assert.equal(new Set([0, 1, 2, 3, 4].map((k) => tour(k)[0].map((x) => x.id).join())).size, 5);
+  // 15 places pour 20 boutiques : chacune est visible aussi souvent.
+  const seen = new Map();
+  for (const o of tour(3)) for (const x of o.slice(0, 15)) seen.set(x.id, (seen.get(x.id) ?? 0) + 1);
+  assert.deepEqual([...new Set(seen.values())], [15]);
 });
