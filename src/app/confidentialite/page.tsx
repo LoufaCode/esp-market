@@ -17,7 +17,7 @@ export default function Privacy() {
         <Cards
           items={[
             { icon: <BadgeX size={22} />, title: "Rien à vendre", text: "Pas de publicité, et tes données ne sont jamais revendues." },
-            { icon: <EyeOff size={22} />, title: "Ton numéro n'est pas affiché", text: "Si tu achètes, seul le vendeur de ta commande le voit. Si tu vends, une personne connectée peut l'obtenir pour te contacter, et l'équipe du site le voit." },
+            { icon: <EyeOff size={22} />, title: "Ton numéro n'est pas affiché", text: "Si tu achètes, seuls le vendeur de ta commande et l'équipe du site le voient. Si tu vends, une personne connectée peut l'obtenir pour te contacter, et l'équipe du site le voit." },
             { icon: <Trash2 size={22} />, title: "Tu peux partir", text: "Dans « Compte », tu supprimes ton compte toi-même, quand tu veux." },
           ]}
         />
@@ -35,7 +35,7 @@ export default function Privacy() {
       </ul>
       <p>Ne mets rien de sensible (santé, religion, pièce d&apos;identité) dans une commande ou un message.</p>
       <h2>Qui voit ton numéro</h2>
-      <p>Seulement la personne avec qui tu passes une commande. Il n&apos;est jamais affiché dans le catalogue. L&apos;administrateur du site voit le numéro, le nom complet et l&apos;e-mail des vendeurs, pour les vérifier et les joindre en cas de problème. Il est le seul.</p>
+      <p>Seulement la personne avec qui tu passes une commande. Il n&apos;est jamais affiché dans le catalogue. Les administrateurs du site voient aussi le nom, l&apos;e-mail, le numéro et le nombre de commandes de chaque compte, et le nom complet des vendeurs. Ça sert à vérifier les comptes, à vous joindre en cas de problème et à bloquer les abus. Personne d&apos;autre n&apos;y a accès.</p>
       <h2>Où sont tes données</h2>
       <p>Chez Supabase, en Irlande. Le site est hébergé par Vercel, aux États-Unis, et la connexion passe par Google. Si tu choisis WhatsApp, ces messages-là suivent ses propres règles. Les notifications passent par le service de ton navigateur (Google, Apple, Mozilla ou Microsoft).</p>
       <h2>Compter les visites</h2>

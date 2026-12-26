@@ -621,3 +621,51 @@ test("quantité du prix : un montant retapé ne s'affiche pas, une vraie quantit
   for (const x of ["", "100f", "100 F", "1 000 FCFA", "500", "/ 100f", "250 francs"]) assert.equal(unitOf(x), "", x);
   for (const x of ["/ paquet", "les 3", "/ 100 g", "33 cl", "/ heure", "3 pages"]) assert.equal(unitOf(x), x);
 });
+
+test("comptes : l'admin voit tout le monde, les autres rien, et personne ne devient admin depuis le site", async () => {
+  const list = await rpc(ADMIN, "admin_accounts");
+  const { rows } = await db.query("select count(*)::int as n from public.profiles");
+  assert.equal(list.length, rows[0].n);
+  assert.deepEqual(list.filter((u) => u.admin).map((u) => u.id), [ADMIN]);
+  assert.equal(list.some((u) => "photo" in u), false);
+  const seller = list.find((u) => u.shop);
+  assert.ok(seller.shop.name && seller.phone && seller.createdAt > 0);
+  for (const who of [AWA, BABA, STRANGER]) await refused(rpc(who, "admin_accounts"), /admin|bloqué|Connecte-toi/);
+  await refused(rpc(null, "admin_accounts"), /permission denied/);
+  const user = list.find((u) => !u.admin && !u.blocked).id;
+  // Le verrou tient même pour une requête faite avec tous les droits, si elle vient de quelqu'un de connecté.
+  await refused(
+    db.transaction(async (tx) => {
+      await tx.query("select set_config('test.uid', $1, true)", [user]);
+      await tx.query("update public.profiles set role = 'admin' where id = $1", [user]);
+    }),
+    /rôle ne se change pas/,
+  );
+  await refused(as(user, "update public.profiles set role = 'admin'"), /permission denied/);
+  await refused(db.query("insert into public.profiles (id, role) values (gen_random_uuid(), 'admin')"), /ne naît pas admin/);
+  // À la main dans la base, ça marche, et l'admin en place est prévenu.
+  await db.query("update public.profiles set role = 'admin' where id = $1", [user]);
+  assert.ok((await rpc(ADMIN, "my_state")).notices.some((n) => n.title.startsWith("Nouvel admin")));
+  await db.query("update public.profiles set role = 'user' where id = $1", [user]);
+});
+
+test("produit phare : un seul par boutique, choisi par son vendeur, oublié si le produit disparaît", async () => {
+  const { seller, buyer, sid } = await chatShop("Chez Phare", "77 000 08 15");
+  const ids = [];
+  for (const name of ["Fataya", "Bissap"]) ids.push(await rpc(seller, "save_product", { p: product(seller, { name }) }));
+  const star = async () => (await rpc(null, "catalog")).vendors.find((v) => v.id === sid).star;
+  assert.equal(await star(), null);
+  await rpc(seller, "set_star", { p_product: ids[0] });
+  await rpc(seller, "set_star", { p_product: ids[1] });
+  assert.equal(await star(), ids[1]);
+  assert.equal((await rpc(seller, "my_state")).shop.star, ids[1]);
+  const other = await chatShop("Chez Autre", "77 000 08 16");
+  await refused(rpc(other.seller, "set_star", { p_product: ids[0] }), /introuvable/);
+  await refused(rpc(buyer, "set_star", { p_product: ids[0] }), /boutique/);
+  await refused(rpc(null, "set_star", { p_product: ids[0] }), /permission denied/);
+  await rpc(seller, "delete_product", { p_product: ids[1] });
+  assert.equal(await star(), null);
+  await rpc(seller, "set_star", { p_product: ids[0] });
+  await rpc(seller, "set_star", { p_product: null });
+  assert.equal(await star(), null);
+});

@@ -18,7 +18,7 @@ export function ShopView() {
   const v = s.vendors.find((x) => x.slug === slug);
   if (!v) return s.ready ? <Missing title="Cette boutique n'est pas en ligne." /> : <div className="min-h-[70vh]" />;
 
-  const products = s.products.filter((p) => p.vendorId === v.id).sort((a, b) => Number(isLive(b, v)) - Number(isLive(a, v)) || b.orders - a.orders);
+  const products = s.products.filter((p) => p.vendorId === v.id).sort((a, b) => Number(isLive(b, v)) - Number(isLive(a, v)) || Number(b.id === v.star) - Number(a.id === v.star) || b.orders - a.orders);
   const covers = products.flatMap((p) => p.images[0] ?? []).slice(0, 4);
   return (
     <div className="wrap pt-4">
@@ -72,7 +72,7 @@ export function ShopView() {
 
       <section className="mt-8">
         <h2 className="mb-4 text-xl font-bold">En vente</h2>
-        {products.length ? <ProductGrid items={products} /> : <p className="text-ink-soft">Rien pour l&apos;instant.</p>}
+        {products.length ? <ProductGrid items={products} star={v.star} /> : <p className="text-ink-soft">Rien pour l&apos;instant.</p>}
       </section>
       <Reviews vendor={v} />
       <div className="mt-8">

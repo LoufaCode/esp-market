@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Star } from "lucide-react";
 import { ago, formatPhone, formatPrice, isLive, isOpen, priceLabel, sellerStatus, wa } from "@/lib/catalog";
 import { act, actions, useStore } from "@/lib/store";
 import { Gate } from "@/components/Gate";
@@ -37,7 +38,7 @@ function Onboarding({ logged }: { logged: boolean }) {
           {logged ? (
             <>
               <h2 className="text-2xl font-bold">Ouvrir ma boutique</h2>
-              <p className="mb-5 mt-1 text-sm text-ink-soft">Quatre réponses suffisent. Logo, couleur et livraison : quand tu veux, après.</p>
+              <p className="mb-5 mt-1 text-sm text-ink-soft">Cinq réponses suffisent. Logo, couleur et livraison : quand tu veux, après.</p>
               <ShopForm submit="Ouvrir ma boutique" onSubmit={async (p) => !!(await act("save_shop", { p }))} />
             </>
           ) : (
@@ -137,10 +138,15 @@ function Dashboard({ shop: v }: { shop: MyShop }) {
                 </Link>
               )}
             </div>
+            {products.length > 1 && (
+              <p className="mt-1 text-sm text-ink-soft">
+                {v.star ? "L'étoile marque ton produit phare : il passe en premier à l'accueil et dans ta boutique." : "Touche une étoile pour choisir ton produit phare : il passera en premier à l'accueil et dans ta boutique."}
+              </p>
+            )}
             {products.length ? (
               <ul className="mt-2 divide-y divide-line">
                 {products.map((p) => (
-                  <ProductLine key={p.id} product={p} shop={v} />
+                  <ProductLine key={p.id} product={p} shop={v} canStar={products.length > 1} />
                 ))}
               </ul>
             ) : (
@@ -324,7 +330,8 @@ function SellerOrder({ order: o, shop: v }: { order: Order; shop: MyShop }) {
   );
 }
 
-function ProductLine({ product: p, shop: v }: { product: Product; shop: MyShop }) {
+function ProductLine({ product: p, shop: v, canStar }: { product: Product; shop: MyShop; canStar: boolean }) {
+  const star = v.star === p.id;
   const state = p.hidden
     ? "Masqué par l'administration"
     : !p.available
@@ -348,6 +355,18 @@ function ProductLine({ product: p, shop: v }: { product: Product; shop: MyShop }
           <span className={`text-sm ${p.hidden ? "text-bad" : isLive(p, v) ? "text-ok" : "text-ink-soft"}`}>{state}</span>
         </span>
       </Link>
+      {canStar && !p.hidden && (
+        <button
+          type="button"
+          aria-pressed={star}
+          aria-label={star ? `${p.name} est ton produit phare` : `Choisir ${p.name} comme produit phare`}
+          title={star ? "Ton produit phare" : "Choisir comme produit phare"}
+          className="grid h-11 w-9 shrink-0 place-items-center rounded-lg hover:bg-page"
+          onClick={() => act("set_star", { p_product: star ? null : p.id }, star ? "Produit phare retiré." : `${p.name} est ton produit phare.`)}
+        >
+          <Star size={24} aria-hidden="true" className={star ? "fill-[#ffc21a] text-[#ffc21a]" : "text-ink-soft"} />
+        </button>
+      )}
       <Toggle on={p.available} onChange={(on) => actions.setAvailable(p.id, on)} label={`${p.name} en vente`} />
     </li>
   );

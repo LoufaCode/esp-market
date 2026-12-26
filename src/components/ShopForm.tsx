@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { ImagePlus } from "lucide-react";
 import { UserError, imageUrl, removePhotos, uploadPhoto } from "@/lib/backend";
-import { SHOP_COLORS, formatPhone, inkOn } from "@/lib/catalog";
+import { CLASSES, DEPARTMENTS, formatPhone, inkOn, joinPromo, SHOP_COLORS, splitPromo, STAFF } from "@/lib/catalog";
 import { shrink, square } from "@/lib/image";
 import { toast, useStore } from "@/lib/store";
 import type { Delivery, MyShop } from "@/lib/types";
@@ -32,13 +32,15 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
   const up = (patch: Partial<ShopDraft>) => setD((x) => ({ ...x, ...patch }));
   // À l'ouverture, le prénom vient du nom complet : une question de moins.
   const firstName = initial ? d.firstName : (d.fullName.trim().split(/\s+/)[0] ?? "").slice(0, 40);
+  const { cls, dept } = splitPromo(d.promo);
   const phone = d.whatsapp.replace(/\D/g, "");
   // Ce qui manque encore, dans l'ordre de la page : le bouton le dit au lieu de rester gris.
   const missing = [
     d.shopName.trim().length < 2 && { id: "b-shop", text: "le nom de la boutique" },
     !!initial && !d.firstName.trim() && { id: "b-first", text: "ton prénom" },
     !/\S{2,}\s+\S{2,}/.test(d.fullName.trim()) && { id: "b-full", text: "ton prénom et ton nom de famille" },
-    d.promo.trim().length < 2 && { id: "b-promo", text: "ta classe" },
+    !dept && { id: "b-dept", text: "ton département" },
+    cls.trim().length < 2 && { id: "b-promo", text: dept === STAFF ? "ton service" : "ta classe" },
     phone.length < 9 && { id: "b-phone", text: "ton numéro WhatsApp" },
     !!d.delivery && !d.delivery.places.length && { id: "b-places", text: "un endroit où tu apportes" },
     !terms && { id: "b-terms", text: "ton accord avec les règles" },
@@ -49,7 +51,7 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
     setTried(true);
     const el = form.current?.querySelector<HTMLElement>(`#${missing[0].id}`);
     el?.scrollIntoView({ block: "center", behavior: "smooth" });
-    (el?.matches("input") ? el : el?.querySelector<HTMLElement>("input:not([type=checkbox])"))?.focus({ preventScroll: true });
+    (el?.matches("input, select") ? el : el?.querySelector<HTMLElement>("input:not([type=checkbox])"))?.focus({ preventScroll: true });
   };
 
   const pick = (kind: "logo" | "cover") => async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -147,14 +149,30 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
       <Field label="Nom de la boutique">
         <input id="b-shop" className="field" maxLength={40} value={d.shopName} onChange={(e) => up({ shopName: e.target.value })} placeholder="Madd & Co" />
       </Field>
-      <div className={initial ? "grid gap-4 sm:grid-cols-2" : undefined}>
-        {initial && (
-          <Field label="Prénom affiché aux clients">
-            <input id="b-first" className="field" maxLength={40} value={d.firstName} onChange={(e) => up({ firstName: e.target.value })} />
-          </Field>
-        )}
-        <Field label="Classe ou service">
-          <input id="b-promo" className="field" maxLength={60} value={d.promo} onChange={(e) => up({ promo: e.target.value })} placeholder="DIT1 Génie civil" />
+      {initial && (
+        <Field label="Prénom affiché aux clients">
+          <input id="b-first" className="field" maxLength={40} value={d.firstName} onChange={(e) => up({ firstName: e.target.value })} />
+        </Field>
+      )}
+      <div className="grid gap-4 sm:grid-cols-[1.6fr_1fr]">
+        <Field label="Ton département">
+          <select id="b-dept" className="field" value={dept} onChange={(e) => up({ promo: joinPromo(cls, e.target.value) })}>
+            <option value="" disabled>
+              Choisis dans la liste
+            </option>
+            {DEPARTMENTS.map((x) => (
+              <option key={x}>{x}</option>
+            ))}
+            <option value={STAFF}>Je travaille à l&apos;ESP</option>
+          </select>
+        </Field>
+        <Field label={dept === STAFF ? "Ton service" : "Ta classe"}>
+          <input id="b-promo" className="field" maxLength={20} list={dept === STAFF ? undefined : "b-classes"} autoComplete="off" value={cls} onChange={(e) => up({ promo: joinPromo(e.target.value, dept) })} placeholder={dept === STAFF ? "Bibliothèque" : "DIT1"} />
+          <datalist id="b-classes">
+            {CLASSES.map((x) => (
+              <option key={x} value={x} />
+            ))}
+          </datalist>
         </Field>
       </div>
       <Field label="Ton prénom et ton nom de famille">

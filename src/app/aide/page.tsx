@@ -15,7 +15,7 @@ const FAQ = [
   { q: "Je peux annuler ?", a: <>Oui, dans <Link href="/commandes">Mes commandes</Link>, tant que la commande n&apos;est pas prête. Après, écris au vendeur.</> },
   { q: "Combien coûte la livraison ?", a: <>Chaque boutique décide. Les frais s&apos;affichent avant que tu envoies la commande. Fais-toi livrer dans une salle ou devant un bâtiment, pas dans ta chambre.</> },
   { q: "Je peux rendre un produit ?", a: <>Souvent oui, sauf ce qui se mange ou ce qui est fait pour toi. Le détail est dans les <Link href="/conditions">conditions d&apos;utilisation</Link>.</> },
-  { q: "Qui voit mon numéro ?", a: <>Seulement le vendeur chez qui tu commandes. Tout est expliqué dans <Link href="/confidentialite">Tes données</Link>.</> },
+  { q: "Qui voit mon numéro ?", a: <>Le vendeur chez qui tu commandes, et l&apos;équipe du site. Tout est expliqué dans <Link href="/confidentialite">Tes données</Link>.</> },
   { q: "Et si je veux vendre ?", a: <><Link href="/vendeur">Ouvre ta boutique</Link>, ajoute tes produits, et on la vérifie avant de la montrer à toute l&apos;ESP. C&apos;est gratuit. Lis d&apos;abord les <Link href="/regles">règles des vendeurs</Link>.</> },
   { q: "J'ai une idée pour le site", a: <>On veut l&apos;entendre : <Contact />.</> },
 ];
@@ -45,7 +45,7 @@ export default function Help() {
             <li>
               <div className="flex h-80 items-end justify-end overflow-hidden rounded-[18px] tone-peach">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/marque/remise.webp" srcSet="/marque/remise-m.webp 800w, /marque/remise.webp 1160w" sizes="(max-width: 639px) 100vw, 400px" alt="Jaay remet un sac ESP Market à un étudiant" width={1160} height={905} className="w-full" />
+                <img src="/marque/remise.webp" alt="Jaay remet un sac ESP Market à un étudiant" width={1160} height={905} className="w-full" />
               </div>
               <Step n={4} title="Paie quand tu l'as" text="Vous vous retrouvez à l'ESP. Tu regardes, puis tu paies." />
             </li>

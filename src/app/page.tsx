@@ -5,18 +5,17 @@ import { useEffect, useRef, useState } from "react";
 import { discount, formatPrice, isLive, orderLines } from "@/lib/catalog";
 import { actions, useStore, type State } from "@/lib/store";
 import { Carousel } from "@/components/Carousel";
-import { Film } from "@/components/Film";
 import { HomeHero } from "@/components/HomeHero";
 import { Jaay } from "@/components/Jaay";
 import { CarRoad, GiftShelf } from "@/components/Noel";
-import { HowItWorks } from "@/components/Marque";
+import { Goods, Handover } from "@/components/Marque";
 import { ProductCard, ProductImage, Rating, ShopLogo } from "@/components/ProductCard";
 import { Rayons } from "@/components/Rayons";
 import { Row } from "@/components/Row";
 import { WishBox } from "@/components/Wish";
 import { isNoel } from "@/lib/saison";
 import type { Product, Vendor } from "@/lib/types";
-import { mix } from "@/lib/vitrine";
+import { atMost, mix } from "@/lib/vitrine";
 
 /** En dessous, découper le catalogue en rangées ferait des rangées presque vides : tout va dans le fil. */
 const ROWS_FROM = 12;
@@ -31,7 +30,7 @@ export default function Home() {
   // Un produit n'apparaît qu'une fois sur la page : la première rangée qui le veut le garde.
   const shown = new Set<string>();
   const take = (items: Product[], max: number, min: number) => {
-    const left = items.filter((p) => !shown.has(p.id)).slice(0, max);
+    const left = atMost(items.filter((p) => !shown.has(p.id))).slice(0, max);
     if (live.length < ROWS_FROM || left.length < min) return [];
     left.forEach((p) => shown.add(p.id));
     return left;
@@ -52,8 +51,6 @@ export default function Home() {
     <div className="wrap">
       <Rayons noel={noel} />
 
-      {/* Peu de produits : on explique d'abord. Ensuite, les produits passent devant. */}
-      {live.length < ROWS_FROM && <Film />}
       <Again s={s} live={live} />
       <Row title="Bientôt fini" href="/recherche?dispo=1" items={hurry} />
       <Row title="Promos" href="/recherche?promo=1" items={promos} tone="navy" />
@@ -62,11 +59,9 @@ export default function Home() {
       <Row title="Moins de 500 FCFA" href="/recherche?max=500" items={cheap} />
       <Shops items={open} />
 
-      {live.length >= ROWS_FROM && <Film />}
-      <HowItWorks />
-
       {feed.length > 0 && <Feed items={feed} title={shown.size ? "Et aussi à l'ESP" : "En vente à l'ESP"} />}
 
+      <Handover />
       <WishBox />
 
       {live.length > 0 && !s.shop && (
@@ -84,7 +79,8 @@ export default function Home() {
         </section>
       )}
 
-      {/* Le car ferme la page. */}
+      {/* Les sacs, puis le car ferme la page. */}
+      <Goods />
       {noel && <CarRoad />}
     </div>
     </>

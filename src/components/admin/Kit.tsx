@@ -3,14 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { MessageCircle } from "lucide-react";
 import { wa } from "@/lib/catalog";
-import type { AdminAbuse, AdminPulse, AdminState, AdminStats, ReportedThread } from "@/lib/types";
+import type { AdminAbuse, AdminAccount, AdminPulse, AdminState, AdminStats, ReportedThread } from "@/lib/types";
 
 export type Run = (fn: string, args: Record<string, unknown>) => Promise<void>;
-export type Tab = "jour" | "traiter" | "chiffres" | "boutiques" | "avis" | "securite";
+export type Tab = "jour" | "traiter" | "chiffres" | "boutiques" | "comptes" | "avis" | "securite";
 export type Question = { title: string; text?: string; reasons?: string[]; cta: string; max?: number; danger?: boolean };
 export type Ask = (q: Question) => Promise<string | null>;
 /** Tout ce que l'admin a lu, et de quoi agir. */
-export type Data = { a: AdminState; m: AdminStats | null; x: AdminAbuse | null; p: AdminPulse | null; talks: ReportedThread[]; at: number; run: Run; ask: Ask; go: (t: Tab) => void };
+export type Data = { a: AdminState; m: AdminStats | null; x: AdminAbuse | null; p: AdminPulse | null; people: AdminAccount[] | null; talks: ReportedThread[]; at: number; run: Run; ask: Ask; go: (t: Tab) => void };
 
 export const num = (n: number) => n.toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ");
 export const plural = (n: number, one: string, many = `${one}s`) => `${num(n)} ${n > 1 ? many : one}`;

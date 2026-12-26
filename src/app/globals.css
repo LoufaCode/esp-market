@@ -310,7 +310,7 @@ h3 {
   }
 }
 
-/* Le téléphone de l'accueil : les messages arrivent un par un quand on y passe. */
+/* Le cadre de téléphone autour des captures de l'aide. */
 .phone {
   width: 100%;
   max-width: 310px;
@@ -322,16 +322,11 @@ h3 {
   color: var(--color-ink);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .how .chat {
-    opacity: 0;
-    translate: 0 14px;
-    scale: 0.94;
-    transition: 0.45s var(--ease-out-soft) calc(0.3s + var(--i) * 0.85s);
+  .goods img {
+    transition: scale 0.7s var(--ease-out-soft);
   }
-  .how[data-on] .chat {
-    opacity: 1;
-    translate: 0 0;
-    scale: 1;
+  .goods:hover img {
+    scale: 1.05;
   }
 }
 
