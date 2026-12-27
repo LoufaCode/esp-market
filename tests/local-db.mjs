@@ -23,14 +23,16 @@ const SUPABASE = `
   create table realtime.sent (topic text);
   create function realtime.send(payload jsonb, event text, topic text, private boolean) returns void language sql as $$ insert into realtime.sent values (topic) $$;
   create table net.sent (url text, body jsonb);
-  create function net.http_post(url text, body jsonb) returns bigint language sql as $$ insert into net.sent values (url, body); select 1::bigint $$;
+  create function net.http_post(url text, body jsonb, timeout_milliseconds int default 5000) returns bigint language sql as $$ insert into net.sent values (url, body); select 1::bigint $$;
+  create schema cron; create table cron.job (name text, at text, command text);
+  create function cron.schedule(n text, a text, c text) returns bigint language sql as $$ insert into cron.job values (n, a, c); select 1::bigint $$;
 `;
 
 export async function createDb(root = process.cwd()) {
   const db = new PGlite();
   await db.exec(SUPABASE);
-  for (const f of ["0001_base", "0002_fonctions", "0003_logo_et_regles", "0004_rayons", "0005_apporter_avis_chiffres", "0006_abus", "0007_video", "0008_messages", "0009_securite", "0010_shop_contact", "0011_profil", "0012_une_voix_par_numero", "0013_photo_profil", "0014_comptes", "0015_produit_phare", "0016_mails", "0017_groupe_whatsapp", "0018_jaime", "0019_photos_paiement", "0020_whatsapp", "0021_whatsapp_prenom"])
-    await db.exec(readFileSync(join(root, "supabase", "migrations", `${f}.sql`), "utf8").replace("create extension if not exists pg_net;", ""));
+  for (const f of ["0001_base", "0002_fonctions", "0003_logo_et_regles", "0004_rayons", "0005_apporter_avis_chiffres", "0006_abus", "0007_video", "0008_messages", "0009_securite", "0010_shop_contact", "0011_profil", "0012_une_voix_par_numero", "0013_photo_profil", "0014_comptes", "0015_produit_phare", "0016_mails", "0017_groupe_whatsapp", "0018_jaime", "0019_photos_paiement", "0020_whatsapp", "0021_whatsapp_prenom", "0022_sauvegardes"])
+    await db.exec(readFileSync(join(root, "supabase", "migrations", `${f}.sql`), "utf8").replace(/create extension if not exists pg_(net|cron);/, ""));
   return db;
 }
 
