@@ -21,6 +21,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "ESP Market, le marché des étudiants de l'ESP",
   description: "Ce que vendent les étudiants de l'ESP : à manger, à boire, vêtements, parfums, accessoires. Commande en ligne, paie directement le vendeur.",
+  // « ./ » : chaque page est sa propre adresse de référence, sans les filtres ni les traceurs.
+  alternates: { canonical: "./" },
   openGraph: { siteName: "ESP Market", locale: "fr_SN", type: "website", images: [{ url: "/apercu.jpg?v=2", width: 1200, height: 630, alt: "ESP Market, le marché des étudiants de l'ESP" }] },
   twitter: { card: "summary_large_image" },
 };

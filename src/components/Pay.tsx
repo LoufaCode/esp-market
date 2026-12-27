@@ -36,20 +36,18 @@ export function PayList({ pay, size = 28, className = "" }: { pay?: Pay[]; size?
 /** Le vendeur touche ce qu'il accepte. */
 export function PayPicker({ value, onChange }: { value: Pay[]; onChange: (p: Pay[]) => void }) {
   return (
-    <div className="grid grid-cols-3 gap-2">
+    <div className="relative grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-2">
       {PAYS.map((x) => {
         const on = value.includes(x.id);
         return (
-          <button
-            type="button"
+          <label
             key={x.id}
-            aria-pressed={on}
-            onClick={() => onChange(on ? value.filter((y) => y !== x.id) : [...value, x.id])}
-            className={`flex flex-col items-center gap-2 rounded-[14px] border-2 p-3 text-sm font-semibold ${on ? "border-madd bg-madd-soft" : "border-line text-ink-soft"}`}
+            className={`flex min-w-0 cursor-pointer flex-col text-center has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 items-center gap-2 rounded-[14px] border-2 p-3 text-sm font-semibold ${on ? "border-madd bg-madd-soft" : "border-line text-ink-soft"}`}
           >
+            <input type="checkbox" className="sr-only" checked={on} onChange={() => onChange(on ? value.filter((y) => y !== x.id) : [...value, x.id])} />
             <PayMark logo={x.logo} size={40} />
             {x.label}
-          </button>
+          </label>
         );
       })}
     </div>

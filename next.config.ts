@@ -30,6 +30,7 @@ const nextConfig: NextConfig = {
         headers: [
           // Personne ne peut afficher le site dans une fausse page pour voler des clics.
           { key: "Content-Security-Policy", value: csp },
+          { key: "Strict-Transport-Security", value: "max-age=63072000" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

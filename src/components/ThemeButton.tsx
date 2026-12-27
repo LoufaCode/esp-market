@@ -10,7 +10,7 @@ export function ThemeButton() {
     else go();
   };
   return (
-    <button onClick={flip} className="tilt flex flex-col items-center gap-0.5 hover:text-madd-dark">
+    <button onClick={flip} type="button" className="tilt flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 hover:text-madd-dark">
       <span className="day-only flex flex-col items-center gap-0.5">
         <Moon size={22} strokeWidth={1.8} aria-hidden="true" />
         <span>

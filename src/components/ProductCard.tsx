@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Star } from "lucide-react";
+import { ImageOff, Star } from "lucide-react";
+import { useState } from "react";
 import { imageUrl } from "@/lib/backend";
 import { discount, formatUntil, initials, isLive, timeLeft, inkOn, unitOf } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
@@ -12,11 +13,22 @@ import { LikeButton } from "./LikeButton";
 const small = (url: string, width: number) => url.replace(/(images\.pexels\.com.*)w=900/, `$1w=${width}`);
 
 export function ProductImage({ src, alt = "", className = "", eager, big, tiny }: { src?: string | null; alt?: string; className?: string; eager?: boolean; big?: boolean; tiny?: boolean }) {
+  // Photo effacée ou réseau coupé : une case propre, jamais l'icône cassée du navigateur.
+  const [bad, setBad] = useState<string | null>(null);
+  // La photo a pu échouer avant que la page ne s'anime : on regarde aussi à ce moment-là.
+  const check = (el: HTMLImageElement | null) => {
+    if (el?.complete && !el.naturalWidth && src) setBad(src);
+  };
   return (
     <span className={`relative block overflow-hidden bg-page ${className}`}>
-      {src && (
+      {src && bad === src && (
+        <span className="absolute inset-0 grid place-items-center text-ink-soft" role={alt ? "img" : undefined} aria-label={alt ? `${alt} (photo indisponible)` : undefined}>
+          <ImageOff size={22} aria-hidden="true" />
+        </span>
+      )}
+      {src && bad !== src && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={big ? imageUrl(src) : small(imageUrl(src), tiny ? 360 : 400)} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" className="zoom absolute inset-0 h-full w-full object-cover" />
+        <img ref={check} src={big ? imageUrl(src) : small(imageUrl(src), tiny ? 360 : 400)} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" onError={() => setBad(src)} className="zoom absolute inset-0 h-full w-full object-cover" />
       )}
     </span>
   );

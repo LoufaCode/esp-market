@@ -39,6 +39,12 @@ export async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Pr
   let data: unknown = null;
   if (MODE === "supabase") {
     ({ data, error } = await sb().rpc(fn, args));
+    // Base pas encore à jour (migration 0024) : la commande part comme avant, sans la clé anti-doublon.
+    if (error?.code === "PGRST202" && "p_key" in args) {
+      const rest = { ...args };
+      delete rest.p_key;
+      ({ data, error } = await sb().rpc(fn, rest));
+    }
   } else if (MODE === "local") {
     const r = await fetch("/api/local", {
       method: "POST",

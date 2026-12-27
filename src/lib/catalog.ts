@@ -22,7 +22,7 @@ export function inkOn(color: string) {
     const c = parseInt(color.slice(i, i + 2), 16) / 255;
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.36 ? "#0f1a3c" : "#ffffff";
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.3 ? "#0f1a3c" : "#ffffff";
 }
 
 export const FEEDBACK: Record<FeedbackKind, { label: string; hint: string }> = {
@@ -72,8 +72,12 @@ export const formatPhone = (p: string) => p.replace(/^221(\d{2})(\d{3})(\d{2})(\
 export const orderLines = (o: Order) => o.items.map((i) => `${i.qty} × ${i.name}`).join(", ");
 
 /** Message de l'acheteur au vendeur. */
+/** Avec un prix de départ, le total n'est qu'un minimum tant que rien n'est accepté. */
+export const isMinimum = (o: Pick<Order, "quote" | "status">) => !!o.quote && !["accepted", "ready", "done"].includes(o.status);
+export const orderTotal = (o: Pick<Order, "quote" | "status" | "total">) => formatPrice(o.total) + (isMinimum(o) ? " minimum" : "");
+
 export const orderMessage = (o: Order) =>
-  [`Salut, je viens de commander sur ESP Market (n° ${o.code}) :`, ...o.items.map((i) => `- ${i.qty} × ${i.name}`), `Total : ${formatPrice(o.total)}`, o.delivery ? `À m'apporter : ${o.pickup}` : o.pickup && `Retrait : ${o.pickup}`, o.note]
+  [`Salut, je viens de commander sur ESP Market (n° ${o.code}) :`, ...o.items.map((i) => `- ${i.qty} × ${i.name}`), `Total : ${orderTotal(o)}`, o.delivery ? `À m'apporter : ${o.pickup}` : o.pickup && `Retrait : ${o.pickup}`, o.note]
     .filter(Boolean)
     .join("\n");
 
@@ -85,8 +89,8 @@ export const STATUS: Record<OrderStatus, { buyer: string; seller: string }> = {
   declined: { buyer: "Refusée", seller: "Refusée" },
   cancelled: { buyer: "Annulée", seller: "Annulée par le client" },
 };
-export const buyerStatus = (o: Order) => (o.delivery && o.status === "ready" ? "Prête, on te l'apporte" : o.delivery && o.status === "done" ? "Reçue" : STATUS[o.status].buyer);
-export const sellerStatus = (o: Order) => (o.delivery && o.status === "ready" ? "Prête, à apporter" : STATUS[o.status].seller);
+export const buyerStatus = (o: Order) => (o.status === "sent" && o.proposed ? "Un prix à confirmer" : o.delivery && o.status === "ready" ? "Prête, on te l'apporte" : o.delivery && o.status === "done" ? "Reçue" : STATUS[o.status].buyer);
+export const sellerStatus = (o: Order) => (o.status === "sent" && o.proposed ? "Attend le client" : o.delivery && o.status === "ready" ? "Prête, à apporter" : STATUS[o.status].seller);
 export const isOpen = (o: Order) => o.status === "sent" || o.status === "accepted" || o.status === "ready";
 
 export function ago(t: number, at: number) {
@@ -112,6 +116,8 @@ export function initials(name: string) {
 export const DEPARTMENTS = ["Génie civil", "Génie informatique", "Génie électrique", "Génie mécanique", "Génie chimique et biologie appliquée", "Gestion"];
 export const STAFF = "Personnel de l'ESP";
 export const CLASSES = ["DUT1", "DUT2", "L1", "L2", "L3", "DIT1", "DIT2", "DIC1", "DIC2", "DIC3", "DESCAF1", "DESCAF2", "M1", "M2", "Doctorat"];
+/** Le DESCAF se fait en Gestion ; les autres classes existent dans plusieurs départements. */
+export const classesOf = (dept: string) => (dept === STAFF ? [] : CLASSES.filter((c) => !c.startsWith("DESCAF") || !dept || dept === "Gestion"));
 /** Une boutique garde un seul texte, « DIT1 Génie civil » : on le coupe pour le remplir, on le recolle pour l'enregistrer. */
 export function splitPromo(promo: string): { cls: string; dept: string } {
   const dept = [...DEPARTMENTS, STAFF].find((d) => promo === d || promo.endsWith(` ${d}`)) ?? "";

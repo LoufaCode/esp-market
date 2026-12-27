@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { isNoel } from "@/lib/saison";
 import type { CategoryId, Product } from "@/lib/types";
@@ -22,6 +22,13 @@ function moment(hour: number): { cat: CategoryId; button: string } {
 const SAYS = ["Ñoo ci bon.", "Tu cherches quoi ?", "Hé, ça chatouille !", "Touche pas à ma poche.", "Bon… tu commandes ?"];
 
 const EVERY = 7000;
+const REDUCE = "(prefers-reduced-motion: reduce)";
+const noMotion = () => matchMedia(REDUCE).matches;
+const onMotion = (cb: () => void) => {
+  const m = matchMedia(REDUCE);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
 
 /** Le haut de l'accueil : la grande photo d'abord, puis le groupe et la vente. Avance seul, s'arrête dès qu'on y touche. */
 export function HomeHero({ live }: { live: Product[] }) {
@@ -30,10 +37,22 @@ export function HomeHero({ live }: { live: Product[] }) {
   const [at, setAt] = useState(0);
   const [auto, setAuto] = useState(true);
   const over = useRef(false);
+  // Les images des autres diapos attendent que la première soit là : elles lui prenaient le réseau.
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    const done = () => setLoaded(true);
+    const t = setTimeout(done, document.readyState === "complete" ? 0 : 5000);
+    addEventListener("load", done, { once: true });
+    return () => {
+      clearTimeout(t);
+      removeEventListener("load", done);
+    };
+  }, []);
+  const poses = loaded || at > 0;
   const slides = [
     { id: "photo", label: "ESP Market", el: <Photo live={live} /> },
-    { id: "groupe", label: "Le groupe WhatsApp", el: <Group /> },
-    ...(s.shop ? [] : [{ id: "vendre", label: "Vendre", el: <Sell /> }]),
+    { id: "groupe", label: "Le groupe WhatsApp", el: <Group pose={poses} /> },
+    ...(s.shop ? [] : [{ id: "vendre", label: "Vendre", el: <Sell pose={poses} /> }]),
   ];
   const count = slides.length;
   const go = (i: number) => rail.current?.scrollTo({ left: ((i + count) % count) * rail.current.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -48,12 +67,13 @@ export function HomeHero({ live }: { live: Product[] }) {
     return () => clearInterval(t);
   }, [auto, count]);
 
+  const still = useSyncExternalStore(onMotion, noMotion, () => false);
   const pick = (i: number) => {
     setAuto(false);
     go(i);
   };
   return (
-    <section aria-roledescription="carrousel" aria-label="À la une" className="hero-wrap" onMouseEnter={() => (over.current = true)} onMouseLeave={() => (over.current = false)} onFocusCapture={() => setAuto(false)}>
+    <section aria-roledescription="carrousel" aria-label="À la une" className="hero-wrap" onMouseEnter={() => (over.current = true)} onMouseLeave={() => (over.current = false)} onFocusCapture={(e) => !(e.target as HTMLElement).closest("[data-pause]") && setAuto(false)}>
       <div ref={rail} className="hero-rail no-scrollbar" onTouchStart={() => setAuto(false)} onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
         {slides.map((x, i) => (
           <div key={x.id} role="group" aria-roledescription="diapo" aria-label={`${i + 1} sur ${count} : ${x.label}`} inert={i !== at}>
@@ -73,18 +93,23 @@ export function HomeHero({ live }: { live: Product[] }) {
         <button aria-label="Diapo suivante" onClick={() => pick(at + 1)} className="arrow">
           <ChevronRight size={22} />
         </button>
+        {!still && (
+          <button type="button" data-pause aria-label={auto ? "Arrêter le défilement" : "Relancer le défilement"} onClick={() => setAuto(!auto)}>
+            {auto ? <Pause size={16} className="fill-current" /> : <Play size={16} className="fill-current" />}
+          </button>
+        )}
       </div>
     </section>
   );
 }
 
-function Group() {
+function Group({ pose }: { pose: boolean }) {
   return (
     <div className="hero hero-flat" style={{ "--flat": "#25d366" } as React.CSSProperties}>
       <span className="hero-logo" aria-hidden="true">
         <WhatsAppIcon size={100} />
       </span>
-      <Jaay pose="telephone" className="hero-pose" sizes="(max-width: 767px) 50vw, 32vw" />
+      {pose && <Jaay pose="telephone" className="hero-pose" sizes="(max-width: 767px) 50vw, 32vw" />}
       <div className="hero-text">
         <h2 className="display">
           Viens dans
@@ -101,10 +126,10 @@ function Group() {
   );
 }
 
-function Sell() {
+function Sell({ pose }: { pose: boolean }) {
   return (
     <div className="hero hero-flat" style={{ "--flat": "#ffc21a" } as React.CSSProperties}>
-      <Jaay pose="danse" className="hero-pose" sizes="(max-width: 767px) 50vw, 32vw" />
+      {pose && <Jaay pose="danse" className="hero-pose" sizes="(max-width: 767px) 50vw, 32vw" />}
       <div className="hero-text">
         <h2 className="display">
           Tu vends
@@ -144,7 +169,8 @@ function Photo({ live }: { live: Product[] }) {
             </picture>
           );
         })}
-        <button className="hero-jaay" aria-label="Faire parler Jaay" onClick={() => setSay((n) => n + 1)}>
+        <button className="hero-jaay" onClick={() => setSay((n) => n + 1)}>
+          <span className="sr-only">Faire parler Jaay : </span>
           <span key={say} className="hero-say display" aria-live="polite" style={{ "--wait": say ? "0s" : "1.2s" } as React.CSSProperties}>
             {SAYS[say % SAYS.length]}
           </span>
@@ -166,7 +192,7 @@ function Photo({ live }: { live: Product[] }) {
               {empty ? "Ouvrir ma boutique" : food ? now.button : "Voir ce qui se vend"}
               <ArrowRight size={20} className="transition-transform duration-300 group-hover:translate-x-1.5" aria-hidden="true" />
             </Link>
-            <Link href={empty ? "/aide" : "/vendeur"} className="btn btn-white btn-big">
+            <Link href={empty ? "/aide" : "/vendeur"} className="hero-second btn btn-white btn-big">
               {empty ? "Comment ça marche" : "Vendre"}
             </Link>
           </div>

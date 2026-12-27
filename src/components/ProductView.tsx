@@ -109,7 +109,7 @@ export function ProductView() {
                 <div className="hidden sm:block">
                   <MainAction product={p} live />
                 </div>
-                {p.priceFrom && <p className="mt-3 text-sm">Explique ton besoin en commandant. {v.firstName} te donne le prix final avant de commencer.</p>}
+                {p.priceFrom && <p className="mt-3 text-sm">Explique ton besoin en commandant. {v.firstName} te propose un prix final, et rien ne commence avant ton accord.</p>}
                 <DeliveryLine vendor={v} />
               </>
             ) : (
@@ -134,7 +134,7 @@ export function ProductView() {
           <ul className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
             {[
               { icon: <MapPin size={22} />, title: "Remis à l'ESP", text: "Vous choisissez l'endroit" },
-              { icon: <BadgeCheck size={22} />, title: "Boutique validée", text: "Vérifiée par notre équipe" },
+              { icon: <BadgeCheck size={22} />, title: "Boutique validée", text: "Notre équipe a accepté son ouverture" },
             ].map((x) => (
               <li key={x.title} className="flex items-center gap-3 rounded-[14px] bg-page p-3">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-madd-soft text-madd-dark">{x.icon}</span>
@@ -171,7 +171,12 @@ export function ProductView() {
       <Row title="Du même genre" items={s.products.filter((x) => x.category === p.category && x.vendorId !== v.id)} />
 
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t border-line bg-paper px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:hidden">
-        {!seen && <Price value={p.price} className="text-xl" />}
+        {!seen && (
+          <span className="shrink-0">
+            {p.priceFrom && <span className="block text-xs">À partir de</span>}
+            <Price value={p.price} className="text-xl" />
+          </span>
+        )}
         <div className="flex-1">
           <MainAction product={p} live={live} />
         </div>
@@ -252,7 +257,7 @@ function Gallery({ product: p, live }: { product: Product; live: boolean }) {
       <LikeButton product={p} big />
       </div>
       {p.images.length > 1 && (
-        <div className="mt-3 flex gap-2">
+        <div className="mt-3 flex flex-wrap gap-2">
           {p.images.map((src, k) => (
             <button key={src} onClick={() => setI(k)} aria-label={`Photo ${k + 1}`} aria-pressed={k === i} className={`rounded-xl border-2 p-0.5 ${k === i ? "border-select" : "border-transparent"}`}>
               <ProductImage src={src} className="h-16 w-16 rounded-lg" />

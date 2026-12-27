@@ -8,11 +8,15 @@ const SAME: Record<string, string[]> = {
   habit: ["mode"], vetement: ["mode"], tenue: ["mode"], bijou: ["charm", "bracelet", "collier", "bague", "montre"], accessoire: ["charm", "porte cle", "montre", "sac"],
   autocollant: ["sticker"], sticker: ["autocollant"], basket: ["chaussure", "sneaker"], sneaker: ["basket", "chaussure"],
   telephone: ["tech", "iphone", "chargeur"], electronique: ["tech"], jus: ["boisson"], boire: ["boisson"], coiffure: ["tresse", "beaute"], tresse: ["coiffure"],
-  livre: ["fourniture"], cadeau: ["charm", "bouquet", "parfum", "bijou"], thieb: ["thiep", "tieb"], thiep: ["thieb", "tieb"], tieb: ["thieb", "thiep"],
+  livre: ["fourniture"], cadeau: ["charm", "bouquet", "parfum", "bijou"], creperie: ["crepe"], thieb: ["thiep", "tieb"], thiep: ["thieb", "tieb"], tieb: ["thieb", "thiep"],
 };
 
-/** Une lettre en trop, oubliée ou changée : « stiker » trouve « sticker ». */
+/**
+ * Une lettre en trop ou oubliée : « stiker » trouve « sticker ».
+ * Une lettre changée seulement dans un mot long : « crêpe » et « crème » sont deux vrais mots.
+ */
 function close(a: string, b: string) {
+  if (a.length === b.length && a.length < 7) return false;
   if (Math.abs(a.length - b.length) > 1) return false;
   let i = 0;
   while (i < a.length && a[i] === b[i]) i++;
@@ -28,13 +32,13 @@ const wordsOf = (q: string) =>
     .map((w) => (w.length > 3 ? w.replace(/[sx]$/, "") : w));
 
 /** 0 : rien. Plus c'est haut, plus le mot est au bon endroit. */
-function score(word: string, name: string, shop: string, rest: string): number {
+function score(word: string, name: string, shop: string, rest: string, typo = false): number {
   if (name.split(/[^a-z0-9]+/).some((t) => t.startsWith(word))) return 5;
   if (name.includes(word)) return 4;
   if (shop.includes(word)) return 3;
   if (rest.includes(word)) return 2;
   if (SAME[word]?.some((w) => name.includes(w) || rest.includes(w))) return 1.5;
-  return word.length >= 5 && `${name} ${shop}`.split(/[^a-z0-9]+/).some((t) => close(word, t.replace(/[sx]$/, ""))) ? 1 : 0;
+  return typo && word.length >= 5 && `${name} ${shop}`.split(/[^a-z0-9]+/).some((t) => close(word, t.replace(/[sx]$/, ""))) ? 1 : 0;
 }
 
 /** Les produits qui répondent à tous les mots, les meilleurs d'abord. À égalité, les boutiques passent à tour de rôle. */
@@ -42,9 +46,12 @@ export function search(s: { products: Product[]; vendors: Vendor[]; at: number }
   const words = wordsOf(q);
   if (!words.length) return [];
   const shops = new Map(s.vendors.map((v) => [v.id, normalize(`${v.shopName} ${v.firstName}`)]));
+  const texts = s.products.map((p) => [normalize(p.name), shops.get(p.vendorId) ?? "", normalize(`${p.description} ${p.category} ${categoryOf(p.category).label}`)] as const);
+  // Une faute de frappe n'est supposée que si le mot, tel qu'écrit, ne mène à aucun produit.
+  const typo = words.map((w) => !texts.some((t) => score(w, ...t)));
   const found = s.products
-    .map((p) => {
-      const each = words.map((w) => score(w, normalize(p.name), shops.get(p.vendorId) ?? "", normalize(`${p.description} ${p.category} ${categoryOf(p.category).label}`)));
+    .map((p, i) => {
+      const each = words.map((w, k) => score(w, ...texts[i], typo[k]));
       return { p, n: each.includes(0) ? 0 : each.reduce((a, b) => a + b, 0) };
     })
     .filter((x) => x.n);

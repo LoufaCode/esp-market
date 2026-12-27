@@ -35,3 +35,18 @@ jobs:
         run: npm run build
       - name: Dépendances vulnérables
         run: npm audit --audit-level=high
+
+  navigateur:
+    name: Parcours dans un vrai navigateur
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Achat, vente, 10 tailles, jour et nuit, accessibilité
+        run: npm run test:navigateur

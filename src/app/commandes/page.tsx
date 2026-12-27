@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Star } from "lucide-react";
-import { ago, buyerStatus, formatPrice, isLive, isOpen, orderMessage, wa } from "@/lib/catalog";
+import { ago, buyerStatus, formatPrice, isLive, isOpen, isMinimum, orderMessage, wa } from "@/lib/catalog";
 import { act, actions, useStore } from "@/lib/store";
 import { ChatButton } from "@/components/Chat";
 import { Gate } from "@/components/Gate";
@@ -72,7 +72,7 @@ function OpenOrder({ order: o }: { order: Order }) {
             {o.shopName}, n° {o.code}, {ago(o.createdAt, at)}
           </p>
         </div>
-        <p className="shrink-0 text-lg font-bold">{formatPrice(o.total)}</p>
+        <p className="shrink-0 text-right text-lg font-bold">{formatPrice(o.total)}{isMinimum(o) && <span className="block text-xs font-medium text-ink-soft">minimum</span>}</p>
       </div>
       <div className="mt-4 grid grid-cols-3 gap-1.5 text-xs" aria-hidden="true">
         {["Envoyée", "Acceptée", "Prête"].map((l, i) => (
@@ -81,6 +81,8 @@ function OpenOrder({ order: o }: { order: Order }) {
           </span>
         ))}
       </div>
+      {o.status === "sent" && !!o.proposed && <Proposal key={o.proposed} order={o} price={o.proposed} />}
+      {!!o.firstTotal && <p className="mt-3 text-sm text-ink-soft">Tu as accepté ce prix final. Au départ : {formatPrice(o.firstTotal)} minimum.</p>}
       <Items order={o} />
       {o.pickup && (
         <p className="mt-3 text-sm">
@@ -105,6 +107,33 @@ function OpenOrder({ order: o }: { order: Order }) {
         )}
       </div>
     </li>
+  );
+}
+
+/** Le vendeur a donné son prix : c'est le client qui dit oui ou non, et rien ne démarre avant. */
+function Proposal({ order: o, price }: { order: Order; price: number }) {
+  const [busy, setBusy] = useState(false);
+  const answer = async (ok: boolean) => {
+    if (busy) return;
+    setBusy(true);
+    await act("answer_price", { p_order: o.id, p_ok: ok, p_total: price }, ok ? "Prix accepté" : "Commande annulée");
+    setBusy(false);
+  };
+  return (
+    <div className="mt-4 rounded-[14px] bg-madd-soft p-4">
+      <p className="font-bold">
+        {o.shopName} te propose {formatPrice(price)}
+      </p>
+      <p className="mt-0.5 text-sm">{o.proposedNote ? `« ${o.proposedNote} »` : `Le prix de départ était ${formatPrice(o.total)}.`}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button className="btn btn-madd" disabled={busy} onClick={() => answer(true)}>
+          Accepter {formatPrice(price)}
+        </button>
+        <button className="btn btn-ghost" disabled={busy} onClick={() => confirm("Refuser ce prix et annuler la commande ?") && answer(false)}>
+          Refuser
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -166,7 +195,7 @@ function ReviewForm({ order: o }: { order: Order }) {
       <fieldset className="flex items-center">
         <legend className="sr-only">Ta note</legend>
         {[1, 2, 3, 4, 5].map((k) => (
-          <button type="button" key={k} onClick={() => setN(k)} aria-label={`${k} sur 5`} aria-pressed={n === k} className="p-1">
+          <button type="button" key={k} onClick={() => setN(k)} aria-label={`${k} sur 5`} aria-pressed={n === k} className="grid h-11 w-11 place-items-center">
             <Star size={24} className={k <= n ? "fill-madd text-madd" : "text-ink-soft/50"} />
           </button>
         ))}

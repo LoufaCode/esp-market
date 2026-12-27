@@ -15,6 +15,19 @@ import { ProductImage } from "./ProductCard";
 import { Field } from "./ShopForm";
 import { Toggle } from "./Toggle";
 
+/** Ce que les clients demandent toujours, rayon par rayon. Un conseil, jamais une obligation. */
+const HINTS: Record<CategoryId, string> = {
+  manger: "Dis ce qu'il y a dedans, surtout arachide, lait, œuf ou crustacés, et quand c'est préparé.",
+  boissons: "Dis la quantité, si c'est sucré ou frais, et quand c'est préparé.",
+  mode: "Dis les tailles, la matière, et si c'est neuf ou déjà porté.",
+  chaussures: "Dis les pointures qui restent, et si c'est neuf ou déjà porté.",
+  beaute: "Dis la marque, la quantité, et si c'est neuf et fermé.",
+  maison: "Dis les dimensions et l'état.",
+  tech: "Dis l'état, ce qui est fourni avec, et ce qui ne marche pas.",
+  fournitures: "Dis l'état, l'édition ou la matière.",
+  services: "Dis en combien de temps tu le fais, et ce que le client doit t'envoyer.",
+};
+
 type Pic = { src: string; blob?: Blob };
 
 export function ProductForm({ product }: { product?: Product }) {
@@ -118,7 +131,7 @@ export function ProductForm({ product }: { product?: Product }) {
     <form
       ref={form}
       noValidate
-      className="grid gap-8 md:grid-cols-[300px_1fr]"
+      className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[300px_minmax(0,1fr)]"
       onSubmit={(e) => {
         e.preventDefault();
         void save();
@@ -129,7 +142,7 @@ export function ProductForm({ product }: { product?: Product }) {
           {pics.map((p, i) => (
             <div key={p.src} className={`relative ${i === 0 ? "col-span-2" : ""}`}>
               <ProductImage src={p.src} className="aspect-square rounded-xl" />
-              <button type="button" aria-label="Retirer la photo" onClick={() => setPics((x) => x.filter((_, k) => k !== i))} className="absolute right-2 top-2 rounded-lg bg-paper p-1.5">
+              <button type="button" aria-label="Retirer la photo" onClick={() => setPics((x) => x.filter((_, k) => k !== i))} className="absolute right-2 top-2 grid h-11 w-11 place-items-center rounded-lg bg-paper">
                 <X size={16} />
               </button>
             </div>
@@ -145,7 +158,7 @@ export function ProductForm({ product }: { product?: Product }) {
         <p className="mt-3 text-sm text-ink-soft">{service ? "Montre ce que tu as déjà fait : c'est ce qui rassure." : "Près d'une fenêtre, sur un fond uni : c'est ce qui fait vendre."} Quatre photos au plus.</p>
       </div>
 
-      <div className="grid content-start gap-5">
+      <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-5">
         <Field label={service ? "Nom du service" : "Nom du produit"}>
           <input id="p-name" className="field" maxLength={80} value={d.name} onChange={(e) => up({ name: e.target.value })} placeholder={service ? "Affiche ou logo sur mesure" : "Jus de madd 33 cl"} />
         </Field>
@@ -168,6 +181,7 @@ export function ProductForm({ product }: { product?: Product }) {
         </fieldset>
         <Field label="Description (facultatif)">
           <textarea className="field min-h-24" maxLength={600} value={d.description} onChange={(e) => up({ description: e.target.value })} placeholder={service ? "Ce que tu fais, en combien de temps, ce que le client doit t'envoyer" : "Ce qu'il y a dedans, l'état, la matière…"} />
+          {d.category && <span className="text-sm text-ink-soft">{HINTS[d.category]}</span>}
         </Field>
 
         {product && (
@@ -186,7 +200,7 @@ export function ProductForm({ product }: { product?: Product }) {
             <ChevronDown size={20} className={`shrink-0 transition-transform ${more ? "rotate-180" : ""}`} />
           </button>
           {more && (
-            <div id="p-more" className="grid gap-5 border-t border-line p-4">
+            <div id="p-more" className="grid grid-cols-[minmax(0,1fr)] gap-5 border-t border-line p-4">
               <div>
                 <p className="mb-1.5 text-sm font-medium">Tailles, goûts ou couleurs au choix</p>
                 <ChipInput items={d.options} onChange={(options) => up({ options })} max={15} maxLength={30} placeholder="41, 42, 43" label="Ajouter un choix" />

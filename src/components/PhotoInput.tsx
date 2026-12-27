@@ -132,7 +132,7 @@ export function PhotoInput({ name, label, multiple, draft, onFiles }: { name: st
           <div role="dialog" aria-label="Ta photo n'est pas arrivée" className="fixed inset-x-3 bottom-20 z-[70] mx-auto max-w-md rounded-2xl border border-line bg-paper p-4 text-ink shadow-xl sm:bottom-6">
             <div className="flex items-start justify-between gap-3">
               <p className="text-lg font-bold">Ta photo n&apos;est pas arrivée ?</p>
-              <button type="button" aria-label="Fermer" onClick={() => setHelp(false)} className="-mr-1 -mt-1 p-1">
+              <button type="button" aria-label="Fermer" onClick={() => setHelp(false)} className="-mr-2 -mt-2 grid h-11 w-11 shrink-0 place-items-center">
                 <X size={20} />
               </button>
             </div>
