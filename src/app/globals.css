@@ -178,6 +178,9 @@ h3 {
     opacity: 0.45;
     pointer-events: none;
   }
+  .btn {
+    min-height: 2.75rem; /* 44 px : la taille d'un doigt */
+  }
   .btn-sm {
     padding: 0.45rem 0.8rem;
     font-size: 0.875rem;
@@ -236,6 +239,19 @@ h3 {
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
+}
+
+/* Des rayons cachés à droite ou à gauche : le bord s'estompe. */
+.tabs {
+  --l: 0px;
+  --r: 0px;
+  mask-image: linear-gradient(90deg, transparent, #000 var(--l), #000 calc(100% - var(--r)), transparent);
+}
+.tabs[data-left] {
+  --l: 2.5rem;
+}
+.tabs[data-right] {
+  --r: 3.5rem;
 }
 
 .no-scrollbar {
@@ -352,6 +368,10 @@ h3 {
   background: var(--color-paper);
   color: var(--color-ink);
   animation: sheet-up 0.32s var(--ease-out-soft);
+}
+/* Une feuille ouverte : la page derrière ne défile plus. */
+html:has(dialog.sheet[open]) {
+  overflow: hidden;
 }
 .sheet::backdrop {
   background: rgb(15 26 60 / 0.5);

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ThemeButton } from "./ThemeButton";
 import { useSearchParams } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { Bell, Home, LayoutGrid, MessageCircle, Package, Store, User } from "lucide-react";
 import { CATEGORIES, isOpen } from "@/lib/catalog";
 import { usePath } from "@/lib/path";
@@ -30,6 +31,7 @@ function useCounts() {
     messages: s.threads.reduce((n, t) => n + t.unread, 0),
     chat: s.chat,
     user: s.user,
+    shop: !!s.shop,
   };
 }
 
@@ -47,18 +49,18 @@ function Bar({ path, q }: { path: string; q: { get(name: string): string | null 
   const c = useCounts();
   const onSearch = path.startsWith("/recherche");
   const cat = onSearch ? q.get("cat") : null;
-  const dispo = onSearch && q.get("dispo") === "1";
+  const dispo = onSearch && !cat && q.get("dispo") === "1";
+  const all = onSearch && !cat && !dispo && !q.get("q");
   const work = path.startsWith("/vendeur") || path.startsWith("/admin") || path.startsWith("/messages");
   const icons = [
     ...(c.chat ? [{ href: "/messages", label: "Messages", icon: MessageCircle, n: c.messages }] : []),
     { href: "/suivis", label: "Suivis", icon: Bell, n: c.unread },
     { href: "/commandes", label: "Commandes", icon: Package, n: c.orders },
-    { href: "/vendeur", label: "Vendre", icon: Store, n: c.toAnswer },
     { href: c.user ? "/compte" : "/connexion", label: c.user ? c.user.name || "Compte" : "Connexion", icon: User, n: 0 },
   ];
   // Sur téléphone, le reste est en bas.
   const icon = (href: string) => (/^\/(messages|compte|connexion)/.test(href) ? "flex" : "hidden sm:flex");
-  const tab = (on: boolean) => `${noel ? "drop " : ""}shrink-0 border-b-2 py-2 ${on ? "border-madd font-semibold" : "border-transparent text-ink-soft hover:text-ink"}`;
+  const tab = (on: boolean) => `${noel ? "drop " : ""}flex min-h-11 shrink-0 items-center border-b-2 ${on ? "border-madd font-semibold" : "border-transparent text-ink-soft hover:text-ink"}`;
   return (
     <header className={`sticky top-0 z-40 ${noel ? "noel-bar" : "border-b border-line bg-paper"}`}>
       {noel && <NoelBar />}
@@ -70,9 +72,9 @@ function Bar({ path, q }: { path: string; q: { get(name: string): string | null 
         <div className={`order-last w-full md:order-none md:block md:w-auto md:min-w-0 md:flex-1 ${path.startsWith("/messages/") ? "hidden" : ""}`}>
           <SearchBar key={q.get("q") ?? ""} initial={onSearch ? (q.get("q") ?? "") : ""} />
         </div>
-        <nav aria-label="Mon espace" className="ml-auto flex items-center gap-3 text-xs sm:gap-5 md:ml-0">
+        <nav aria-label="Mon espace" className="ml-auto flex items-center gap-1.5 text-xs sm:gap-3 md:ml-0 lg:gap-4">
           {icons.map(({ href, label, icon: Icon, n }, i) => (
-            <Link key={href} href={href} className={`tilt flex-col items-center gap-0.5 hover:text-madd-dark ${icon(href)} ${path.startsWith(href) ? "font-semibold" : ""}`}>
+            <Link key={href} href={href} aria-current={path.startsWith(href) ? "page" : undefined} className={`tilt min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 hover:text-madd-dark ${icon(href)} ${path.startsWith(href) ? "font-semibold" : ""}`}>
               <span className="drop relative" style={{ "--i": i } as React.CSSProperties}>
                 {href === "/compte" && c.user?.photo ? <Avatar name={c.user.name} photo={c.user.photo} size={24} /> : <Icon size={22} strokeWidth={1.8} />}
                 <Badge n={n} />
@@ -81,23 +83,66 @@ function Bar({ path, q }: { path: string; q: { get(name: string): string | null 
             </Link>
           ))}
           <ThemeButton />
+          {/* Sur téléphone, « Vendre » est dans la barre du bas. */}
+          <Link href="/vendeur" aria-current={path.startsWith("/vendeur") ? "page" : undefined} className="sell-cta btn btn-madd btn-sm relative hidden text-sm sm:inline-flex">
+            <Store size={18} aria-hidden="true" />
+            {c.shop ? "Ma boutique" : "Vendre"}
+            {c.toAnswer > 0 && (
+              <span className="count absolute -right-1.5 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-navy px-1 text-[11px] font-bold leading-none text-white">
+                <span className="sr-only">Commandes à traiter : </span>
+                {c.toAnswer > 9 ? "9+" : c.toAnswer}
+              </span>
+            )}
+          </Link>
         </nav>
       </div>
       {!work && (
-        <nav aria-label="Catégories" className="no-scrollbar wrap flex gap-5 overflow-x-auto text-[15px]">
-          <Link href="/recherche?dispo=1" className={tab(dispo)}>
+        <Tabs on={`${path}?${q}`}>
+          <Link href="/recherche" aria-current={all ? "page" : undefined} className={tab(all)}>
+            Catalogue
+          </Link>
+          <Link href="/recherche?dispo=1" aria-current={dispo ? "page" : undefined} className={tab(dispo)}>
             Dispo maintenant
           </Link>
           {CATEGORIES.map((x, i) => (
-            <Link key={x.id} href={`/recherche?cat=${x.id}`} className={tab(cat === x.id)} style={{ "--i": i + 1 } as React.CSSProperties}>
+            <Link key={x.id} href={`/recherche?cat=${x.id}`} aria-current={cat === x.id ? "page" : undefined} className={tab(cat === x.id)} style={{ "--i": i + 1 } as React.CSSProperties}>
               {x.label}
             </Link>
           ))}
-        </nav>
+        </Tabs>
       )}
       {/* À l'accueil seulement : ailleurs, elle passait devant les titres et les filtres. */}
       {path === "/" && <Garland />}
     </header>
+  );
+}
+
+/** Les rayons sur une ligne. S'il en reste à droite, le bord s'efface : on voit que ça continue. */
+function Tabs({ on, children }: { on: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const read = () => {
+      el.toggleAttribute("data-left", el.scrollLeft > 4);
+      el.toggleAttribute("data-right", el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    };
+    const now = el.querySelector<HTMLElement>("[aria-current]");
+    // Le rayon ouvert reste visible, sans faire bouger la page.
+    if (now) el.scrollLeft = Math.max(0, now.offsetLeft - (el.clientWidth - now.offsetWidth) / 2);
+    read();
+    const size = new ResizeObserver(read);
+    size.observe(el);
+    el.addEventListener("scroll", read, { passive: true });
+    return () => {
+      size.disconnect();
+      el.removeEventListener("scroll", read);
+    };
+  }, [on]);
+  return (
+    <nav ref={ref} aria-label="Catégories" className="tabs no-scrollbar wrap relative flex gap-5 overflow-x-auto text-[15px]">
+      {children}
+    </nav>
   );
 }
 

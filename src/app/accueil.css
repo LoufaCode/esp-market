@@ -3,7 +3,8 @@
 .hero {
   position: relative;
   overflow: hidden;
-  height: clamp(480px, calc(100svh - 11.5rem), 860px);
+  /* Assez grande pour l'ambiance, assez basse pour voir que des produits suivent. */
+  height: clamp(400px, 56svh, 620px);
   background: #4796ee;
   color: white;
 }
@@ -37,7 +38,7 @@
 }
 .hero :is(h1, h2) {
   margin-top: 0.6rem;
-  font-size: clamp(3.2rem, min(6.7vw, 13.5svh), 7.2rem);
+  font-size: clamp(2.8rem, min(5.4vw, 9.5svh), 5.8rem);
   line-height: 0.98;
 }
 .hero-line {
@@ -51,7 +52,7 @@
   white-space: pre;
 }
 .hero-more {
-  margin-top: 1.4rem;
+  margin-top: 1rem;
 }
 .hero-more p {
   max-width: 30rem;
@@ -94,7 +95,7 @@
 
 @media (max-width: 767px) {
   .hero {
-    height: clamp(140vw, calc(100svh - 16.5rem), 156vw);
+    height: clamp(104vw, 58svh, 122vw);
   }
   .hero-scene {
     aspect-ratio: 1040 / 1622;
@@ -140,7 +141,7 @@
 /* Téléphone court : les boutons restent visibles sans descendre. */
 @media (max-width: 767px) and (max-height: 700px) {
   .hero {
-    height: clamp(116vw, calc(100svh - 13.6rem), 156vw);
+    height: clamp(100vw, 62svh, 116vw);
   }
   .hero-more p {
     display: none;
@@ -360,7 +361,7 @@
 }
 .hero-nav {
   position: absolute;
-  inset: auto 0 0.6rem;
+  inset: auto 0 0.1rem;
   z-index: 3;
   display: flex;
   justify-content: center;
@@ -374,10 +375,14 @@
 .hero-nav button {
   display: grid;
   place-items: center;
-  height: 1.75rem;
+  height: 2.75rem;
   min-width: 1.75rem;
   cursor: pointer;
   pointer-events: auto;
+}
+.hero-nav [data-pause],
+.hero-nav .arrow {
+  min-width: 2.75rem;
 }
 .hero-nav i {
   width: 0.6rem;

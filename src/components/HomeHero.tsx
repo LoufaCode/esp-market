@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { isNoel } from "@/lib/saison";
 import type { CategoryId, Product } from "@/lib/types";
@@ -22,6 +22,13 @@ function moment(hour: number): { cat: CategoryId; button: string } {
 const SAYS = ["Ñoo ci bon.", "Tu cherches quoi ?", "Hé, ça chatouille !", "Touche pas à ma poche.", "Bon… tu commandes ?"];
 
 const EVERY = 7000;
+const REDUCE = "(prefers-reduced-motion: reduce)";
+const noMotion = () => matchMedia(REDUCE).matches;
+const onMotion = (cb: () => void) => {
+  const m = matchMedia(REDUCE);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
 
 /** Le haut de l'accueil : la grande photo d'abord, puis le groupe et la vente. Avance seul, s'arrête dès qu'on y touche. */
 export function HomeHero({ live }: { live: Product[] }) {
@@ -48,12 +55,13 @@ export function HomeHero({ live }: { live: Product[] }) {
     return () => clearInterval(t);
   }, [auto, count]);
 
+  const still = useSyncExternalStore(onMotion, noMotion, () => false);
   const pick = (i: number) => {
     setAuto(false);
     go(i);
   };
   return (
-    <section aria-roledescription="carrousel" aria-label="À la une" className="hero-wrap" onMouseEnter={() => (over.current = true)} onMouseLeave={() => (over.current = false)} onFocusCapture={() => setAuto(false)}>
+    <section aria-roledescription="carrousel" aria-label="À la une" className="hero-wrap" onMouseEnter={() => (over.current = true)} onMouseLeave={() => (over.current = false)} onFocusCapture={(e) => !(e.target as HTMLElement).closest("[data-pause]") && setAuto(false)}>
       <div ref={rail} className="hero-rail no-scrollbar" onTouchStart={() => setAuto(false)} onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
         {slides.map((x, i) => (
           <div key={x.id} role="group" aria-roledescription="diapo" aria-label={`${i + 1} sur ${count} : ${x.label}`} inert={i !== at}>
@@ -73,6 +81,11 @@ export function HomeHero({ live }: { live: Product[] }) {
         <button aria-label="Diapo suivante" onClick={() => pick(at + 1)} className="arrow">
           <ChevronRight size={22} />
         </button>
+        {!still && (
+          <button type="button" data-pause aria-label={auto ? "Arrêter le défilement" : "Relancer le défilement"} onClick={() => setAuto(!auto)}>
+            {auto ? <Pause size={16} className="fill-current" /> : <Play size={16} className="fill-current" />}
+          </button>
+        )}
       </div>
     </section>
   );
