@@ -13,7 +13,7 @@ posé sur un **sac de courses** : le sac devient un petit visage content.
 - La courbe = le pont, et le sourire de quelqu'un qui a trouvé ce qu'il cherchait.
 - La anse du sac est elle aussi un arc, comme une arche de pont.
 
-C'est la même logique que la flèche d'Amazon (un sens caché, un sourire) mais avec **notre** histoire :
+Un sens caché, un sourire, et **notre** histoire :
 on ne livre pas de A à Z, on **relie deux personnes**.
 
 ## Ce qui fait un bon logo (et comment on le respecte)
@@ -50,7 +50,7 @@ Also show the icon alone on an orange rounded-square app tile.
 
 ## Le site (refonte du 18/12/2026)
 
-Modèle : la mise en page d'Amazon (concept « Amazon brand refresh » sur Dribbble), avec notre logo, notre orange et Jaay.
+Une page d'accueil de site de vente classique, avec notre logo, notre orange et Jaay.
 
 - Fond blanc, photos sur gris très clair, cadres fins seulement quand ils servent à regrouper. Les couleurs sont dans `src/app/globals.css`.
 - Orange = l'action principale de la page, une seule. Texte bleu nuit sur les boutons orange (plus lisible que blanc). Vert = en vente. Rouge = il en reste peu, ou annuler.
@@ -67,7 +67,7 @@ Modèle : la mise en page d'Amazon (concept « Amazon brand refresh » sur Dribb
 - Phrases qui expliquent ce qu'on voit déjà.
 - Le piège d'après : fond crème, titres à empattements et terre cuite. C'est devenu un cliché aussi.
 
-Tailles (mesurées sur Jumia le 19/12/2026 : photos 180 px, titres 32 px) : aucune photo cliquable sous 165 px sur ordi ni sous 105 px sur mobile, titres de section `.title` (32 px, 24 sur mobile), noms de produit 16 px. Une rangée coupée au bord dit qu'il y en a d'autres.
+Tailles : aucune photo cliquable sous 165 px sur ordi ni sous 105 px sur mobile, titres de section `.title` (32 px, 24 sur mobile), noms de produit 16 px. Une rangée coupée au bord dit qu'il y en a d'autres.
 
 Bande de couleur `.band` : une seule par page au plus (bleu nuit, promos). L'orange est réservé au logo, aux boutons et aux petits repères, jamais un grand fond.
 
