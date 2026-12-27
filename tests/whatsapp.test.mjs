@@ -37,7 +37,7 @@ test("whatsapp : éteint par défaut, avec l'accord du vendeur, un message par c
   const { code } = await order();
   assert.equal((await sent()).length, 1);
   const job = await last();
-  assert.deepEqual(job, { to: "221770000501", code, total: 300, items: [{ name: "Fataya", qty: 3 }] });
+  assert.deepEqual(job, { to: "221770000501", name: "Awa", code, total: 300, items: [{ name: "Fataya", qty: 3 }] });
   assert.equal(await last(), null, "un ticket ne sert qu'une fois");
 
   await order();
@@ -53,11 +53,12 @@ test("whatsapp : éteint par défaut, avec l'accord du vendeur, un message par c
   await assert.rejects(rpc(null, "my_whatsapp"));
 });
 
-test("whatsapp : trois variables sans retour à la ligne", () => {
-  const m = newOrder({ to: "221770000501", code: "A1B2C3", total: 1250000, items: [{ name: "Jus\n\n   de    madd", qty: 2 }, { name: "x".repeat(400), qty: 1 }] });
-  const [code, items, total] = m.template.components[0].parameters.map((p) => p.text);
-  assert.equal(code, "A1B2C3");
+test("whatsapp : quatre variables sans retour à la ligne", () => {
+  const m = newOrder({ to: "221770000501", name: "Awa", code: "A1B2C3", total: 1250000, items: [{ name: "Jus\n\n   de    madd", qty: 2 }, { name: "x".repeat(400), qty: 1 }] }, "https://x.test/i.jpg");
+  assert.equal(m.template.components[0].parameters[0].image.link, "https://x.test/i.jpg");
+  const [name, items, total, code] = m.template.components[1].parameters.map((p) => p.text);
+  assert.deepEqual([name, code], ["Awa", "A1B2C3"]);
   assert.ok(items.startsWith("2 × Jus de madd, 1 × x") && items.length === 300 && !/\n/.test(items));
   assert.equal(total, "1 250 000");
-  assert.ok(newOrder({ to: "1", code: "A", total: 5, items: [] }).template.components[0].parameters[1].text.length > 0);
+  assert.ok(newOrder({ to: "1", name: " ", code: "A", total: 5, items: [] }, "x").template.components[1].parameters.every((p) => p.text.length > 0));
 });

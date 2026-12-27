@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import { newOrder, type WhatsAppJob } from "@/lib/whatsapp";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
@@ -23,7 +24,7 @@ export async function POST(req: Request) {
     const sent = await fetch(`https://graph.facebook.com/v27.0/${PHONE}/messages`, {
       method: "POST",
       headers: { authorization: `Bearer ${TOKEN}`, "content-type": "application/json" },
-      body: JSON.stringify(newOrder(job)),
+      body: JSON.stringify(newOrder(job, `${SITE_URL}/bot/commande.jpg`)),
       signal: AbortSignal.timeout(8000),
     });
     if (!sent.ok) {
