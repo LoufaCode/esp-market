@@ -10,7 +10,7 @@ import { Jaay } from "./Jaay";
 
 export function Stars({ n, size = 15 }: { n: number; size?: number }) {
   return (
-    <span className="inline-flex" aria-label={`${n} sur 5`}>
+    <span role="img" className="inline-flex" aria-label={`${n} sur 5`}>
       {[1, 2, 3, 4, 5].map((k) => (
         <Star key={k} size={size} className={k <= n ? "fill-madd text-madd" : "text-line"} />
       ))}

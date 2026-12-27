@@ -157,7 +157,8 @@ function Photo({ live }: { live: Product[] }) {
             </picture>
           );
         })}
-        <button className="hero-jaay" aria-label="Faire parler Jaay" onClick={() => setSay((n) => n + 1)}>
+        <button className="hero-jaay" onClick={() => setSay((n) => n + 1)}>
+          <span className="sr-only">Faire parler Jaay : </span>
           <span key={say} className="hero-say display" aria-live="polite" style={{ "--wait": say ? "0s" : "1.2s" } as React.CSSProperties}>
             {SAYS[say % SAYS.length]}
           </span>
@@ -179,7 +180,7 @@ function Photo({ live }: { live: Product[] }) {
               {empty ? "Ouvrir ma boutique" : food ? now.button : "Voir ce qui se vend"}
               <ArrowRight size={20} className="transition-transform duration-300 group-hover:translate-x-1.5" aria-hidden="true" />
             </Link>
-            <Link href={empty ? "/aide" : "/vendeur"} className="btn btn-white btn-big">
+            <Link href={empty ? "/aide" : "/vendeur"} className="hero-second btn btn-white btn-big">
               {empty ? "Comment ça marche" : "Vendre"}
             </Link>
           </div>

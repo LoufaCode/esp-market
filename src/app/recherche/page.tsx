@@ -157,7 +157,7 @@ function Results() {
                 <button type="button" aria-haspopup="dialog" className="btn btn-ghost btn-sm flex-1 lg:!hidden" onClick={() => setSheet(true)}>
                   <SlidersHorizontal size={16} /> Filtrer{on.length ? ` (${on.length})` : ""}
                 </button>
-                <select aria-label="Trier par" className="field min-h-11 min-w-0 flex-1 !py-2 text-sm font-medium" value={sort} onChange={(e) => set({ tri: e.target.value === "populaire" ? null : e.target.value })}>
+                <select aria-label="Trier par" className="field min-h-11 min-w-0 flex-[1.5] !py-2 text-sm font-medium" value={sort} onChange={(e) => set({ tri: e.target.value === "populaire" ? null : e.target.value })}>
                   {Object.entries(SORTS).map(([k, l]) => (
                     <option key={k} value={k}>
                       {l}

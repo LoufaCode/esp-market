@@ -22,7 +22,7 @@ export function inkOn(color: string) {
     const c = parseInt(color.slice(i, i + 2), 16) / 255;
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.36 ? "#0f1a3c" : "#ffffff";
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.3 ? "#0f1a3c" : "#ffffff";
 }
 
 export const FEEDBACK: Record<FeedbackKind, { label: string; hint: string }> = {

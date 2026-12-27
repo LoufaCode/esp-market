@@ -15,6 +15,10 @@ const small = (url: string, width: number) => url.replace(/(images\.pexels\.com.
 export function ProductImage({ src, alt = "", className = "", eager, big, tiny }: { src?: string | null; alt?: string; className?: string; eager?: boolean; big?: boolean; tiny?: boolean }) {
   // Photo effacée ou réseau coupé : une case propre, jamais l'icône cassée du navigateur.
   const [bad, setBad] = useState<string | null>(null);
+  // La photo a pu échouer avant que la page ne s'anime : on regarde aussi à ce moment-là.
+  const check = (el: HTMLImageElement | null) => {
+    if (el?.complete && !el.naturalWidth && src) setBad(src);
+  };
   return (
     <span className={`relative block overflow-hidden bg-page ${className}`}>
       {src && bad === src && (
@@ -24,7 +28,7 @@ export function ProductImage({ src, alt = "", className = "", eager, big, tiny }
       )}
       {src && bad !== src && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={big ? imageUrl(src) : small(imageUrl(src), tiny ? 360 : 400)} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" onError={() => setBad(src)} className="zoom absolute inset-0 h-full w-full object-cover" />
+        <img ref={check} src={big ? imageUrl(src) : small(imageUrl(src), tiny ? 360 : 400)} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" onError={() => setBad(src)} className="zoom absolute inset-0 h-full w-full object-cover" />
       )}
     </span>
   );

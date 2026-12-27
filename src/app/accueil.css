@@ -98,6 +98,7 @@
     height: clamp(104vw, 58svh, 122vw);
   }
   .hero-scene {
+    top: -7vw;
     aspect-ratio: 1040 / 1622;
     height: max(100%, calc(100vw * 1622 / 1040));
   }
@@ -118,6 +119,10 @@
   .hero-line:not(:first-child) {
     display: inline-block;
     vertical-align: top;
+  }
+  /* « Vendre » est déjà dans la barre du bas : un seul bouton, et le visage de Jaay reste libre. */
+  .hero:not(.hero-flat) :is(.hero-more p, .hero-second) {
+    display: none;
   }
   .hero-more p {
     max-width: none;
@@ -478,11 +483,11 @@
     bottom: 1.5rem;
   }
 }
-/* Sur téléphone, il attend qu'on ait passé la grande photo : elle a ses propres boutons. */
+/* Il attend qu'on ait passé la grande photo : elle a ses propres boutons, et il cachait les rayons. */
+.group-wa.is-waiting {
+  display: none;
+}
 @media (max-width: 639px) {
-  .group-wa.is-waiting {
-    display: none;
-  }
 }
 @media print {
   .group-wa {

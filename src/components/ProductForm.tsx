@@ -131,7 +131,7 @@ export function ProductForm({ product }: { product?: Product }) {
     <form
       ref={form}
       noValidate
-      className="grid gap-8 md:grid-cols-[300px_1fr]"
+      className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[300px_minmax(0,1fr)]"
       onSubmit={(e) => {
         e.preventDefault();
         void save();
@@ -158,7 +158,7 @@ export function ProductForm({ product }: { product?: Product }) {
         <p className="mt-3 text-sm text-ink-soft">{service ? "Montre ce que tu as déjà fait : c'est ce qui rassure." : "Près d'une fenêtre, sur un fond uni : c'est ce qui fait vendre."} Quatre photos au plus.</p>
       </div>
 
-      <div className="grid content-start gap-5">
+      <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-5">
         <Field label={service ? "Nom du service" : "Nom du produit"}>
           <input id="p-name" className="field" maxLength={80} value={d.name} onChange={(e) => up({ name: e.target.value })} placeholder={service ? "Affiche ou logo sur mesure" : "Jus de madd 33 cl"} />
         </Field>
@@ -200,7 +200,7 @@ export function ProductForm({ product }: { product?: Product }) {
             <ChevronDown size={20} className={`shrink-0 transition-transform ${more ? "rotate-180" : ""}`} />
           </button>
           {more && (
-            <div id="p-more" className="grid gap-5 border-t border-line p-4">
+            <div id="p-more" className="grid grid-cols-[minmax(0,1fr)] gap-5 border-t border-line p-4">
               <div>
                 <p className="mb-1.5 text-sm font-medium">Tailles, goûts ou couleurs au choix</p>
                 <ChipInput items={d.options} onChange={(options) => up({ options })} max={15} maxLength={30} placeholder="41, 42, 43" label="Ajouter un choix" />

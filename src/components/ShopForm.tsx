@@ -122,7 +122,7 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
     <form
       ref={form}
       noValidate
-      className="grid gap-4"
+      className="grid grid-cols-[minmax(0,1fr)] gap-4"
       onSubmit={(e) => {
         e.preventDefault();
         void save();

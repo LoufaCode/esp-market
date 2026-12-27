@@ -65,7 +65,7 @@ function Bar({ path, q }: { path: string; q: { get(name: string): string | null 
     <header className={`sticky top-0 z-40 ${noel ? "noel-bar" : "border-b border-line bg-paper"}`}>
       {noel && <NoelBar />}
       <div className="wrap flex flex-wrap items-center gap-x-3 sm:gap-x-6 gap-y-2.5 pb-2 pt-3">
-        <Link href="/" aria-label="ESP Market, accueil" className="shrink-0">
+        <Link href="/" aria-label="ESPmarket, accueil" className="shrink-0">
           <Logo size={noel ? 40 : 34} noel={noel} />
         </Link>
         {/* Dans une discussion, sur téléphone, la place va aux messages. */}

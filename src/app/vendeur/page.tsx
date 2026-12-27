@@ -80,16 +80,16 @@ function Dashboard({ shop: v }: { shop: MyShop }) {
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-2xl font-bold sm:text-3xl">{v.shopName}</h1>
           <p className="flex flex-wrap gap-x-4 text-sm">
-            <Link href="/vendeur/boutique" className="underline underline-offset-2">
+            <Link href="/vendeur/boutique" className="inline-flex min-h-11 items-center underline underline-offset-2">
               Modifier
             </Link>
             {v.status === "active" && !v.delivery && (
-              <Link href="/vendeur/boutique" className="underline underline-offset-2">
+              <Link href="/vendeur/boutique" className="inline-flex min-h-11 items-center underline underline-offset-2">
                 Proposer d&apos;apporter
               </Link>
             )}
             {v.status === "active" && (
-              <Link href={`/v/${v.slug}`} className="underline underline-offset-2">
+              <Link href={`/v/${v.slug}`} className="inline-flex min-h-11 items-center underline underline-offset-2">
                 Voir comme un client
               </Link>
             )}
@@ -215,7 +215,7 @@ function Dashboard({ shop: v }: { shop: MyShop }) {
               {v.ratings > 0 && (
                 <div>
                   <dt>
-                    <Link href="/vendeur/avis" className="underline underline-offset-2">
+                    <Link href="/vendeur/avis" className="inline-flex min-h-6 items-center underline underline-offset-2">
                       Note ({v.ratings} avis)
                     </Link>
                   </dt>

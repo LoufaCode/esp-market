@@ -44,7 +44,7 @@ export function Footer() {
       )}
       <div className="wrap grid gap-x-10 gap-y-9 py-11 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,2.6fr)]">
         <div className="flex flex-col">
-          <Link href="/" aria-label="ESP Market, accueil" className="self-start">
+          <Link href="/" aria-label="ESPmarket, accueil" className="self-start">
             <Logo size={40} light />
           </Link>
           <p className="mt-3 text-base font-semibold">Le marché des étudiants de l&apos;ESP</p>
