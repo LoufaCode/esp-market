@@ -8,23 +8,24 @@ const PHOTOS = 'https://zeksmbukuldxvfjrzrqb.supabase.co/storage/v1/object/publi
 const JOURS = 60;
 const P = PropertiesService.getScriptProperties();
 
-/** Étape 1 : à lancer une seule fois à la main. La ligne à copier s'affiche en bas, dans le journal. */
+/** À lancer une seule fois à la main : crée le dossier et la surveillance du matin. */
 function installer() {
-  if (!P.getProperty('CLE')) P.setProperty('CLE', (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''));
   dossier_();
   if (!ScriptApp.getProjectTriggers().some((t) => t.getHandlerFunction() === 'surveiller'))
     ScriptApp.newTrigger('surveiller').timeBased().everyDays(1).atHour(9).create();
-  console.log("select private.backup_connect('COLLE_ICI_TON_ADRESSE', '" + P.getProperty('CLE') + "');");
+  console.log('Prêt.');
 }
 
 function doPost(e) {
   let q;
   try { q = JSON.parse(e.postData.contents); } catch (_) { return dire_('refus'); }
-  const cle = P.getProperty('CLE');
-  if (!cle || !q || q.key !== cle || !q.data || !q.data.shops) return dire_('refus');
+  if (!q || typeof q.key !== 'string' || !/^[0-9a-f]{64}$/.test(q.key) || !q.data || !q.data.shops) return dire_('refus');
   const verrou = LockService.getScriptLock();
   if (!verrou.tryLock(20000)) return dire_('occupe');
   try {
+    // La première copie apporte la clé, créée par la base : personne ne la voit. Ensuite, elle ne change plus.
+    if (!P.getProperty('CLE')) P.setProperty('CLE', q.key);
+    if (q.key !== P.getProperty('CLE')) return dire_('refus');
     // 12 copies par jour au plus : personne ne peut remplir le Drive.
     const jour = Utilities.formatDate(new Date(), 'Africa/Dakar', 'yyyy-MM-dd');
     const vu = (P.getProperty('COMPTE') || '').split(' ');
