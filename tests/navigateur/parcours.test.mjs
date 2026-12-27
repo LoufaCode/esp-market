@@ -267,3 +267,16 @@ test("AUTH-01 et SEC : pages privées fermées, retour seulement vers le site, a
   assert.deepEqual(admin.errors, []);
   await admin.context().close();
 });
+
+test("UI-03 : le bouton WhatsApp ne recouvre ni la grande photo ni le pied de page", async () => {
+  const page = await visit(site.browser, null);
+  await page.go("/");
+  const button = page.locator(".group-wa");
+  assert.equal(await button.isVisible(), false, "en haut");
+  await page.locator("h2").nth(1).scrollIntoViewIfNeeded();
+  await page.evaluate(() => scrollTo(0, 1400));
+  await button.waitFor({ state: "visible" });
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await button.waitFor({ state: "hidden" });
+  await page.context().close();
+});

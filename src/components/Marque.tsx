@@ -39,9 +39,10 @@ export function Goods() {
       </div>
       <div className="grid grid-cols-3 gap-2 sm:gap-4">
         {GOODS.map((g) => (
-          <div key={g.id} className={`goods aspect-square overflow-hidden rounded-[18px] ${g.cls}`}>
+          <div key={g.id} className={`goods relative aspect-square overflow-hidden rounded-[18px] ${g.cls}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/marque/${g.id}.webp`} alt={g.alt} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+            <span className="absolute bottom-1.5 left-1.5 rounded-md bg-navy px-1.5 py-0.5 text-xs font-medium text-white">Maquette</span>
           </div>
         ))}
       </div>

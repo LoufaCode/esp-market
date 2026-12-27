@@ -37,10 +37,22 @@ export function HomeHero({ live }: { live: Product[] }) {
   const [at, setAt] = useState(0);
   const [auto, setAuto] = useState(true);
   const over = useRef(false);
+  // Les images des autres diapos attendent que la première soit là : elles lui prenaient le réseau.
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    const done = () => setLoaded(true);
+    const t = setTimeout(done, document.readyState === "complete" ? 0 : 5000);
+    addEventListener("load", done, { once: true });
+    return () => {
+      clearTimeout(t);
+      removeEventListener("load", done);
+    };
+  }, []);
+  const poses = loaded || at > 0;
   const slides = [
     { id: "photo", label: "ESP Market", el: <Photo live={live} /> },
-    { id: "groupe", label: "Le groupe WhatsApp", el: <Group /> },
-    ...(s.shop ? [] : [{ id: "vendre", label: "Vendre", el: <Sell /> }]),
+    { id: "groupe", label: "Le groupe WhatsApp", el: <Group pose={poses} /> },
+    ...(s.shop ? [] : [{ id: "vendre", label: "Vendre", el: <Sell pose={poses} /> }]),
   ];
   const count = slides.length;
   const go = (i: number) => rail.current?.scrollTo({ left: ((i + count) % count) * rail.current.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -91,13 +103,13 @@ export function HomeHero({ live }: { live: Product[] }) {
   );
 }
 
-function Group() {
+function Group({ pose }: { pose: boolean }) {
   return (
     <div className="hero hero-flat" style={{ "--flat": "#25d366" } as React.CSSProperties}>
       <span className="hero-logo" aria-hidden="true">
         <WhatsAppIcon size={100} />
       </span>
-      <Jaay pose="telephone" className="hero-pose" sizes="(max-width: 767px) 50vw, 32vw" />
+      {pose && <Jaay pose="telephone" className="hero-pose" sizes="(max-width: 767px) 50vw, 32vw" />}
       <div className="hero-text">
         <h2 className="display">
           Viens dans
@@ -114,10 +126,10 @@ function Group() {
   );
 }
 
-function Sell() {
+function Sell({ pose }: { pose: boolean }) {
   return (
     <div className="hero hero-flat" style={{ "--flat": "#ffc21a" } as React.CSSProperties}>
-      <Jaay pose="danse" className="hero-pose" sizes="(max-width: 767px) 50vw, 32vw" />
+      {pose && <Jaay pose="danse" className="hero-pose" sizes="(max-width: 767px) 50vw, 32vw" />}
       <div className="hero-text">
         <h2 className="display">
           Tu vends
