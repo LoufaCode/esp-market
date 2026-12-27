@@ -702,6 +702,50 @@ test("produit phare : un seul par boutique, choisi par son vendeur, oublié si l
   assert.equal(await star(), null);
 });
 
+test("sauvegarde : personne n'y accède, tout revient après un effacement, rien n'est écrasé", async () => {
+  for (const u of [null, BABA, ADMIN]) {
+    for (const q of ["select private.backup_now()", "select private.backup_data()", "select private.backup_connect('x', 'y')", "select private.backup_restore(1, 'shops')", "select * from private.backups"])
+      await refused(as(u, q), /permission denied/);
+  }
+  assert.ok((await db.query("select 1 from cron.job where name = 'sauvegarde'")).rows.length);
+  const names = (await db.query("select tablename t from pg_tables where schemaname = 'public' and tablename not in ('push_subs', 'push_tickets', 'mail_tickets', 'whatsapp_tickets')")).rows.map((r) => r.t);
+  const [{ n }] = (await db.query("select private.backup_now() n")).rows;
+  const [{ data }] = (await db.query("select data from private.backups where id = $1", [n])).rows;
+  assert.deepEqual(Object.keys(data).filter((k) => k[0] !== "_").sort(), names.sort());
+  assert.ok(data.products.length && data.orders.length && data._comptes.length && data._photos);
+  assert.ok(!JSON.stringify(data).includes("push_url"));
+
+  // On efface tout, puis on remet table par table, dans n'importe quel ordre, sans prévenir personne.
+  await db.exec(`truncate ${names.map((t) => `public.${t}`).join(", ")} cascade`);
+  await db.exec("delete from net.sent");
+  for (const t of names) await db.query("select private.backup_restore($1, $2)", [n, t]);
+  const [{ d: back }] = (await db.query("select private.backup_data() d")).rows;
+  const sorted = (rows) => rows.map((r) => JSON.stringify(r)).sort();
+  for (const t of names) assert.deepEqual(sorted(back[t]), sorted(data[t]), t);
+  assert.equal((await db.query("select 1 from net.sent")).rows.length, 0);
+
+  // Une ligne présente garde sa valeur du jour.
+  await db.query("update public.products set price = 999 where id = $1", [data.products[0].id]);
+  assert.equal(Number((await db.query("select private.backup_restore($1, 'products') r", [n])).rows[0].r), 0);
+  assert.equal((await db.query("select price from public.products where id = $1", [data.products[0].id])).rows[0].price, 999);
+  await refused(db.query("select private.backup_restore($1, '_comptes')", [n]), /Rien pour/);
+});
+
+test("sauvegarde vers Drive : seulement chez Google, sans les discussions, et 14 jours gardés", async () => {
+  const key = "k".repeat(64), url = "https://script.google.com/macros/s/AKfycbx_abc-123/exec";
+  for (const bad of ["https://exemple.com/macros/s/abc/exec", "https://script.google.com.pirate.com/macros/s/abc/exec", "http://script.google.com/macros/s/abc/exec"])
+    await refused(db.query("select private.backup_connect($1, $2)", [bad, key]), /adresse/);
+  await refused(db.query("select private.backup_connect($1, 'court')", [url]), /courte/);
+  await db.query("select private.backup_connect($1, $2)", [url, key]);
+  const [{ body }] = (await db.query("select body from net.sent where url = $1", [url])).rows;
+  assert.equal(body.key, key);
+  assert.ok(body.data.shops && body.data.orders);
+  for (const t of ["messages", "threads", "visits", "push_subs"]) assert.equal(body.data[t], undefined);
+  assert.ok(!JSON.stringify(body.data).includes(key));
+  await db.query("update private.backups set made_at = now() - interval '20 days'");
+  for (let i = 0; i < 3; i++) await db.query("select private.backup_now()");
+  assert.equal((await db.query("select 1 from private.backups")).rows.length, 3);
+
 /** Une boutique validée et sa vendeuse. */
 const openShop = async (name, wa, x = {}) => {
   const owner = await person("Awa");
@@ -781,13 +825,13 @@ test("signalement : un motif est obligatoire, et le même ne part pas deux fois"
   await refused(rpc(who, "report", { p_shop: seller.shop, p_product: null, p_reason: "prix", p_details: "" }), /déjà signalé/);
 });
 
-test("retour arrière de 0022 : il s'exécute, les commandes restent et l'ancien fonctionnement revient", async () => {
+test("retour arrière de 0024 : il s'exécute, les commandes restent et l'ancien fonctionnement revient", async () => {
   const { readFileSync } = await import("node:fs");
   const [seller, buyer] = [await openShop("Retour", "770000079"), await person("Awa")];
   const p = await rpc(seller.owner, "save_product", { p: product(seller.owner, { name: "Jus", price: 300 }) });
   const args = order(seller.shop, [{ id: p, qty: 1 }], { p_phone: "771110079" });
   await rpc(buyer, "place_order", args);
-  await db.exec(readFileSync("supabase/retour/0022_retour.sql", "utf8"));
+  await db.exec(readFileSync("supabase/retour/0024_retour.sql", "utf8"));
   await rpc(buyer, "place_order", args);
   assert.equal((await rpc(buyer, "my_state")).orders.length, 2);
   await refused(rpc(buyer, "propose_price", { p_order: args.p_shop, p_total: 5 }), /does not exist/);

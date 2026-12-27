@@ -1,5 +1,5 @@
--- Annule 0022 : remet les fonctions d'avant. À coller dans l'éditeur SQL seulement en cas de problème.
--- Les colonnes ajoutées restent (vides ou non) : rien n'est effacé, et 0022 peut être réappliquée sans ses « alter table » ni son « create index ».
+-- Annule 0024 : remet les fonctions d'avant. À coller dans l'éditeur SQL seulement en cas de problème.
+-- Les colonnes ajoutées restent (vides ou non) : rien n'est effacé, et 0024 peut être réappliquée sans ses « alter table » ni son « create index ».
 begin;
 drop function public.propose_price(uuid, int, text);
 drop function public.answer_price(uuid, boolean, int);

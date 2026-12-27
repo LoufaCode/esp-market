@@ -1,6 +1,6 @@
 -- Commandes plus sûres : pas de doublon, un prix final qui demande l'accord du client, un lieu de remise qui existe.
 -- Additive : les commandes, prix et boutiques existants ne changent pas. Un ancien onglet encore ouvert continue de marcher.
--- Retour arrière : supabase/retour/0022_retour.sql.
+-- Retour arrière : supabase/retour/0024_retour.sql.
 alter table public.orders
   add column client_key uuid,
   -- Prix final proposé par le vendeur, en attente de la réponse du client.
