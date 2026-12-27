@@ -3,14 +3,14 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { ADMIN, AISSATOU, BABA, COUMBA, calls, rpc, start, uuid, visit } from "./outils.mjs";
 
-let site, crepe, garnie, sizes;
+let site, crepe, sizes;
 before(async () => {
   site = await start(["/", "/recherche", `/p/${uuid(300)}`, "/commandes", "/vendeur", "/connexion", "/admin"]);
   const photo = `${AISSATOU}/11111111-1111-4111-8111-111111111111.webp`;
   await fetch(`${process.env.URL_ESSAI ?? "http://localhost:3310"}/api/local?photo=${encodeURIComponent(photo)}`, { method: "POST", headers: { "content-type": "image/webp" }, body: "x" });
   const add = (p) => rpc(AISSATOU, "save_product", { p: { category: "manger", images: [photo], available: true, description: "", ...p } });
   crepe = await add({ name: "Crêpe nature", price: 500 });
-  garnie = await add({ name: "Crêpe garnie", price: 300, priceFrom: true, stock: 5 });
+  await add({ name: "Crêpe garnie", price: 300, priceFrom: true, stock: 5 });
   await add({ name: "Crème de mil", price: 1000 });
   sizes = await add({ name: "Bracelet au choix", price: 700, category: "mode", options: ["Rouge", "Bleu"] });
   // Sans « J'apporte » : le total ne contient aucun frais.
