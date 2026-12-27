@@ -33,6 +33,31 @@ export async function turnOn() {
   }
 }
 
+let bell: HTMLAudioElement | undefined;
+/** Le son d'ESP Market. Faux si le navigateur refuse, par exemple si la page n'a pas encore été touchée. */
+export async function ring() {
+  try {
+    bell ??= new Audio("/son/notification.mp3");
+    bell.currentTime = 0;
+    await bell.play();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Une notification arrive pendant que le site est ouvert : c'est la page qui joue le son. */
+export function listenPush() {
+  // L'iPhone ajoute toujours son propre son : on ne joue pas le nôtre par-dessus.
+  if (!known() || Notification.permission !== "granted" || /iPhone|iPad/.test(navigator.userAgent)) return () => {};
+  bell ??= Object.assign(new Audio("/son/notification.mp3"), { preload: "auto" });
+  const on = (e: MessageEvent) => {
+    if (e.data === "son") void ring().then((ok) => e.ports[0]?.postMessage(ok));
+  };
+  navigator.serviceWorker.addEventListener("message", on);
+  return () => navigator.serviceWorker.removeEventListener("message", on);
+}
+
 /** Aussi à la déconnexion : le téléphone prêté ne reçoit plus les messages du compte. */
 export async function turnOff() {
   if (!PUSH_KEY || !known()) return;

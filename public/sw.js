@@ -4,8 +4,33 @@ self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
 self.addEventListener("push", (e) => {
   const d = e.data?.json() ?? {};
-  e.waitUntil(self.registration.showNotification("ESP Market", { body: d.title ?? "Du nouveau pour toi", icon: "/icone-192.png", tag: d.href, renotify: !!d.href, data: d.href ?? "/" }));
+  e.waitUntil(
+    ownSound().then((played) =>
+      self.registration.showNotification("ESP Market", {
+        body: d.title ?? "Du nouveau pour toi",
+        icon: "/icone-192.png",
+        tag: d.href,
+        renotify: !!d.href,
+        data: d.href ?? "/",
+        // Deux sons en même temps, c'est moche : le téléphone se tait si le nôtre joue déjà.
+        ...(played ? { silent: true } : { vibrate: [70, 60, 70, 60, 180] }),
+      }),
+    ),
+  );
 });
+
+/** Un navigateur ne laisse pas choisir le son d'une notification. On le joue donc par une page ouverte, s'il y en a une. */
+async function ownSound() {
+  const list = await self.clients.matchAll({ type: "window" });
+  const page = list.find((c) => c.visibilityState === "visible") ?? list[0];
+  if (!page) return false;
+  return new Promise((done) => {
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = (e) => done(e.data === true);
+    setTimeout(() => done(false), 700);
+    page.postMessage("son", [port2]);
+  });
+}
 
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();

@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:navigateur": "node --test --test-concurrency=1 tests/navigateur/parcours.test.mjs tests/navigateur/vues.test.mjs",
-    "test": "node --test tests/base.test.mjs tests/vitrine.test.mjs tests/recherche.test.mjs tests/mail.test.mjs tests/whatsapp.test.mjs",
+    "test": "node --test tests/base.test.mjs tests/vitrine.test.mjs tests/recherche.test.mjs tests/mail.test.mjs tests/whatsapp.test.mjs tests/son.test.mjs",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
