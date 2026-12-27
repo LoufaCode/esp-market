@@ -1,3 +1,4 @@
+import { PushSound } from "@/components/Push";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import localFont from "next/font/local";
@@ -43,6 +44,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <OrderSheet />
             <Toasts />
             <Track />
+            <PushSound />
           </Suspense>
         </StoreProvider>
       </body>

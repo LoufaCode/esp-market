@@ -3,8 +3,21 @@
 import { useEffect, useState } from "react";
 import { Bell } from "lucide-react";
 import { UserError } from "@/lib/backend";
-import { PUSH_KEY, pushState, turnOff, turnOn, type PushState } from "@/lib/push";
+import { listenPush, PUSH_KEY, pushState, ring, turnOff, turnOn, type PushState } from "@/lib/push";
 import { toast } from "@/lib/store";
+
+let stop: (() => void) | undefined;
+const listenOnce = () => {
+  stop?.();
+  stop = listenPush();
+};
+export function PushSound() {
+  useEffect(() => {
+    listenOnce();
+    return () => stop?.();
+  }, []);
+  return null;
+}
 
 /** « Me prévenir sur ce téléphone ». Rien ne s'affiche si le site ou l'appareil ne sait pas faire, ou si c'est déjà fait. */
 export function PushButton({ className = "", always = false }: { className?: string; always?: boolean }) {
@@ -30,7 +43,11 @@ export function PushButton({ className = "", always = false }: { className?: str
       toast(e instanceof UserError ? e.message : "Ça n'a pas marché. Réessaie.", true);
     }
     const next = await pushState();
-    if (st === "off" && next === "on") toast("C'est bon, tu seras prévenu ici.");
+    if (st === "off" && next === "on") {
+      listenOnce();
+      void ring();
+      toast("C'est bon, tu seras prévenu ici.");
+    }
     setSt(next);
     setBusy(false);
   };
