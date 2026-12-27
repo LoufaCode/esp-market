@@ -75,7 +75,7 @@ export type Wish = { id: string; text: string; count: number };
 export type Catalog = { vendors: Vendor[]; products: Product[]; wishes: Wish[]; at: number };
 
 export type OrderStatus = "sent" | "accepted" | "ready" | "done" | "declined" | "cancelled";
-export type OrderItem = { productId: string | null; name: string; price: number; qty: number; image: string | null };
+export type OrderItem = { productId: string | null; name: string; price: number; qty: number; image: string | null; priceFrom?: boolean; unit?: string | null };
 export type Order = {
   id: string;
   code: string;
@@ -96,6 +96,13 @@ export type Order = {
   /** Numéro de l'autre personne (vide si elle a supprimé son compte). */
   phone: string;
   rating: number | null;
+  /** Au moins un prix de départ : le total est un minimum tant que le vendeur n'a pas donné son prix. */
+  quote?: boolean;
+  /** Prix final proposé par le vendeur, en attente de la réponse du client. */
+  proposed?: number | null;
+  proposedNote?: string | null;
+  /** Le total de départ, si le client a accepté un autre prix. */
+  firstTotal?: number | null;
   items: OrderItem[];
 };
 

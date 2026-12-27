@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Minus, Plus, X } from "lucide-react";
-import { formatPhone, formatPrice, isLive, orderMessage, unitOf, wa } from "@/lib/catalog";
+import { formatPhone, formatPrice, isLive, orderMessage, priceLabel, unitOf, wa } from "@/lib/catalog";
 import { act, actions, askLogin, useStore, type Ordering } from "@/lib/store";
 import type { Order, Product, User, Vendor } from "@/lib/types";
 import { Avatar } from "./Avatar";
@@ -65,6 +65,8 @@ function Sheet({ start, vendor: v, products, user }: { start: Ordering; vendor: 
   const [note, setNote] = useState(start.note ?? "");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<Order | null>(null);
+  // Le même contenu renvoyé (réseau qui coupe) garde sa clé : la base ne crée pas une deuxième commande.
+  const attempt = useRef({ body: "", key: "" });
 
   // Une ligne par choix : « produit » ou « produit|taille ».
   const chosen = shop.flatMap((p) => (p.options?.length ? p.options : [""]).map((option) => ({ p, option, n: qty[keyOf(p, option)] ?? 0 }))).filter((x) => x.n > 0);
@@ -110,8 +112,9 @@ function Sheet({ start, vendor: v, products, user }: { start: Ordering; vendor: 
           sessionStorage.setItem(DRAFT, JSON.stringify({ productId: start.productId, qty, pickup, note, place } satisfies Ordering));
           return askLogin();
         }
+        if (busy) return;
         setBusy(true);
-        const r = await act<Order>("place_order", {
+        const args = {
           p_shop: v.id,
           p_items: chosen.map((x) => ({ id: x.p.id, qty: x.n, ...(x.option && { option: x.option }) })),
           p_name: name,
@@ -120,7 +123,10 @@ function Sheet({ start, vendor: v, products, user }: { start: Ordering; vendor: 
           ...(brought && { p_delivery: true }),
           p_total: due,
           p_note: note,
-        });
+        };
+        const body = JSON.stringify(args);
+        if (attempt.current.body !== body) attempt.current = { body, key: crypto.randomUUID() };
+        const r = await act<Order>("place_order", { ...args, p_key: attempt.current.key });
         setBusy(false);
         if (r) setSent(r.data);
       }}
@@ -130,7 +136,7 @@ function Sheet({ start, vendor: v, products, user }: { start: Ordering; vendor: 
           <h2 className="text-lg font-bold leading-tight">Ta commande</h2>
           <p className="text-sm text-ink-soft">{v.shopName}</p>
         </div>
-        <button type="button" onClick={actions.closeOrder} aria-label="Fermer" className="-mr-2 rounded-lg p-2 hover:bg-page">
+        <button type="button" onClick={actions.closeOrder} aria-label="Fermer" className="-mr-2 grid h-11 w-11 place-items-center rounded-lg hover:bg-page">
           <X size={20} />
         </button>
       </div>
@@ -138,7 +144,7 @@ function Sheet({ start, vendor: v, products, user }: { start: Ordering; vendor: 
       <div className="flex-1 px-5 pb-6">
         <ul className="divide-y divide-line">
           {shop.filter((p) => first.has(p.id)).map((p) => (
-            <Line key={p.id} p={p} qty={qty} change={change} />
+            <Line key={p.id} p={p} qty={qty} change={change} main />
           ))}
         </ul>
         {others.length > 0 && (
@@ -217,10 +223,10 @@ function Sheet({ start, vendor: v, products, user }: { start: Ordering; vendor: 
 
       <div className="sticky bottom-0 border-t border-line bg-paper px-5 py-4">
         <div className="mb-3 flex items-baseline justify-between">
-          <span className="text-sm text-ink-soft">À payer à {v.firstName}{brought && d.fee ? `, dont ${formatPrice(d.fee)} pour l'apporter` : ""}</span>
-          <span className="shrink-0 text-xl font-bold">{quote && "dès "}
-            {formatPrice(due)}</span>
+          <span className="text-sm text-ink-soft">{quote ? "Au minimum, à" : "À payer à"} {v.firstName}{brought && d.fee ? `, dont ${formatPrice(d.fee)} pour l'apporter` : ""}</span>
+          <span className="shrink-0 text-xl font-bold">{formatPrice(due)}{quote && <span className="text-sm font-semibold"> minimum</span>}</span>
         </div>
+        {quote && <p className="mb-3 rounded-[10px] bg-page p-2.5 text-sm">{v.firstName} te propose ensuite le prix final. Rien n&apos;est engagé tant que tu n&apos;as pas dit oui.</p>}
         <PayList pay={v.pay} size={24} className="mb-3" />
         <button className="btn btn-madd w-full py-3.5" disabled={!chosen.length || !!missing || short > 0 || busy}>
           {busy ? "Envoi…" : missing ? "Choisis d'abord une option" : user ? "Envoyer la commande" : "Se connecter et commander"}
@@ -238,19 +244,19 @@ function Sheet({ start, vendor: v, products, user }: { start: Ordering; vendor: 
 
 const keyOf = (p: Product, option: string) => (option ? `${p.id}|${option}` : p.id);
 
-function Line({ p, qty, change }: { p: Product; qty: Record<string, number>; change: (p: Product, option: string, by: number) => void }) {
+function Line({ p, qty, change, main }: { p: Product; main?: boolean; qty: Record<string, number>; change: (p: Product, option: string, by: number) => void }) {
   const [option, setOption] = useState(p.options?.find((x) => qty[keyOf(p, x)]) ?? "");
   const need = !!p.options?.length && !option;
   const n = qty[keyOf(p, option)] ?? 0;
   const left = (p.stock ?? 100) - Object.entries(qty).reduce((t, [k, m]) => (k.split("|")[0] === p.id ? t + m : t), 0);
-  const b = "grid h-9 w-9 place-items-center rounded-lg hover:bg-page disabled:opacity-30";
+  const b = "grid h-11 w-11 place-items-center rounded-lg hover:bg-page disabled:opacity-30";
   return (
     <li className="flex flex-wrap items-center gap-3 py-3">
       <ProductImage src={p.images[0]} className="h-14 w-14 shrink-0 rounded-lg" />
       <span className="min-w-0 flex-1 text-sm">
         <span className="block truncate font-medium">{p.name}</span>
         <span className="text-ink-soft">
-          {formatPrice(p.price)} {unitOf(p.unit)}
+          {priceLabel(p)} {unitOf(p.unit)}
         </span>
         {p.stock !== null && p.stock <= 5 && <span className="block text-xs text-bad">Plus que {p.stock}</span>}
       </span>
@@ -258,33 +264,34 @@ function Line({ p, qty, change }: { p: Product; qty: Record<string, number>; cha
         <button type="button" className={b} disabled={!n} onClick={() => change(p, option, -1)} aria-label={`Moins de ${p.name}`}>
           <Minus size={17} />
         </button>
-        <span className="w-7 text-center font-semibold tabular-nums">{n}</span>
+        <span className="w-7 text-center font-semibold tabular-nums" aria-live="polite"><span className="sr-only">Quantité </span>{n}</span>
         <button type="button" className={b} disabled={need || left <= 0} onClick={() => change(p, option, 1)} aria-label={`Plus de ${p.name}`}>
           <Plus size={17} />
         </button>
       </span>
       {!!p.options?.length && (
-        <span className="flex w-full flex-wrap gap-2" role="group" aria-label={`Choix pour ${p.name}`}>
+        <fieldset className="flex w-full flex-wrap gap-2">
+          <legend className="sr-only">Choix pour {p.name}</legend>
           {p.options.map((x) => {
             return (
-              <button
-                type="button"
-                key={x}
-                aria-pressed={option === x}
-                className={`rounded-lg border-2 px-3 py-1.5 text-sm font-medium ${option === x ? "border-select bg-page" : "border-line"}`}
-                onClick={() => {
-                  // Changer d'avis déplace la quantité sur le nouveau choix.
-                  if (option) change(p, option, -n);
-                  if (option !== x) change(p, x, n || 1);
-                  else change(p, x, n);
-                  setOption(x);
-                }}
-              >
+              <label key={x} className={`flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border-2 px-3 text-sm font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 ${option === x ? "border-select bg-page" : "border-line"}`}>
+                <input
+                  type="radio"
+                  name={`choix-${p.id}`}
+                  className="sr-only"
+                  checked={option === x}
+                  onChange={() => {
+                    // Changer d'avis déplace la quantité, sans en ajouter. Le produit qu'on est venu commander part de 1.
+                    if (option) change(p, option, -n);
+                    change(p, x, n || (main && !option ? 1 : 0));
+                    setOption(x);
+                  }}
+                />
                 {x}
-              </button>
+              </label>
             );
           })}
-        </span>
+        </fieldset>
       )}
     </li>
   );

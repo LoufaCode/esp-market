@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Star } from "lucide-react";
-import { ago, formatPhone, formatPrice, isLive, isOpen, priceLabel, sellerStatus, wa } from "@/lib/catalog";
+import { ago, formatPhone, formatPrice, isLive, isOpen, orderTotal, priceLabel, sellerStatus, wa } from "@/lib/catalog";
 import { act, actions, useStore } from "@/lib/store";
 import { Gate } from "@/components/Gate";
 import { Avatar } from "@/components/Avatar";
@@ -13,7 +13,7 @@ import { PushButton } from "@/components/Push";
 import { ProductImage, ShopLogo } from "@/components/ProductCard";
 import { ShareButton } from "@/components/Share";
 import { PayPicker } from "@/components/Pay";
-import { ShopForm } from "@/components/ShopForm";
+import { Field, ShopForm } from "@/components/ShopForm";
 import { WhatsAppAlerts } from "@/components/WhatsAppAlerts";
 import { Toggle } from "@/components/Toggle";
 import type { MyShop, Order, OrderStatus, Pay, Product } from "@/lib/types";
@@ -40,7 +40,8 @@ function Onboarding({ logged }: { logged: boolean }) {
         <div className="lg:py-6">
           {logged ? (
             <>
-              <h2 className="mb-5 text-2xl font-bold">Ouvrir ma boutique</h2>
+              <h2 className="text-2xl font-bold">Ouvrir ma boutique</h2>
+              <p className="mb-5 mt-1 text-sm text-ink-soft">Six réponses suffisent. Logo, couleur et livraison : quand tu veux, après.</p>
               <ShopForm submit="Ouvrir ma boutique" onSubmit={async (p) => !!(await act("save_shop", { p }))} />
             </>
           ) : (
@@ -107,7 +108,11 @@ function Dashboard({ shop: v }: { shop: MyShop }) {
 
       {v.status === "pending" && (
         <Note pose="telephone" title="Ta boutique attend sa validation">
-          On vérifie chaque vendeur avant de le montrer à toute l&apos;école. En attendant, ajoute tes produits : ils seront visibles dès que c&apos;est validé.
+          On vérifie chaque vendeur avant de le montrer à toute l&apos;école. En attendant, ajoute tes produits : ils seront visibles dès que c&apos;est validé. Tu peux aussi{" "}
+          <Link href="/vendeur/boutique" className="underline underline-offset-2">
+            mettre ton logo, ta couleur et une phrase
+          </Link>
+          .
         </Note>
       )}
       {v.status === "suspended" && (
@@ -293,6 +298,15 @@ function reportBuyer(o: Order) {
 function SellerOrder({ order: o, shop: v }: { order: Order; shop: MyShop }) {
   const { at, chat } = useStore();
   const n = NEXT[o.status]!;
+  const [form, setForm] = useState<"prix" | "refus" | null>(null);
+  const [busy, setBusy] = useState(false);
+  const run = async (fn: string, args: Record<string, unknown>, done?: string) => {
+    if (busy) return;
+    setBusy(true);
+    if (await act(fn, { p_order: o.id, ...args }, done)) setForm(null);
+    setBusy(false);
+  };
+  const quote = o.status === "sent" && o.quote;
   return (
     <li className={`panel p-4 ${o.status === "sent" ? "!border-madd" : ""}`}>
       <div className="flex items-center justify-between gap-4">
@@ -311,13 +325,25 @@ function SellerOrder({ order: o, shop: v }: { order: Order; shop: MyShop }) {
       </ul>
       {o.delivery && <p className="mt-2 font-semibold">À apporter : {o.pickup}</p>}
       <p className="mt-2 text-sm text-ink-soft">
-        {[formatPrice(o.total) + (o.fee ? ` (dont ${formatPrice(o.fee)} de frais)` : ""), !o.delivery && o.pickup && `retrait : ${o.pickup}`, `n° ${o.code}`].filter(Boolean).join(", ")}
+        {[orderTotal(o) + (o.fee ? ` (dont ${formatPrice(o.fee)} de frais)` : ""), !o.delivery && o.pickup && `retrait : ${o.pickup}`, `n° ${o.code}`].filter(Boolean).join(", ")}
       </p>
       {o.note && <p className="mt-1 text-sm">« {o.note} »</p>}
+      {quote && !!o.proposed && (
+        <p className="mt-2 rounded-[10px] bg-page p-2.5 text-sm">
+          Tu as proposé <b>{formatPrice(o.proposed)}</b>. Attends le oui de {o.buyerName} avant de commencer.
+        </p>
+      )}
       <div className="mt-3 flex flex-wrap gap-2">
-        <button className="btn btn-madd btn-sm" onClick={() => act("set_order_status", { p_order: o.id, p_status: n.to })}>
-          {n.label}
-        </button>
+        {quote && (
+          <button className={`btn btn-sm ${o.proposed ? "btn-ghost" : "btn-madd"}`} aria-expanded={form === "prix"} onClick={() => setForm(form === "prix" ? null : "prix")}>
+            {o.proposed ? "Changer mon prix" : "Donner le prix final"}
+          </button>
+        )}
+        {!(quote && o.proposed) && (
+          <button className={`btn btn-sm ${quote ? "btn-ghost" : "btn-madd"}`} disabled={busy} onClick={() => run("set_order_status", { p_status: n.to })}>
+            {quote ? `Accepter à ${formatPrice(o.total)}` : n.label}
+          </button>
+        )}
         {chat && (
           <ChatButton order={o.id} text={n.message(o, v)} className="btn btn-ghost btn-sm">
             Écrire
@@ -330,10 +356,8 @@ function SellerOrder({ order: o, shop: v }: { order: Order; shop: MyShop }) {
         )}
         <button
           className="btn btn-sm text-bad hover:underline"
-          onClick={() => {
-            const why = prompt("Pourquoi ? Le client verra ta réponse.", "Je n'en ai plus");
-            if (why !== null) void act("set_order_status", { p_order: o.id, p_status: "declined", p_reason: why.slice(0, 200) });
-          }}
+          aria-expanded={form === "refus"}
+          onClick={() => setForm(form === "refus" ? null : "refus")}
         >
           Refuser
         </button>
@@ -341,6 +365,8 @@ function SellerOrder({ order: o, shop: v }: { order: Order; shop: MyShop }) {
           Signaler ce client
         </button>
       </div>
+      {form === "prix" && <PriceAsk order={o} busy={busy} send={(p_total, p_note) => run("propose_price", { p_total, p_note }, "Prix envoyé au client")} />}
+      {form === "refus" && <Refuse busy={busy} send={(p_reason) => run("set_order_status", { p_status: "declined", p_reason }, "Commande refusée")} />}
     </li>
   );
 }
@@ -384,5 +410,65 @@ function ProductLine({ product: p, shop: v, canStar }: { product: Product; shop:
       )}
       <Toggle on={p.available} onChange={(on) => actions.setAvailable(p.id, on)} label={`${p.name} en vente`} />
     </li>
+  );
+}
+
+function PriceAsk({ order: o, busy, send }: { order: Order; busy: boolean; send: (price: number, note: string) => void }) {
+  const [price, setPrice] = useState(String(o.proposed ?? o.total));
+  const [note, setNote] = useState("");
+  return (
+    <form
+      className="mt-3 grid gap-3 rounded-[14px] bg-page p-3.5 sm:grid-cols-[9rem_1fr_auto] sm:items-end"
+      onSubmit={(e) => {
+        e.preventDefault();
+        send(Number(price), note);
+      }}
+    >
+      <Field label="Prix final (FCFA)">
+        <input className="field" required autoFocus inputMode="numeric" maxLength={7} value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} />
+      </Field>
+      <Field label="Ce que ça comprend (facultatif)">
+        <input className="field" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Avec chocolat et banane" />
+      </Field>
+      <button className="btn btn-madd" disabled={busy || Number(price) < 5}>
+        {busy ? "Envoi…" : "Proposer"}
+      </button>
+    </form>
+  );
+}
+
+const WHY = ["Je n'en ai plus", "Je ne suis pas à l'école", "Le lieu ou l'heure ne va pas", "Autre raison"];
+
+function Refuse({ busy, send }: { busy: boolean; send: (why: string) => void }) {
+  const [why, setWhy] = useState("");
+  const [other, setOther] = useState("");
+  const free = why === WHY[3];
+  return (
+    <form
+      className="mt-3 grid gap-3 rounded-[14px] bg-page p-3.5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        send(free ? other : why);
+      }}
+    >
+      <Field label="Pourquoi ? Le client verra ta réponse.">
+        <select className="field" required autoFocus value={why} onChange={(e) => setWhy(e.target.value)}>
+          <option value="" disabled>
+            Choisir une raison
+          </option>
+          {WHY.map((x) => (
+            <option key={x}>{x}</option>
+          ))}
+        </select>
+      </Field>
+      {free && (
+        <Field label="Explique en une phrase">
+          <input className="field" required minLength={3} maxLength={200} value={other} onChange={(e) => setOther(e.target.value)} />
+        </Field>
+      )}
+      <button className="btn btn-navy btn-sm justify-self-start" disabled={busy}>
+        {busy ? "Envoi…" : "Refuser la commande"}
+      </button>
+    </form>
   );
 }
