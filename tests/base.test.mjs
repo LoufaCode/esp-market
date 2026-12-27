@@ -701,3 +701,94 @@ test("produit phare : un seul par boutique, choisi par son vendeur, oublié si l
   await rpc(seller, "set_star", { p_product: null });
   assert.equal(await star(), null);
 });
+
+/** Une boutique validée et sa vendeuse. */
+const openShop = async (name, wa, x = {}) => {
+  const owner = await person("Awa");
+  await rpc(owner, "save_shop", { p: { ...shop(name, wa), ...x } });
+  await db.query("update public.shops set status = 'active' where owner_id = $1", [owner]);
+  return { owner, shop: (await rpc(owner, "my_state")).shop.id };
+};
+
+test("commande envoyée deux fois : une seule commande, un seul retrait de stock", async () => {
+  const [seller, buyer] = [await openShop("Double Envoi", "770000071"), await person("Awa")];
+  const p = await rpc(seller.owner, "save_product", { p: product(seller.owner, { name: "Crêpe sucre", price: 500, stock: 5 }) });
+  const args = order(seller.shop, [{ id: p, qty: 2 }], { p_phone: "771110071", p_key: "11111111-0000-4000-8000-000000000071" });
+  const [a, b] = [await rpc(buyer, "place_order", args), await rpc(buyer, "place_order", args)];
+  assert.equal(a.id, b.id);
+  assert.equal((await rpc(buyer, "my_state")).orders.length, 1);
+  assert.equal((await rpc(seller.owner, "my_state")).shopProducts[0].stock, 3);
+  // Une autre demande a sa propre clé ; sans clé (ancien onglet), tout marche comme avant.
+  assert.notEqual((await rpc(buyer, "place_order", { ...args, p_key: "11111111-0000-4000-8000-000000000072" })).id, a.id);
+  delete args.p_key;
+  await refused(rpc(buyer, "place_order", args), /Il ne reste que 1/);
+});
+
+test("prix de départ : 2 × 500 + 1 × dès 300 = 1 300 minimum, et rien n'est engagé sans l'accord du client", async () => {
+  const [seller, buyer, other] = [await openShop("Prix Final", "770000073"), await person("Awa"), await person("Omar")];
+  const fixe = await rpc(seller.owner, "save_product", { p: product(seller.owner, { name: "Crêpe", price: 500 }) });
+  const des = await rpc(seller.owner, "save_product", { p: product(seller.owner, { name: "Crêpe garnie", price: 300, priceFrom: true, stock: 4 }) });
+  const both = [{ id: fixe, qty: 2 }, { id: des, qty: 1 }];
+  const send = (who, phone) => rpc(who, "place_order", order(seller.shop, both, { p_phone: phone, p_total: 1300 }));
+  const o = await send(buyer, "771110073");
+  assert.deepEqual([o.total, o.quote, o.proposed], [1300, true, null]);
+  assert.deepEqual(o.items.map((i) => i.priceFrom).sort(), [false, true]);
+  await refused(rpc(other, "propose_price", { p_order: o.id, p_total: 1 }), /boutique/i);
+  const rival = await openShop("Prix Rival", "770000076");
+  await refused(rpc(rival.owner, "propose_price", { p_order: o.id, p_total: 2000 }), /introuvable/);
+  await refused(rpc(seller.owner, "propose_price", { p_order: o.id, p_total: 0 }), /au moins 5/);
+  await rpc(seller.owner, "propose_price", { p_order: o.id, p_total: 1800, p_note: "Avec chocolat" });
+  await refused(rpc(seller.owner, "set_order_status", { p_order: o.id, p_status: "accepted" }), /pas encore répondu/);
+  await refused(rpc(other, "answer_price", { p_order: o.id, p_ok: true, p_total: 1800 }), /introuvable/);
+  await refused(rpc(seller.owner, "answer_price", { p_order: o.id, p_ok: true, p_total: 1800 }), /introuvable/);
+  // Le vendeur change encore : l'ancien prix affiché chez le client ne l'engage pas sur le nouveau.
+  await rpc(seller.owner, "propose_price", { p_order: o.id, p_total: 1900 });
+  await refused(rpc(buyer, "answer_price", { p_order: o.id, p_ok: true, p_total: 1800 }), /vient de changer/);
+  assert.equal((await rpc(buyer, "my_state")).orders[0].total, 1300);
+  await rpc(buyer, "answer_price", { p_order: o.id, p_ok: true, p_total: 1900 });
+  const mine = (await rpc(buyer, "my_state")).orders[0];
+  assert.deepEqual([mine.status, mine.total, mine.firstTotal, mine.proposed], ["accepted", 1900, 1300, null]);
+  await refused(rpc(seller.owner, "propose_price", { p_order: o.id, p_total: 5000 }), /déjà changé/);
+  // Refus : annulée, et le stock revient.
+  const no = await send(other, "771110074");
+  await rpc(seller.owner, "propose_price", { p_order: no.id, p_total: 9000 });
+  await rpc(other, "answer_price", { p_order: no.id, p_ok: false, p_total: 9000 });
+  assert.equal((await rpc(other, "my_state")).orders[0].status, "cancelled");
+  assert.equal((await rpc(seller.owner, "my_state")).shopProducts.find((x) => x.id === des).stock, 3);
+  // Un prix fixe ne se renégocie pas après coup.
+  const fixed = await rpc(other, "place_order", order(seller.shop, [{ id: fixe, qty: 1 }], { p_phone: "771110074" }));
+  assert.equal(fixed.quote, false);
+  await refused(rpc(seller.owner, "propose_price", { p_order: fixed.id, p_total: 800 }), /fixe/);
+  // Le produit change de nom et de prix : la commande garde les siens.
+  await rpc(seller.owner, "save_product", { p: product(seller.owner, { id: fixe, name: "Autre chose", price: 9999 }) });
+  assert.deepEqual((await rpc(other, "my_state")).orders[0].items.map((i) => [i.name, i.price]), [["Crêpe", 500]]);
+});
+
+test("lieu de remise : seulement un endroit de la liste du vendeur", async () => {
+  const [seller, buyer] = [await openShop("Lieu Sur", "770000075", { delivery: { places: ["Bloc A", "Labo_1"], when: "", fee: 0, min: 0 } }), await person("Awa")];
+  const p = await rpc(seller.owner, "save_product", { p: product(seller.owner, { name: "Jus", price: 300 }) });
+  const at = (p_pickup) => rpc(buyer, "place_order", order(seller.shop, [{ id: p, qty: 1 }], { p_phone: "771110075", p_delivery: true, p_pickup }));
+  await refused(at("Chez moi, chambre 4"), /pas à cet endroit/);
+  await refused(at("Bloc Abc, salle 2"), /pas à cet endroit/);
+  await refused(at("LaboX1, salle 2"), /pas à cet endroit/);
+  assert.equal((await at("Bloc A, salle 2")).delivery, true);
+});
+
+test("signalement : un motif est obligatoire, et le même ne part pas deux fois", async () => {
+  const [seller, who] = [await openShop("Signale Moi", "770000077"), await person("Awa")];
+  await refused(rpc(who, "report", { p_shop: seller.shop, p_product: null, p_reason: "", p_details: "" }), /Choisis un motif/);
+  await rpc(who, "report", { p_shop: seller.shop, p_product: null, p_reason: "prix", p_details: "" });
+  await refused(rpc(who, "report", { p_shop: seller.shop, p_product: null, p_reason: "prix", p_details: "" }), /déjà signalé/);
+});
+
+test("retour arrière de 0022 : il s'exécute, les commandes restent et l'ancien fonctionnement revient", async () => {
+  const { readFileSync } = await import("node:fs");
+  const [seller, buyer] = [await openShop("Retour", "770000079"), await person("Awa")];
+  const p = await rpc(seller.owner, "save_product", { p: product(seller.owner, { name: "Jus", price: 300 }) });
+  const args = order(seller.shop, [{ id: p, qty: 1 }], { p_phone: "771110079" });
+  await rpc(buyer, "place_order", args);
+  await db.exec(readFileSync("supabase/retour/0022_retour.sql", "utf8"));
+  await rpc(buyer, "place_order", args);
+  assert.equal((await rpc(buyer, "my_state")).orders.length, 2);
+  await refused(rpc(buyer, "propose_price", { p_order: args.p_shop, p_total: 5 }), /does not exist/);
+});
