@@ -9,4 +9,4 @@ export const EDITOR = {
 };
 /** Ouvre WhatsApp sur le numéro de l'équipe, avec le début du message. */
 export const teamChat = (text: string) => `https://wa.me/${EDITOR.phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
-export const UPDATED = "26 décembre 2026";
+export const UPDATED = "27 décembre 2026";

@@ -2,7 +2,7 @@ import { BadgeX, EyeOff, Trash2 } from "lucide-react";
 import { MeasureChoice } from "@/components/Consent";
 import { Cards, Contact, Doc } from "@/components/Doc";
 
-export const metadata = { title: "Tes données | ESP Market" };
+export const metadata = { title: "Tes données | ESP Market", description: "Ce qu'ESP Market garde sur toi, pourquoi, qui le voit et comment l'effacer." };
 
 export default function Privacy() {
   return (
@@ -37,7 +37,7 @@ export default function Privacy() {
       </ul>
       <p>Ne mets rien de sensible (santé, religion, pièce d&apos;identité) dans une commande ou un message.</p>
       <h2>Qui voit ton numéro</h2>
-      <p>Seulement la personne avec qui tu passes une commande. Il n&apos;est jamais affiché dans le catalogue. Les administrateurs du site voient aussi le nom, l&apos;e-mail, le numéro et le nombre de commandes de chaque compte, et le nom complet des vendeurs. Ça sert à vérifier les comptes, à vous joindre en cas de problème et à bloquer les abus. Personne d&apos;autre n&apos;y a accès.</p>
+      <p>Si tu achètes : le vendeur à qui tu commandes. Si tu vends : une personne connectée peut l&apos;obtenir pour te contacter. Il n&apos;est jamais affiché dans le catalogue. Les administrateurs du site voient aussi le nom, l&apos;e-mail, le numéro et le nombre de commandes de chaque compte, et le nom complet des vendeurs. Ça sert à vérifier les comptes, à vous joindre en cas de problème et à bloquer les abus. Personne d&apos;autre n&apos;a accès à ces informations.</p>
       <h2>Où sont tes données</h2>
       <p>Chez Supabase, en Irlande. Le site est hébergé par Vercel, aux États-Unis, et la connexion passe par Google. Si tu choisis WhatsApp, ces messages-là suivent ses propres règles. Les notifications passent par le service de ton navigateur (Google, Apple, Mozilla ou Microsoft). Les mails partent d&apos;un compte Gmail, donc par Google. Si un vendeur choisit de recevoir ses commandes sur WhatsApp, son prénom, son numéro, les produits, le total et le numéro de la commande passent par Meta, jamais le nom ni le numéro du client.</p>
       <h2>Compter les visites</h2>

@@ -15,6 +15,19 @@ import { ProductImage } from "./ProductCard";
 import { Field } from "./ShopForm";
 import { Toggle } from "./Toggle";
 
+/** Ce que les clients demandent toujours, rayon par rayon. Un conseil, jamais une obligation. */
+const HINTS: Record<CategoryId, string> = {
+  manger: "Dis ce qu'il y a dedans, surtout arachide, lait, œuf ou crustacés, et quand c'est préparé.",
+  boissons: "Dis la quantité, si c'est sucré ou frais, et quand c'est préparé.",
+  mode: "Dis les tailles, la matière, et si c'est neuf ou déjà porté.",
+  chaussures: "Dis les pointures qui restent, et si c'est neuf ou déjà porté.",
+  beaute: "Dis la marque, la quantité, et si c'est neuf et fermé.",
+  maison: "Dis les dimensions et l'état.",
+  tech: "Dis l'état, ce qui est fourni avec, et ce qui ne marche pas.",
+  fournitures: "Dis l'état, l'édition ou la matière.",
+  services: "Dis en combien de temps tu le fais, et ce que le client doit t'envoyer.",
+};
+
 type Pic = { src: string; blob?: Blob };
 
 export function ProductForm({ product }: { product?: Product }) {
@@ -129,7 +142,7 @@ export function ProductForm({ product }: { product?: Product }) {
           {pics.map((p, i) => (
             <div key={p.src} className={`relative ${i === 0 ? "col-span-2" : ""}`}>
               <ProductImage src={p.src} className="aspect-square rounded-xl" />
-              <button type="button" aria-label="Retirer la photo" onClick={() => setPics((x) => x.filter((_, k) => k !== i))} className="absolute right-2 top-2 rounded-lg bg-paper p-1.5">
+              <button type="button" aria-label="Retirer la photo" onClick={() => setPics((x) => x.filter((_, k) => k !== i))} className="absolute right-2 top-2 grid h-11 w-11 place-items-center rounded-lg bg-paper">
                 <X size={16} />
               </button>
             </div>
@@ -168,6 +181,7 @@ export function ProductForm({ product }: { product?: Product }) {
         </fieldset>
         <Field label="Description (facultatif)">
           <textarea className="field min-h-24" maxLength={600} value={d.description} onChange={(e) => up({ description: e.target.value })} placeholder={service ? "Ce que tu fais, en combien de temps, ce que le client doit t'envoyer" : "Ce qu'il y a dedans, l'état, la matière…"} />
+          {d.category && <span className="text-sm text-ink-soft">{HINTS[d.category]}</span>}
         </Field>
 
         {product && (

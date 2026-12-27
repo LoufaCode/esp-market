@@ -745,6 +745,7 @@ test("sauvegarde vers Drive : seulement chez Google, sans les discussions, et 14
   await db.query("update private.backups set made_at = now() - interval '20 days'");
   for (let i = 0; i < 3; i++) await db.query("select private.backup_now()");
   assert.equal((await db.query("select 1 from private.backups")).rows.length, 3);
+});
 
 /** Une boutique validée et sa vendeuse. */
 const openShop = async (name, wa, x = {}) => {
