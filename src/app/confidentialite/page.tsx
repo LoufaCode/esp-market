@@ -39,7 +39,7 @@ export default function Privacy() {
       <h2>Qui voit ton numéro</h2>
       <p>Seulement la personne avec qui tu passes une commande. Il n&apos;est jamais affiché dans le catalogue. Les administrateurs du site voient aussi le nom, l&apos;e-mail, le numéro et le nombre de commandes de chaque compte, et le nom complet des vendeurs. Ça sert à vérifier les comptes, à vous joindre en cas de problème et à bloquer les abus. Personne d&apos;autre n&apos;y a accès.</p>
       <h2>Où sont tes données</h2>
-      <p>Chez Supabase, en Irlande. Le site est hébergé par Vercel, aux États-Unis, et la connexion passe par Google. Si tu choisis WhatsApp, ces messages-là suivent ses propres règles. Les notifications passent par le service de ton navigateur (Google, Apple, Mozilla ou Microsoft). Les mails partent d&apos;un compte Gmail, donc par Google.</p>
+      <p>Chez Supabase, en Irlande. Le site est hébergé par Vercel, aux États-Unis, et la connexion passe par Google. Si tu choisis WhatsApp, ces messages-là suivent ses propres règles. Les notifications passent par le service de ton navigateur (Google, Apple, Mozilla ou Microsoft). Les mails partent d&apos;un compte Gmail, donc par Google. Si un vendeur choisit de recevoir ses commandes sur WhatsApp, son numéro, le code de la commande, les produits et le total passent par Meta, jamais le nom ni le numéro du client.</p>
       <h2>Compter les visites</h2>
       <p>On compte combien de personnes viennent chaque jour. Ton navigateur tire un numéro au hasard, sans lien avec ton nom, et il change tous les jours : on ne peut pas te suivre d&apos;un jour à l&apos;autre. Tu peux refuser ici, le site marche pareil.</p>
       <MeasureChoice />

@@ -21,6 +21,8 @@ async function seed() {
   const db = await createDb();
   for (const a of ACCOUNTS) await db.query("insert into auth.users values ($1, $2)", [a.id, JSON.stringify({ given_name: a.name })]);
   await db.query("update profiles set role = 'admin' where id = $1", [uuid(1)]);
+  // L'interrupteur « Mes commandes sur WhatsApp » se voit ici ; aucun message ne part.
+  await db.query("insert into private.config values ('whatsapp_url', 'http://localhost/rien')");
   for (let i = 0; i < 30; i++) await db.query("insert into auth.users values ($1, $2)", [uuid(100 + i), JSON.stringify({ given_name: ["Awa", "Omar", "Ndeye", "Papa", "Sokhna"][i % 5] })]);
 
   for (const [i, s] of SHOPS.entries())
@@ -69,6 +71,7 @@ async function seed() {
   await callRpc(db, uuid(105), "save_shop", newShop("Boutique vide", "77 000 05 02"));
   await db.query("update shops set status = 'active' where shop_name = 'Boutique vide'");
   await db.query("insert into orders (id, code, buyer_id, shop_id, buyer_name, buyer_phone, total, status, created_at) values ($1, 'ATT001', $2, $3, 'Omar', '221770000098', 700, 'sent', now() - interval '5 hours')", [uuid(9001), uuid(101), uuid(200)]);
+  await db.query("insert into order_items (order_id, position, name, price, qty) values ($1, 1, 'Commande en attente', 700, 1)", [uuid(9001)]);
   await callRpc(db, uuid(2), "report", { p_shop: uuid(201), p_product: null, p_reason: "prix", p_details: "Le prix n'est pas le même sur place." });
   return db;
 }

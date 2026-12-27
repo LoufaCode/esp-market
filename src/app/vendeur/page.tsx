@@ -14,6 +14,7 @@ import { ProductImage, ShopLogo } from "@/components/ProductCard";
 import { ShareButton } from "@/components/Share";
 import { PayPicker } from "@/components/Pay";
 import { ShopForm } from "@/components/ShopForm";
+import { WhatsAppAlerts } from "@/components/WhatsAppAlerts";
 import { Toggle } from "@/components/Toggle";
 import type { MyShop, Order, OrderStatus, Pay, Product } from "@/lib/types";
 
@@ -127,6 +128,7 @@ function Dashboard({ shop: v }: { shop: MyShop }) {
             <section>
               <h2 className="text-xl font-bold">Commandes</h2>
               <PushButton className="mt-3" />
+              <WhatsAppAlerts phone={v.whatsapp} />
               {open.length ? (
                 <ul className="mt-3 grid gap-3">
                   {open.map((o) => (
