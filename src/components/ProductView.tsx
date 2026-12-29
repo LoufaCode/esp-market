@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { BadgeCheck, Bike, MapPin, MessageCircle } from "lucide-react";
+import { BadgeCheck, Bike, Home, MapPin, MessageCircle } from "lucide-react";
 import { categoryOf, discount, formatPrice, formatUntil, isLive, unitOf } from "@/lib/catalog";
 import { actions, useStore } from "@/lib/store";
 import type { CategoryId, Product, Vendor } from "@/lib/types";
@@ -171,6 +171,11 @@ export function ProductView() {
       <Row title="Du même genre" items={s.products.filter((x) => x.category === p.category && x.vendorId !== v.id)} />
 
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t border-line bg-paper px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:hidden">
+        {/* La barre du bas du site laisse sa place ici : l'accueil reste à un geste. */}
+        <Link href="/" className="-mx-1 flex min-h-11 min-w-11 shrink-0 flex-col items-center justify-center gap-0.5 text-[11px] text-ink-soft">
+          <Home size={22} strokeWidth={1.8} aria-hidden="true" />
+          Accueil
+        </Link>
         {!seen && (
           <span className="shrink-0">
             {p.priceFrom && <span className="block text-xs">À partir de</span>}
