@@ -574,6 +574,12 @@ test("attaque : publicité et numéros dans les textes publics", async () => {
   await rpc(u, "add_wish", { p_text: "Thiéb à 1 500 F, taille 42" });
 });
 
+test("attaque : du code dans une recherche ou un avis", async () => {
+  const u = await person("Curieux");
+  for (const t of ["alert()", "<script>alert(1)</script>", "<img src=x onerror=alert(1)>", "' or 1=1", "x; drop table shops", "${7*7}"]) await refused(rpc(u, "add_wish", { p_text: t }), /sans code/);
+  for (const t of ["T-shirt(s) noir", "Baskets (taille 42)", "L'or ou l'argent <3", "Chargeur USB-C > 20W"]) await rpc(u, "add_wish", { p_text: t });
+});
+
 test("attaque : faire sonner le téléphone du vendeur en modifiant son avis", async () => {
   const { seller, buyer, sid } = await chatShop("Avis En Boucle", "77 000 09 04");
   const p = await rpc(seller, "save_product", { p: product(seller) });
