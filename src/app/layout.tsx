@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import localFont from "next/font/local";
 import { Suspense } from "react";
+import { BackRow } from "@/components/BackButton";
 import { BottomNav, Header, HeaderShell } from "@/components/Chrome";
 import { Footer } from "@/components/Footer";
 import { GroupButton } from "@/components/GroupButton";
@@ -37,6 +38,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <StoreProvider catalog={await getCatalog()}>
           <Suspense fallback={<HeaderShell />}>
             <Header />
+          </Suspense>
+          <Suspense>
+            <BackRow />
           </Suspense>
           <main className="flex-1">{children}</main>
           <Suspense>

@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { BadgeCheck, Bike, Home, MapPin, MessageCircle } from "lucide-react";
+import { BadgeCheck, Bike, MapPin, MessageCircle } from "lucide-react";
 import { categoryOf, discount, formatPrice, formatUntil, isLive, unitOf } from "@/lib/catalog";
 import { actions, useStore } from "@/lib/store";
 import type { CategoryId, Product, Vendor } from "@/lib/types";
+import { BackButton } from "./BackButton";
 import { ChatButton, ReplyTime } from "./Chat";
 import { FollowButton } from "./FollowButton";
 import { Jaay } from "./Jaay";
@@ -66,17 +67,20 @@ export function ProductView() {
   const cat = categoryOf(p.category);
   return (
     <div className="wrap pb-20 pt-4 sm:pb-0">
-      <nav aria-label="Fil d'Ariane" className="truncate text-sm text-ink-soft">
-        <Link href="/" className="hover:underline">
-          Accueil
-        </Link>
-        {" / "}
-        <Link href={`/recherche?cat=${cat.id}`} className="hover:underline">
-          {cat.label}
-        </Link>
-      </nav>
+      <div className="flex items-center gap-3">
+        <BackButton />
+        <nav aria-label="Fil d'Ariane" className="flex min-w-0 items-center text-sm text-ink-soft">
+          <Link href="/" className="flex min-h-11 items-center px-1 hover:underline">
+            Accueil
+          </Link>
+          /
+          <Link href={`/recherche?cat=${cat.id}`} className="flex min-h-11 items-center px-1 hover:underline">
+            {cat.label}
+          </Link>
+        </nav>
+      </div>
 
-      <div className="mt-5 grid gap-6 md:grid-cols-2 lg:grid-cols-[minmax(0,600px)_minmax(0,46rem)] lg:gap-12">
+      <div className="mt-3 grid gap-6 md:grid-cols-2 lg:grid-cols-[minmax(0,600px)_minmax(0,46rem)] lg:gap-12">
         <Gallery key={p.id} product={p} live={live} />
         <div className="min-w-0">
           <h1 className="text-2xl font-bold leading-tight sm:text-4xl">{p.name}</h1>
@@ -171,11 +175,8 @@ export function ProductView() {
       <Row title="Du même genre" items={s.products.filter((x) => x.category === p.category && x.vendorId !== v.id)} />
 
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t border-line bg-paper px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:hidden">
-        {/* La barre du bas du site laisse sa place ici : l'accueil reste à un geste. */}
-        <Link href="/" className="-mx-1 flex min-h-11 min-w-11 shrink-0 flex-col items-center justify-center gap-0.5 text-[11px] text-ink-soft">
-          <Home size={22} strokeWidth={1.8} aria-hidden="true" />
-          Accueil
-        </Link>
+        {/* Le haut de l'écran est loin du pouce : le retour est aussi ici. */}
+        <BackButton bar />
         {!seen && (
           <span className="shrink-0">
             {p.priceFrom && <span className="block text-xs">À partir de</span>}

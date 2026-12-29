@@ -284,20 +284,26 @@ test("UI-03 : le bouton WhatsApp ne recouvre ni la grande photo ni le pied de pa
 test("NAV-01 : la flèche ramène à la page d'avant, ou à l'accueil quand on arrive par un lien", async () => {
   const page = await visit(site.browser, null);
   const arrow = page.getByRole("button", { name: "Retour", exact: true });
+  const bottom = (b) => b.boundingBox().then((r) => r.y > 844 / 2 && r.height >= 44);
   await page.go("/");
   assert.equal(await arrow.count(), 0, "pas de flèche à l'accueil");
   await page.go("/recherche?cat=manger");
   await page.locator(`main a[href="/p/${crepe}"]`).first().click();
   await page.waitForURL(/\/p\//);
+  assert.equal(await arrow.count(), 2, "un retour en haut, un sous le pouce");
+  assert.ok(await bottom(arrow.last()), "le second est en bas de l'écran");
+  await arrow.last().click();
+  await page.waitForURL(/cat=manger/);
+  await page.go("/aide");
   await arrow.click();
   await page.waitForURL(/cat=manger/);
   await page.context().close();
   const guest = await visit(site.browser, null);
   await guest.go(`/p/${crepe}`);
-  await guest.getByRole("button", { name: "Retour", exact: true }).click();
+  await guest.getByRole("button", { name: "Retour", exact: true }).first().click();
   await guest.waitForURL((u) => u.pathname === "/");
   await guest.go(`/p/${crepe}`);
-  await guest.getByRole("link", { name: "Accueil", exact: true }).last().click();
+  await guest.getByRole("navigation", { name: "Fil d'Ariane" }).getByRole("link", { name: "Accueil" }).click();
   await guest.waitForURL((u) => u.pathname === "/");
   assert.deepEqual(guest.errors, []);
   await guest.context().close();

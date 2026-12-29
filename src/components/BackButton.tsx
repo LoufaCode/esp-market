@@ -3,28 +3,57 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { ArrowLeft } from "lucide-react";
+import { usePath } from "@/lib/path";
 
 /** Pages vues depuis l'arrivée sur le site, pour les navigateurs sans « canGoBack ». */
 const seen: string[] = [];
 
-/** Revient à la page d'avant. Arrivé par un lien WhatsApp, il n'y en a pas : on va à l'accueil, sans quitter le site. */
-export function BackButton({ path }: { path: string }) {
-  const router = useRouter();
+/** L'en-tête est sur toutes les pages : c'est lui qui retient le chemin parcouru. */
+export function useSeen(path: string) {
   useEffect(() => {
     if (!path) return; // l'en-tête d'attente ne connaît pas encore l'adresse
     if (seen.at(-2) === path) seen.pop();
     else if (seen.at(-1) !== path) seen.push(path);
   }, [path]);
-  // L'accueil n'a rien derrière lui, et la discussion a sa propre flèche.
-  if (!path || path === "/" || path.startsWith("/messages/")) return null;
+}
+
+/**
+ * Revient à la page d'avant. Arrivé par un lien WhatsApp, il n'y en a pas : on va à l'accueil, sans quitter le site.
+ * « bar » : la version de la barre du bas, sous le pouce.
+ */
+export function BackButton({ bar }: { bar?: boolean }) {
+  const router = useRouter();
   const back = () => {
     const nav = (window as { navigation?: { canGoBack?: boolean } }).navigation;
     if (nav?.canGoBack ?? seen.length > 1) router.back();
-    else router.push(path.startsWith("/vendeur/") ? "/vendeur" : "/");
+    else router.push("/");
   };
   return (
-    <button type="button" onClick={back} aria-label="Retour" title="Retour" className="-ml-2 grid size-11 shrink-0 place-items-center rounded-full hover:text-madd-dark active:scale-90">
-      <ArrowLeft size={24} aria-hidden="true" />
+    <button
+      type="button"
+      onClick={back}
+      className={
+        bar
+          ? "-mx-1 flex min-h-12 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 text-[11px] text-ink-soft active:scale-90"
+          : "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-page pl-3 pr-4 text-[15px] font-semibold text-ink hover:text-madd-dark active:scale-95"
+      }
+    >
+      <ArrowLeft size={bar ? 24 : 20} aria-hidden="true" />
+      Retour
     </button>
+  );
+}
+
+/** Pages sans retour ici : les onglets du bas, et celles qui ont déjà le leur (produit, boutique, discussion, espace vendeur). */
+const NONE = /^\/($|(recherche|commandes|suivis|messages|vendeur|admin|p|v)(\/|$))/;
+
+/** Le retour en haut des autres pages : compte, aide, avis, règles… */
+export function BackRow() {
+  const path = usePath();
+  if (NONE.test(path)) return null;
+  return (
+    <div className="wrap -mb-1 pt-3">
+      <BackButton />
+    </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useParams } from "next/navigation";
 import { isLive } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
+import { BackButton } from "./BackButton";
 import { ChatButton, ReplyTime } from "./Chat";
 import { FollowButton } from "./FollowButton";
 import { Jaay } from "./Jaay";
@@ -22,8 +23,9 @@ export function ShopView() {
   const products = s.products.filter((p) => p.vendorId === v.id).sort((a, b) => Number(isLive(b, v)) - Number(isLive(a, v)) || Number(b.id === v.star) - Number(a.id === v.star) || b.orders - a.orders);
   const covers = products.flatMap((p) => p.images[0] ?? []).slice(0, 4);
   return (
-    <div className="wrap pt-4">
-      <div className="flex h-32 gap-1 overflow-hidden rounded-[18px] sm:h-56" style={{ background: v.color }}>
+    <div className="wrap pt-3">
+      <BackButton />
+      <div className="mt-3 flex h-32 gap-1 overflow-hidden rounded-[18px] sm:h-56" style={{ background: v.color }}>
         {v.cover ? <ProductImage src={v.cover} className="h-full flex-1" eager big /> : covers.map((c) => <ProductImage key={c} src={c} className="h-full flex-1" />)}
       </div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
