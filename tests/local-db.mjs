@@ -31,7 +31,7 @@ const SUPABASE = `
 export async function createDb(root = process.cwd()) {
   const db = new PGlite();
   await db.exec(SUPABASE);
-  for (const f of ["0001_base", "0002_fonctions", "0003_logo_et_regles", "0004_rayons", "0005_apporter_avis_chiffres", "0006_abus", "0007_video", "0008_messages", "0009_securite", "0010_shop_contact", "0011_profil", "0012_une_voix_par_numero", "0013_photo_profil", "0014_comptes", "0015_produit_phare", "0016_mails", "0017_groupe_whatsapp", "0018_jaime", "0019_photos_paiement", "0020_whatsapp", "0021_whatsapp_prenom", "0022_sauvegardes", "0023_recuperation", "0024_commandes_sures"])
+  for (const f of ["0001_base", "0002_fonctions", "0003_logo_et_regles", "0004_rayons", "0005_apporter_avis_chiffres", "0006_abus", "0007_video", "0008_messages", "0009_securite", "0010_shop_contact", "0011_profil", "0012_une_voix_par_numero", "0013_photo_profil", "0014_comptes", "0015_produit_phare", "0016_mails", "0017_groupe_whatsapp", "0018_jaime", "0019_photos_paiement", "0020_whatsapp", "0021_whatsapp_prenom", "0022_sauvegardes", "0023_recuperation", "0024_commandes_sures", "0025_textes_propres"])
     await db.exec(readFileSync(join(root, "supabase", "migrations", `${f}.sql`), "utf8").replace(/create extension if not exists pg_(net|cron);/, ""));
   return db;
 }
