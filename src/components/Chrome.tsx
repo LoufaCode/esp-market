@@ -9,6 +9,7 @@ import { CATEGORIES, isOpen } from "@/lib/catalog";
 import { usePath } from "@/lib/path";
 import { useStore } from "@/lib/store";
 import { Avatar } from "./Avatar";
+import { BackButton } from "./BackButton";
 import { Logo } from "./Logo";
 import { Garland, NoelBar, useNoel } from "./Noel";
 import { SearchBar } from "./SearchBar";
@@ -69,8 +70,11 @@ function Bar({ path, q }: { path: string; q: { get(name: string): string | null 
           <Logo size={noel ? 40 : 34} noel={noel} />
         </Link>
         {/* Dans une discussion, sur téléphone, la place va aux messages. */}
-        <div className={`order-last w-full md:order-none md:block md:w-auto md:min-w-0 md:flex-1 ${path.startsWith("/messages/") ? "hidden" : ""}`}>
-          <SearchBar key={q.get("q") ?? ""} initial={onSearch ? (q.get("q") ?? "") : ""} />
+        <div className={`order-last w-full items-center gap-1 md:order-none md:flex md:w-auto md:min-w-0 md:flex-1 ${path.startsWith("/messages/") ? "hidden" : "flex"}`}>
+          <BackButton />
+          <div className="min-w-0 flex-1">
+            <SearchBar key={q.get("q") ?? ""} initial={onSearch ? (q.get("q") ?? "") : ""} />
+          </div>
         </div>
         <nav aria-label="Mon espace" className="ml-auto flex items-center gap-1.5 text-xs sm:gap-3 md:ml-0 lg:gap-4">
           {icons.map(({ href, label, icon: Icon, n }, i) => (

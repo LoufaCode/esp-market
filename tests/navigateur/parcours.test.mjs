@@ -280,3 +280,25 @@ test("UI-03 : le bouton WhatsApp ne recouvre ni la grande photo ni le pied de pa
   await button.waitFor({ state: "hidden" });
   await page.context().close();
 });
+
+test("NAV-01 : la flèche ramène à la page d'avant, ou à l'accueil quand on arrive par un lien", async () => {
+  const page = await visit(site.browser, null);
+  const arrow = page.getByRole("button", { name: "Retour", exact: true });
+  await page.go("/");
+  assert.equal(await arrow.count(), 0, "pas de flèche à l'accueil");
+  await page.go("/recherche?cat=manger");
+  await page.locator(`main a[href="/p/${crepe}"]`).first().click();
+  await page.waitForURL(/\/p\//);
+  await arrow.click();
+  await page.waitForURL(/cat=manger/);
+  await page.context().close();
+  const guest = await visit(site.browser, null);
+  await guest.go(`/p/${crepe}`);
+  await guest.getByRole("button", { name: "Retour", exact: true }).click();
+  await guest.waitForURL((u) => u.pathname === "/");
+  await guest.go(`/p/${crepe}`);
+  await guest.getByRole("link", { name: "Accueil", exact: true }).last().click();
+  await guest.waitForURL((u) => u.pathname === "/");
+  assert.deepEqual(guest.errors, []);
+  await guest.context().close();
+});
