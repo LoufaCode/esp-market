@@ -3,16 +3,15 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { ArrowLeft } from "lucide-react";
-import { usePath } from "@/lib/path";
 
 /** Pages vues depuis l'arrivée sur le site, pour les navigateurs sans « canGoBack ». */
 const seen: string[] = [];
 
 /** Revient à la page d'avant. Arrivé par un lien WhatsApp, il n'y en a pas : on va à l'accueil, sans quitter le site. */
-export function BackButton() {
+export function BackButton({ path }: { path: string }) {
   const router = useRouter();
-  const path = usePath();
   useEffect(() => {
+    if (!path) return; // l'en-tête d'attente ne connaît pas encore l'adresse
     if (seen.at(-2) === path) seen.pop();
     else if (seen.at(-1) !== path) seen.push(path);
   }, [path]);

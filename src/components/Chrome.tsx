@@ -71,7 +71,7 @@ function Bar({ path, q }: { path: string; q: { get(name: string): string | null 
         </Link>
         {/* Dans une discussion, sur téléphone, la place va aux messages. */}
         <div className={`order-last w-full items-center gap-1 md:order-none md:flex md:w-auto md:min-w-0 md:flex-1 ${path.startsWith("/messages/") ? "hidden" : "flex"}`}>
-          <BackButton />
+          <BackButton path={path} />
           <div className="min-w-0 flex-1">
             <SearchBar key={q.get("q") ?? ""} initial={onSearch ? (q.get("q") ?? "") : ""} />
           </div>
