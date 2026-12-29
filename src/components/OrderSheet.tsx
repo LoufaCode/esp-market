@@ -232,10 +232,11 @@ function Sheet({ start, vendor: v, products, user }: { start: Ordering; vendor: 
           {busy ? "Envoi…" : missing ? "Choisis d'abord une option" : user ? "Envoyer la commande" : "Se connecter et commander"}
         </button>
         <p className="mt-2.5 text-center text-xs text-ink-soft">
-          Ne paie qu&apos;avec le produit en main.{" "}
+          Ne paie qu&apos;avec le produit en main. En envoyant, tu acceptes les{" "}
           <Link href="/conditions" target="_blank" className="underline">
-            Conditions
+            conditions d&apos;utilisation
           </Link>
+          .
         </p>
       </div>
     </form>

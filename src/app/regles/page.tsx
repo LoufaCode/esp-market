@@ -8,6 +8,7 @@ const YES = [
   "Montrer le vrai produit, au vrai prix, tous frais compris.",
   "Fermer ta boutique ou arrêter un produit quand tu n'en as plus.",
   "Répondre aux commandes, et prévenir si tu ne peux pas les honorer.",
+  "Reprendre et rembourser un produit abîmé, dangereux ou différent de ton annonce.",
   "Respecter les clients, et n'utiliser leur numéro que pour leur commande.",
   "Respecter la loi, les impôts et le règlement de ton école pour ce que tu vends.",
 ];
@@ -75,6 +76,11 @@ export default function Rules() {
     >
       <h2>Photos et logo</h2>
       <p>Utilise tes propres images. N&apos;emploie pas le logo d&apos;une marque ou de l&apos;école sans leur accord, et ne montre pas une personne qui ne l&apos;a pas accepté.</p>
+      <p>On peut montrer tes produits et le nom de ta boutique dans nos affiches et nos vidéos, gratuitement. Si tu ne veux pas, dis-le-nous.</p>
+      <h2>Prix et promotions</h2>
+      <p>L&apos;ancien prix d&apos;une promotion doit être un vrai prix, que tu as vraiment demandé avant. Pas de frais surprise au moment de la remise.</p>
+      <h2>Quand un client rend un produit</h2>
+      <p>Il a sept jours ouvrables pour changer d&apos;avis, sauf pour ce qui se mange, s&apos;abîme vite ou est fait pour lui. Tu le rembourses au plus tard quinze jours après son message. S&apos;il y a un désaccord, garde vos messages : ils aident à comprendre.</p>
       <h2>Si une règle n&apos;est pas respectée</h2>
       <p>On peut masquer un produit ou suspendre une boutique, et tu vois la raison. Pour une arnaque ou un produit dangereux, c&apos;est immédiat. Si tu n&apos;es pas d&apos;accord, <Contact />.</p>
       <p>Le reste est dans les <Link href="/conditions">conditions d&apos;utilisation</Link>.</p>
