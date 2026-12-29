@@ -23,11 +23,11 @@ const uri = (type: string, b: Buffer) => `data:${type};base64,${b.toString("base
 /** Change quand le contenu change : WhatsApp va alors chercher la nouvelle image. */
 const version = (...parts: unknown[]) => createHash("sha1").update(JSON.stringify(parts)).digest("hex").slice(0, 10);
 export const productOg = (p: Product, v?: Vendor) => ({ url: `/apercu/p/${p.id}?v=${version(p.name, p.price, p.oldPrice, p.unit, p.images[0], v?.shopName)}`, ...OG, alt: p.name });
-export const shopOg = (v: Vendor, photos: string[]) => ({ url: `/apercu/v/${v.slug}?v=${version(v.shopName, v.bio, v.logo, v.cover, photos)}`, ...OG, alt: v.shopName });
+export const shopOg = (v: Vendor, photos: string[]) => ({ url: `/apercu/v/${v.slug}?v=${version(v.shopName, v.bio, v.logo, v.cover && [v.cover, "entière"], photos)}`, ...OG, alt: v.shopName });
 export const shopPhotos = (products: Product[], id: string) => products.filter((p) => p.vendorId === id && p.images[0]).slice(0, 3).map((p) => p.images[0]);
 
 /** Lit une photo du stockage (ou du site) et la recadre. Une autre adresse est refusée en ligne. */
-async function photo(path: string | null | undefined, origin: string, w: number, h: number) {
+async function photo(path: string | null | undefined, origin: string, w: number, h: number, whole = false) {
   if (!path) return null;
   try {
     const url = new URL(imageUrl(path), origin);
@@ -36,7 +36,15 @@ async function photo(path: string | null | undefined, origin: string, w: number,
     if (!ours && process.env.NODE_ENV !== "development") return null;
     const r = await fetch(url, { signal: AbortSignal.timeout(6000) });
     if (!r.ok) return null;
-    return uri("image/jpeg", await sharp(Buffer.from(await r.arrayBuffer())).resize(w, h, { fit: "cover" }).flatten({ background: "#fff" }).jpeg({ quality: 85 }).toBuffer());
+    const file = Buffer.from(await r.arrayBuffer());
+    if (whole) {
+      // Bannière d'une boutique : l'image entière, posée sur elle-même en flou.
+      const m = (await sharp(file).metadata()).autoOrient;
+      const tall = m.width < m.height * 0.9;
+      const top = await sharp(file).rotate().resize(tall ? Math.round((h * 9) / 8) : w, h, { fit: tall ? "cover" : "contain", background: "#0000" }).png().toBuffer();
+      return uri("image/jpeg", await sharp(file).rotate().resize(w, h, { fit: "cover" }).flatten({ background: "#fff" }).blur(30).composite([{ input: top }]).jpeg({ quality: 85 }).toBuffer());
+    }
+    return uri("image/jpeg", await sharp(file).resize(w, h, { fit: "cover" }).flatten({ background: "#fff" }).jpeg({ quality: 85 }).toBuffer());
   } catch {
     return null;
   }
@@ -127,7 +135,7 @@ export async function productImage(p: Product, v: Vendor | undefined, origin: st
 export async function shopImage(v: Vendor, photos: string[], origin: string) {
   const wanted = v.cover ? [v.cover] : photos;
   const w = wanted.length === 1 ? 1200 : Math.floor((1200 - 8 * (wanted.length - 1)) / Math.max(1, wanted.length));
-  const [logo, ...all] = await Promise.all([photo(v.logo, origin, 260, 260), ...wanted.map((x) => photo(x, origin, w, 340))]);
+  const [logo, ...all] = await Promise.all([photo(v.logo, origin, 260, 260), ...wanted.map((x) => photo(x, origin, w, 340, !!v.cover))]);
   const pics = all.filter((x) => x !== null);
   const jaay = pics.length ? null : uri("image/png", await asset("coucou.png"));
   return jpeg(

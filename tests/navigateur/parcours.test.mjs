@@ -1,7 +1,7 @@
 // Les parcours qui comptent, du premier clic à la remise : npm run test:navigateur
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { ADMIN, AISSATOU, BABA, COUMBA, calls, rpc, start, uuid, visit } from "./outils.mjs";
+import { ADMIN, AISSATOU, BABA, COUMBA, URL_SITE, calls, rpc, start, uuid, visit } from "./outils.mjs";
 
 let site, crepe, sizes;
 before(async () => {
@@ -307,4 +307,27 @@ test("NAV-01 : la flèche ramène à la page d'avant, ou à l'accueil quand on a
   await guest.waitForURL((u) => u.pathname === "/");
   assert.deepEqual(guest.errors, []);
   await guest.context().close();
+});
+
+test("BAN-01 : le vendeur cadre sa bannière, elle s'affiche entière et le lien a son aperçu", async () => {
+  const { default: sharp } = await import("sharp");
+  const buffer = await sharp({ create: { width: 500, height: 900, channels: 3, background: "#0f7a45" } }).jpeg().toBuffer();
+  const page = await visit(site.browser, AISSATOU);
+  await page.go("/vendeur/boutique");
+  await page.getByLabel("Choisir la photo de couverture").setInputFiles({ name: "haute.jpg", mimeType: "image/jpeg", buffer });
+  const sheet = page.getByRole("dialog", { name: "Place ta bannière" });
+  await sheet.getByRole("button", { name: "Image entière" }).click();
+  await sheet.getByRole("button", { name: "Utiliser cette bannière" }).click();
+  await sheet.waitFor({ state: "detached" });
+  await page.getByText("Image enregistrée").first().waitFor();
+  const { cover, slug } = (await rpc(AISSATOU, "my_state")).shop;
+  assert.ok(cover, "la bannière est enregistrée");
+  await page.go(`/v/${slug}`);
+  const size = await page.locator(".cover-photo").evaluate((el) => el.decode().then(() => el.naturalWidth / el.naturalHeight));
+  assert.ok(Math.abs(size - 2.5) < 0.01, "la bannière envoyée a la forme du cadre");
+  const seen = await fetch(`${URL_SITE}/apercu/v/${slug}`);
+  assert.equal(seen.status, 200);
+  assert.match(seen.headers.get("content-type"), /jpeg/);
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
 });

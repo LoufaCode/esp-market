@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { ImagePlus } from "lucide-react";
-import { UserError, imageUrl, removePhotos, uploadPhoto } from "@/lib/backend";
+import { UserError, removePhotos, uploadPhoto } from "@/lib/backend";
 import { CLASSES, classesOf, DEPARTMENTS, formatPhone, inkOn, joinPromo, SHOP_COLORS, splitPromo, STAFF } from "@/lib/catalog";
 import { shrink, square } from "@/lib/image";
 import { act, toast, useStore } from "@/lib/store";
 import type { Delivery, MyShop, Pay } from "@/lib/types";
+import { Cover, CoverEditor } from "./Cover";
 import { DeliveryFields } from "./DeliveryFields";
 import { PayPicker } from "./Pay";
 import { lostDraft, PhotoInput } from "./PhotoInput";
@@ -78,13 +79,21 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
     if (gone) void removePhotos([gone]);
     setSending(null);
   };
+  const keep = async (kind: "logo" | "cover", blob: Blob) => {
+    up({ [kind]: URL.createObjectURL(blob) });
+    if (initial) await send(kind, blob);
+    else setFiles((x) => ({ ...x, [kind]: blob }));
+  };
+  // La couverture passe d'abord par le cadrage : la plupart des gens envoient un logo ou une photo en hauteur.
+  const [framing, setFraming] = useState<{ url: string; width: number; height: number } | null>(null);
   const pick = (kind: "logo" | "cover") => async ([file]: File[]) => {
     if (sending) return;
     try {
-      const blob = kind === "logo" ? await square(file) : await shrink(file, 1400);
-      up({ [kind]: URL.createObjectURL(blob) });
-      if (initial) await send(kind, blob);
-      else setFiles((x) => ({ ...x, [kind]: blob }));
+      if (kind === "logo") return await keep(kind, await square(file));
+      const url = URL.createObjectURL(await shrink(file, 1800));
+      const el = new Image();
+      await new Promise((ok, no) => ((el.onload = ok), (el.onerror = no), (el.src = url)));
+      setFraming({ url, width: el.naturalWidth, height: el.naturalHeight });
     } catch (x) {
       toast(x instanceof UserError ? x.message : "Cette image n'a pas pu être lue. Essaie avec une autre.", true);
     }
@@ -131,10 +140,9 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
       {initial && (
         <>
       <div>
-        <label className="relative block h-32 cursor-pointer overflow-hidden rounded-[14px] focus-within:outline-2 focus-within:outline-offset-2 sm:h-40" style={{ background: d.color }}>
+        <label className="relative block aspect-[5/2] cursor-pointer overflow-hidden rounded-[14px] focus-within:outline-2 focus-within:outline-offset-2" style={{ background: d.color }}>
           {d.cover && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={imageUrl(d.cover)} alt="" className="h-full w-full object-cover" />
+            <Cover src={d.cover} eager />
           )}
           <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-lg bg-paper px-3 py-1.5 text-sm font-semibold">
             <ImagePlus size={16} /> {sending === "cover" ? "Envoi…" : d.cover ? "Changer la couverture" : "Photo de couverture"}
@@ -167,6 +175,7 @@ export function ShopForm({ initial, submit, onSubmit }: { initial?: MyShop; subm
             </button>
           )}
         </p>
+        {framing && <CoverEditor photo={framing} close={() => setFraming(null)} onDone={(b) => keep("cover", b)} />}
       </div>
         </>
       )}

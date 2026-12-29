@@ -97,3 +97,45 @@ export const face = (file: File, side = 256) => draw(file, (w, h) => ({ w: side,
 
 /** Logo carré de 320 px : rien n'est coupé, le vide est rempli en blanc. */
 export const square = (file: File, side = 320) => draw(file, (w, h) => ({ w: side, h: side, k: side / Math.max(w, h) }), "#ffffff");
+
+/** Forme de la bannière sur téléphone. Sur ordinateur, elle est entière et les côtés sont floutés. */
+export const COVER_RATIO = 5 / 2;
+/** En dessous de cette forme, l'image est « en hauteur » : elle prend au moins cette part de la largeur. */
+export const TALL = 0.9;
+export const TALL_WIDTH = 0.45;
+
+/** Dessine la bannière cadrée par le vendeur. Le vide est rempli par la même image, floutée. */
+export async function cover(url: string, at: { left: number; top: number; w: number; h: number }, width = 1400): Promise<Blob> {
+  const img = await new Promise<HTMLImageElement>((ok, no) => {
+    const el = new Image();
+    el.onload = () => ok(el);
+    el.onerror = () => no(new Error("banniere"));
+    el.src = url;
+  });
+  const height = Math.round(width / COVER_RATIO);
+  const make = (w: number, h: number) => Object.assign(document.createElement("canvas"), { width: w, height: h });
+  const c = make(width, height);
+  const g = c.getContext("2d")!;
+  g.imageSmoothingQuality = "high";
+  g.fillStyle = "#ffffff";
+  g.fillRect(0, 0, width, height);
+  if (at.left > 0.001 || at.top > 0.001 || at.left + at.w < 0.999 || at.top + at.h < 0.999) {
+    // Safari ne sait pas flouter un canvas : réduire très fort puis agrandir donne le même effet.
+    const k = Math.max(20 / img.naturalWidth, 8 / img.naturalHeight);
+    const tiny = make(20, 8);
+    const t = tiny.getContext("2d")!;
+    t.imageSmoothingQuality = "high";
+    t.drawImage(img, (20 - img.naturalWidth * k) / 2, (8 - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
+    const mid = make(160, 64);
+    const m = mid.getContext("2d")!;
+    m.imageSmoothingQuality = "high";
+    m.drawImage(tiny, 0, 0, 160, 64);
+    g.drawImage(mid, 0, 0, width, height);
+  }
+  g.drawImage(img, at.left * width, at.top * height, at.w * width, at.h * height);
+  const as = (type: string) => new Promise<Blob | null>((ok) => c.toBlob(ok, type, 0.82));
+  const webp = await as("image/webp");
+  const out = webp?.type === "image/webp" ? webp : await as("image/jpeg");
+  if (!out) throw new Error("banniere");
+  return out;
+}

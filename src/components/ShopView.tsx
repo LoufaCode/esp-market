@@ -5,6 +5,7 @@ import { isLive } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { BackButton } from "./BackButton";
 import { ChatButton, ReplyTime } from "./Chat";
+import { Cover } from "./Cover";
 import { FollowButton } from "./FollowButton";
 import { Jaay } from "./Jaay";
 import { ProductGrid, ProductImage, Rating, ShopLogo } from "./ProductCard";
@@ -25,8 +26,8 @@ export function ShopView() {
   return (
     <div className="wrap pt-3">
       <BackButton />
-      <div className="mt-3 flex h-32 gap-1 overflow-hidden rounded-[18px] sm:h-56" style={{ background: v.color }}>
-        {v.cover ? <ProductImage src={v.cover} className="h-full flex-1" eager big /> : covers.map((c) => <ProductImage key={c} src={c} className="h-full flex-1" />)}
+      <div className="mt-3 flex aspect-[5/2] gap-1 overflow-hidden rounded-[18px] sm:aspect-auto sm:h-72" style={{ background: v.color }}>
+        {v.cover ? <Cover src={v.cover} eager /> : covers.map((c) => <ProductImage key={c} src={c} className="h-full flex-1" />)}
       </div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
         <div className="flex flex-1 items-end gap-4">
