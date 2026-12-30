@@ -94,7 +94,7 @@ export function Rayons({ noel, value, onPick }: { noel: boolean; value: Category
   return (
     <section ref={box} className={noel ? "" : "mt-8"}>
       <h2 className="sr-only">Catégories</h2>
-      <Carousel className="-mx-4 flex gap-3 px-4 pb-4 sm:-mx-2 sm:gap-5 sm:px-2 2xl:gap-9">
+      <Carousel className="-mx-4 flex gap-3 px-4 pb-4 sm:-mx-2 sm:gap-5 sm:px-2 xl:gap-3 2xl:gap-5">
         {CATEGORIES.map((c, i) => (
           <Link
             key={c.id}
@@ -106,7 +106,7 @@ export function Rayons({ noel, value, onPick }: { noel: boolean; value: Category
               e.preventDefault();
               onPick(value === c.id ? null : c.id);
             }}
-            className={`group w-[6.2rem] shrink-0 snap-start text-center text-[15px] font-medium sm:w-[10.5rem] sm:text-lg xl:w-auto xl:min-w-0 xl:flex-1 xl:text-xl ${noel ? "ornament" : ""}`}
+            className={`group w-[6.2rem] shrink-0 snap-start text-center text-[15px] font-medium sm:w-[10.5rem] sm:text-lg xl:w-auto xl:min-w-0 xl:flex-1 xl:text-base 2xl:text-xl ${noel ? "ornament" : ""}`}
             style={{ "--cord": `${[28, 48, 36, 56, 32][i % 5]}px`, "--k": 0.7 + ((i * 7) % 5) * 0.15 } as React.CSSProperties}
           >
             <span className={`${noel ? "ball" : "block"} ${value === c.id ? "rayon-on" : ""}`}>
