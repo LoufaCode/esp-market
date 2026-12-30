@@ -43,7 +43,7 @@ export default function Home() {
   const hurry = take(soon, 10, 4);
   // Pas du plus gros pourcentage au plus petit : un ancien prix inventé suffirait à passer devant.
   const promos = take(mix(live.filter((p) => discount(p) > 0), s.vendors, s.at), 10, 4);
-  const gifts = noel ? take(mix(live.filter((p) => ["mode", "chaussures", "beaute", "maison", "tech"].includes(p.category)), s.vendors, s.at), 4, 4) : [];
+  const gifts = noel ? take(mix(live.filter((p) => ["mode", "accessoires", "chaussures", "beaute", "parfums", "jeux", "maison", "tech"].includes(p.category)), s.vendors, s.at), 4, 4) : [];
 
   // Chaque rayon a sa boîte. Dedans, les boutiques passent à tour de rôle : dix produits du même vendeur restent dans la leur.
   const inCat = (id: CategoryId) => mix(live.filter((p) => p.category === id && !shown.has(p.id)), s.vendors, s.at);
