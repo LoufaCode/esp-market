@@ -80,7 +80,10 @@ export default function Rules() {
       <h2>Prix et promotions</h2>
       <p>L&apos;ancien prix d&apos;une promotion doit être un vrai prix, que tu as vraiment demandé avant. Pas de frais surprise au moment de la remise.</p>
       <h2>Quand un client rend un produit</h2>
-      <p>Il a sept jours ouvrables pour changer d&apos;avis, sauf pour ce qui se mange, s&apos;abîme vite ou est fait pour lui. Tu le rembourses au plus tard quinze jours après son message. S&apos;il y a un désaccord, garde vos messages : ils aident à comprendre.</p>
+      <p>Il a sept jours ouvrables pour changer d&apos;avis, et il rend le produit en bon état. Tu le rembourses au plus tard quinze jours après son message.</p>
+      <p>Tu peux refuser le retour de ce qui se mange ou s&apos;abîme vite, de ce que tu as fabriqué spécialement pour lui, d&apos;un parfum, d&apos;une crème, d&apos;un maquillage, d&apos;un soin ou d&apos;un sous-vêtement déjà ouvert ou essayé, et d&apos;un produit que le client a abîmé ou bien entamé. Pour les parfums et les crèmes, dis-lui avant de vendre : « Une fois ouvert, je ne reprends pas. »</p>
+      <p>Mais si le produit était abîmé, dangereux, faux ou différent de ton annonce, tu l&apos;échanges ou tu le rembourses, même ouvert.</p>
+      <p>Pour te protéger : montre le produit au client avant qu&apos;il paie, prends une photo à ce moment-là, et garde vos messages. En cas de désaccord, envoie-nous tout ça.</p>
       <h2>Si une règle n&apos;est pas respectée</h2>
       <p>On peut masquer un produit ou suspendre une boutique, et tu vois la raison. Pour une arnaque ou un produit dangereux, c&apos;est immédiat. Si tu n&apos;es pas d&apos;accord, <Contact />.</p>
       <p>Le reste est dans les <Link href="/conditions">conditions d&apos;utilisation</Link>.</p>

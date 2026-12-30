@@ -228,6 +228,7 @@ function Sheet({ start, vendor: v, products, user }: { start: Ordering; vendor: 
         </div>
         {quote && <p className="mb-3 rounded-[10px] bg-page p-2.5 text-sm">{v.firstName} te propose ensuite le prix final. Rien n&apos;est engagé tant que tu n&apos;as pas dit oui.</p>}
         <PayList pay={v.pay} size={24} className="mb-3" />
+        {chosen.some((x) => x.p.category === "parfums" || x.p.category === "beaute") && <p className="mb-2 text-center text-sm font-medium">Parfum, crème, maquillage : une fois ouvert, ça ne se rend plus.</p>}
         <button className="btn btn-madd w-full py-3.5" disabled={!chosen.length || !!missing || short > 0 || busy}>
           {busy ? "Envoi…" : missing ? "Choisis d'abord une option" : user ? "Envoyer la commande" : "Se connecter et commander"}
         </button>

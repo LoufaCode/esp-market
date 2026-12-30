@@ -14,7 +14,7 @@ const STEPS = [
 const FAQ = [
   { q: "Je peux annuler ?", a: <>Oui, dans <Link href="/commandes">Mes commandes</Link>, tant que la commande n&apos;est pas prête. Après, écris au vendeur.</> },
   { q: "Combien coûte la livraison ?", a: <>Chaque boutique décide. Les frais s&apos;affichent avant que tu envoies la commande. Fais-toi livrer dans une salle ou devant un bâtiment, pas dans ta chambre.</> },
-  { q: "Je peux rendre un produit ?", a: <>Souvent oui, sauf ce qui se mange ou ce qui est fait pour toi. Le détail est dans les <Link href="/conditions">conditions d&apos;utilisation</Link>.</> },
+  { q: "Je peux rendre un produit ?", a: <>Souvent oui, dans les sept jours ouvrables. Mais pas ce qui se mange, ce qui est fait pour toi, ni un parfum ou une crème déjà ouverts. Le détail est dans les <Link href="/conditions">conditions d&apos;utilisation</Link>.</> },
   { q: "Qui voit mon numéro ?", a: <>Le vendeur chez qui tu commandes, et l&apos;équipe du site. Si tu vends, une personne connectée peut l&apos;obtenir pour te contacter. Tout est expliqué dans <Link href="/confidentialite">Tes données</Link>.</> },
   { q: "Et si je veux vendre ?", a: <><Link href="/vendeur">Ouvre ta boutique</Link>, ajoute tes produits, et on la vérifie avant de la montrer à toute l&apos;ESP. C&apos;est gratuit. Lis d&apos;abord les <Link href="/regles">règles des vendeurs</Link>.</> },
   { q: "J'ai une idée pour le site", a: <>On veut l&apos;entendre : <Contact />.</> },
