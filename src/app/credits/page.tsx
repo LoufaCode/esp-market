@@ -2,7 +2,7 @@ import { Doc } from "@/components/Doc";
 import { PHOTOS } from "@/lib/photos";
 
 /** Photos retravaillées pour les rayons, les affiches et les maquettes (Pexels). */
-const REWORKED = [29684985, 34481088, 6461392, 8079829, 16266295, 8263851, 210927, 12039670, 8099471, 16407082, 12024975, 6787035, 7319168, 6612385, 36905236];
+const REWORKED = [29684985, 34481088, 6461392, 8079829, 16266295, 8263851, 210927, 12039670, 8099471, 16407082, 12024975, 6787035, 7319168, 6612385, 36905236, 22432991, 7810603, 26891736];
 
 export const metadata = { title: "Crédits photos | ESP Market" };
 

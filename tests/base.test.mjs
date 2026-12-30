@@ -264,7 +264,7 @@ test("compte bloqué, puis suppression de compte sans laisser de numéro", async
 });
 
 test("les nouveaux rayons sont acceptés, un rayon inconnu est refusé", async () => {
-  for (const category of ["chaussures", "beaute", "maison"]) await rpc(AWA, "save_product", { p: product(AWA, { name: `Essai ${category}`, category }) });
+  for (const category of ["accessoires", "chaussures", "beaute", "parfums", "jeux", "maison"]) await rpc(AWA, "save_product", { p: product(AWA, { name: `Essai ${category}`, category }) });
   await assert.rejects(rpc(AWA, "save_product", { p: product(AWA, { category: "armes" }) }));
 });
 
