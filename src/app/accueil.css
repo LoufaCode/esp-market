@@ -759,6 +759,7 @@
   transform-origin: 0 100%;
 }
 .arm {
+  --u: min(1cqw, 2.69cqh);
   position: absolute;
   top: var(--y);
   z-index: 3;
@@ -768,48 +769,79 @@
 }
 /* Le bout du bras reste toujours hors de l'écran, même quand il bouge. */
 .arm-l {
-  left: -2.5cqw;
+  left: calc(var(--out, 0px) - 2.6cqw);
 }
 .arm-r {
-  right: -2.5cqw;
+  right: calc(var(--out, 0px) - 2.6cqw);
 }
 .arm img {
   width: 100%;
   height: auto;
 }
+/* Sur ordinateur, chaque bras a sa place : un en haut, un qui va loin au milieu, un en bas.
+   --u suit aussi la hauteur, pour que les produits ne se touchent pas sur un écran très large. */
 .arm-crepe {
-  --y: 30cqh;
-  --w: 28cqw;
-  --deep: 34px;
+  --y: 8cqh;
+  --w: calc(24 * var(--u));
+  --out: calc(-7.6 * var(--u));
+  --deep: 26px;
+  z-index: 3;
 }
 .arm-parfum {
-  --y: 44cqh;
-  --w: 34cqw;
+  --y: 32cqh;
+  --w: calc(28 * var(--u));
+  --out: calc(0 * var(--u));
   --deep: 18px;
   z-index: 1;
 }
 .arm-gaufre {
-  --y: 74cqh;
-  --w: 30cqw;
-  --deep: 46px;
+  --y: 75cqh;
+  --w: calc(24.5 * var(--u));
+  --out: calc(-3.1 * var(--u));
+  --deep: 34px;
   z-index: 4;
 }
 .arm-basket {
-  --y: 33cqh;
-  --w: 31cqw;
-  --deep: 30px;
+  --y: 5cqh;
+  --w: calc(23 * var(--u));
+  --out: calc(-6.1 * var(--u));
+  --deep: 26px;
+  z-index: 3;
 }
 .arm-sac {
-  --y: 38cqh;
-  --w: 37cqw;
+  --y: 41cqh;
+  --w: calc(26.5 * var(--u));
+  --out: calc(0 * var(--u));
   --deep: 18px;
   z-index: 1;
 }
 .arm-montre {
-  --y: 75cqh;
-  --w: 27cqw;
-  --deep: 46px;
+  --y: 72cqh;
+  --w: calc(19 * var(--u));
+  --out: calc(-9.9 * var(--u));
+  --deep: 34px;
   z-index: 4;
+}
+/* Écran moins large (tablette) : le titre prend toute la largeur, les bras passent dessous. */
+@container (max-aspect-ratio: 13/5) {
+  .arm-crepe {
+    --y: 26cqh;
+  }
+  .arm-parfum {
+    --y: 45cqh;
+  }
+  .arm-gaufre {
+    --y: 77cqh;
+  }
+  .arm-basket {
+    --y: 24cqh;
+  }
+  .arm-sac {
+    --y: 48cqh;
+  }
+  .arm-montre {
+    --y: 76cqh;
+  }
 }
 .scene-go {
   position: absolute;
@@ -887,6 +919,9 @@
     left: auto;
     border-radius: 1.1rem 1.1rem 0.2rem 1.1rem;
     transform-origin: 100% 100%;
+  }
+  .arm {
+    --out: 0px;
   }
   .arm-crepe {
     --y: 31cqh;
