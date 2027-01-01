@@ -6,6 +6,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react
 import { useStore } from "@/lib/store";
 import { isNewYear } from "@/lib/saison";
 import type { CategoryId, Product } from "@/lib/types";
+import { Fireworks } from "./Fireworks";
 import { WhatsAppIcon } from "./icons";
 
 /** Le bouton parle de ce qui compte à cette heure-ci. */
@@ -47,10 +48,12 @@ export function HomeHero({ live }: { live: Product[] }) {
     };
   }, []);
   const poses = loaded || at > 0;
+  const wishes = isNewYear(s.at);
   const slides = [
-    { id: "photo", label: "ESP Market", el: <Scene live={live} /> },
-    { id: "groupe", label: "Le groupe WhatsApp", el: <Group pose={poses} /> },
-    ...(s.shop ? [] : [{ id: "vendre", label: "Vendre", el: <Sell pose={poses} /> }]),
+    ...(wishes ? [{ id: "voeux", label: "Bonne année 2027", dark: true, el: <Wishes live={live} /> }] : []),
+    { id: "photo", label: "ESP Market", dark: true, el: <Scene live={live} first={!wishes} /> },
+    { id: "groupe", label: "Le groupe WhatsApp", dark: false, el: <Group pose={poses} /> },
+    ...(s.shop ? [] : [{ id: "vendre", label: "Vendre", dark: false, el: <Sell pose={poses} /> }]),
   ];
   const count = slides.length;
   const go = (i: number) => rail.current?.scrollTo({ left: ((i + count) % count) * rail.current.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -79,7 +82,7 @@ export function HomeHero({ live }: { live: Product[] }) {
           </div>
         ))}
       </div>
-      <div className="hero-nav" data-dark={at > 0 || undefined}>
+      <div className="hero-nav" data-dark={slides[at]?.dark ? undefined : true}>
         <button aria-label="Diapo précédente" onClick={() => pick(at - 1)} className="arrow">
           <ChevronLeft size={22} />
         </button>
@@ -150,6 +153,51 @@ function Sell({ pose }: { pose: boolean }) {
   );
 }
 
+/** Le bouton des grandes scènes : il mène au rayon du moment. */
+function Go({ live }: { live: Product[] }) {
+  const s = useStore();
+  const now = moment(new Date(s.at).getUTCHours());
+  // Rien à vendre dans le rayon du moment : on ne promet pas, on montre ce qu'il y a.
+  const food = live.some((p) => p.category === now.cat);
+  const empty = s.ready && !live.length;
+  return (
+    <div className="scene-go">
+      <Link href={empty ? "/vendeur" : food ? `/recherche?cat=${now.cat}` : "/recherche"} className="btn btn-madd btn-big group">
+        {empty ? "Ouvrir ma boutique" : food ? now.button : "Voir les produits"}
+        <ArrowRight size={20} className="transition-transform duration-300 group-hover:translate-x-1.5" aria-hidden="true" />
+      </Link>
+    </div>
+  );
+}
+
+/** Les vœux, jusqu'au 10 janvier : tout le campus fête 2027 avec Jaay, sous les feux d'artifice. */
+function Wishes({ live }: { live: Product[] }) {
+  return (
+    <div className="hero wishes">
+      <Fireworks />
+      <h2 className="display wishes-title">
+        <span className="wishes-say">Bonne </span>
+        <span className="wishes-say">année</span>
+        <span className="sr-only"> 2027</span>
+        <span className="wishes-year" aria-hidden="true">
+          {["2", "0", "2", "7"].map((n, i) => (
+            <span key={i} style={{ "--i": i } as React.CSSProperties}>
+              {n}
+            </span>
+          ))}
+        </span>
+      </h2>
+      <div className="wishes-crowd">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/accueil/fete.webp" srcSet="/accueil/fete-s.webp 760w, /accueil/fete.webp 1500w" sizes="(max-width: 767px) 150vw, 75vw" alt="Jaay, bras en l'air, fête la nouvelle année avec les étudiants" width={1500} height={844} fetchPriority="high" draggable={false} />
+        <i style={{ left: "21.9%", top: "47.7%" }} />
+        <i style={{ left: "90.2%", top: "40.5%" }} />
+      </div>
+      <Go live={live} />
+    </div>
+  );
+}
+
 /** Un bras, un produit, un rayon. Les largeurs et les hauteurs viennent des images découpées. */
 const ARMS: { id: string; side: "l" | "r"; cat: CategoryId; w: number; h: number }[] = [
   { id: "crepe", side: "l", cat: "manger", w: 701, h: 397 },
@@ -161,14 +209,9 @@ const ARMS: { id: string; side: "l" | "r"; cat: CategoryId; w: number; h: number
 ];
 
 /** La grande scène : tout le campus tend ses produits à Jaay. Le toucher relance la bousculade. */
-function Scene({ live }: { live: Product[] }) {
-  const s = useStore();
+function Scene({ live, first }: { live: Product[]; first: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const [say, setSay] = useState(0);
-  const now = moment(new Date(s.at).getUTCHours());
-  // Rien à vendre dans le rayon du moment : on ne promet pas, on montre ce qu'il y a.
-  const food = live.some((p) => p.category === now.cat);
-  const empty = s.ready && !live.length;
 
   // Sur ordinateur, la scène suit un peu la souris : les bras de devant bougent plus que Jaay.
   useEffect(() => {
@@ -193,7 +236,6 @@ function Scene({ live }: { live: Product[] }) {
   return (
     <div ref={box} className="hero scene">
       <div className="scene-title">
-        {isNewYear(s.at) && <p className="scene-wish display">Bonne année, l&apos;ESP</p>}
         <h1 className="display">
           {["Tout est là,", "à l'ESP."].map((line, i) => (
             <span key={line} className="hero-line" style={{ "--i": i } as React.CSSProperties}>
@@ -206,7 +248,7 @@ function Scene({ live }: { live: Product[] }) {
       <button className="scene-jaay" onClick={() => setSay((n) => n + 1)}>
         <span className="sr-only">Faire parler Jaay : </span>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/accueil/jaay.webp" srcSet="/accueil/jaay-s.webp 480w, /accueil/jaay.webp 900w" sizes="(max-width: 767px) 62vw, 34vw" alt="Jaay, la mascotte d'ESP Market, te montre du doigt" width={900} height={1244} fetchPriority="high" draggable={false} />
+        <img src="/accueil/jaay.webp" srcSet="/accueil/jaay-s.webp 480w, /accueil/jaay.webp 900w" sizes="(max-width: 767px) 62vw, 34vw" alt="Jaay, la mascotte d'ESP Market, te montre du doigt" width={900} height={1244} fetchPriority={first ? "high" : "low"} draggable={false} />
       </button>
       {say > 0 && (
         <span key={say} className="scene-say display" aria-live="polite">
@@ -223,12 +265,7 @@ function Scene({ live }: { live: Product[] }) {
         ))}
       </div>
 
-      <div className="scene-go">
-        <Link href={empty ? "/vendeur" : food ? `/recherche?cat=${now.cat}` : "/recherche"} className="btn btn-madd btn-big group">
-          {empty ? "Ouvrir ma boutique" : food ? now.button : "Voir les produits"}
-          <ArrowRight size={20} className="transition-transform duration-300 group-hover:translate-x-1.5" aria-hidden="true" />
-        </Link>
-      </div>
+      <Go live={live} />
     </div>
   );
 }
