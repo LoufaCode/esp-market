@@ -692,3 +692,326 @@
   outline: 4px solid var(--color-madd);
   outline-offset: 3px;
 }
+
+/* ---------- La grande scène : tout le campus tend ses produits à Jaay ---------- */
+/* Les trois diapos ont la même hauteur : le carrousel ne laisse pas de vide. */
+.hero-rail .hero {
+  height: clamp(440px, 66svh, 700px);
+}
+.hero.scene {
+  container-type: size;
+  background: #1048c4;
+}
+[data-theme="dark"] .hero.scene {
+  background: #0b2f8a;
+}
+.hero.scene::after {
+  content: none;
+}
+.scene-title {
+  position: absolute;
+  inset: 3cqh 0 auto;
+  z-index: 1;
+  text-align: center;
+  pointer-events: none;
+}
+.scene-wish {
+  color: #ffc21a;
+  font-size: clamp(1rem, 4cqh, 1.6rem);
+  line-height: 1;
+}
+.hero.scene h1 {
+  margin-top: 0.1em;
+  font-size: min(8.8cqw, 22cqh);
+  line-height: 0.95;
+}
+.scene .hero-line {
+  display: inline-block;
+  vertical-align: top;
+}
+.scene-jaay {
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
+  z-index: 2;
+  height: 78cqh;
+  cursor: pointer;
+  translate: calc(-50% + var(--mx, 0) * -14px) calc(var(--my, 0) * -6px);
+  transition: translate 0.35s ease-out;
+}
+.scene-jaay img {
+  width: auto;
+  max-width: none;
+  height: 100%;
+  transform-origin: 50% 100%;
+}
+.scene-say {
+  position: absolute;
+  top: 35cqh;
+  left: calc(50% + 17cqh);
+  z-index: 5;
+  padding: 0.5rem 1rem 0.55rem;
+  border-radius: 1.1rem 1.1rem 1.1rem 0.2rem;
+  background: white;
+  color: var(--color-navy);
+  font-size: clamp(1rem, 4.2cqh, 1.7rem);
+  white-space: nowrap;
+  transform-origin: 0 100%;
+}
+.arm {
+  position: absolute;
+  top: var(--y);
+  z-index: 3;
+  width: var(--w);
+  translate: calc(var(--mx, 0) * var(--deep, 30px)) calc(var(--my, 0) * var(--deep, 30px) * 0.6);
+  transition: translate 0.35s ease-out;
+}
+/* Le bout du bras reste toujours hors de l'écran, même quand il bouge. */
+.arm-l {
+  left: -2.5cqw;
+}
+.arm-r {
+  right: -2.5cqw;
+}
+.arm img {
+  width: 100%;
+  height: auto;
+}
+.arm-crepe {
+  --y: 30cqh;
+  --w: 28cqw;
+  --deep: 34px;
+}
+.arm-parfum {
+  --y: 44cqh;
+  --w: 34cqw;
+  --deep: 18px;
+  z-index: 1;
+}
+.arm-gaufre {
+  --y: 74cqh;
+  --w: 30cqw;
+  --deep: 46px;
+  z-index: 4;
+}
+.arm-basket {
+  --y: 33cqh;
+  --w: 31cqw;
+  --deep: 30px;
+}
+.arm-sac {
+  --y: 38cqh;
+  --w: 37cqw;
+  --deep: 18px;
+  z-index: 1;
+}
+.arm-montre {
+  --y: 75cqh;
+  --w: 27cqw;
+  --deep: 46px;
+  z-index: 4;
+}
+.scene-go {
+  position: absolute;
+  inset: auto 0 3.1rem;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.scene-go a {
+  pointer-events: auto;
+}
+
+/* Le groupe : une photo envoyée dans la discussion. */
+.hero-card {
+  position: absolute;
+  top: 9%;
+  right: 12%;
+  height: 78%;
+  aspect-ratio: 900 / 1008;
+  overflow: hidden;
+  border: 0.6rem solid white;
+  border-radius: 2rem 2rem 0.4rem 2rem;
+  rotate: 4deg;
+  box-shadow: 0 1.4rem 2.6rem -1rem rgb(6 50 26 / 0.55);
+}
+.hero-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-logo {
+  right: 45%;
+  top: 18%;
+}
+@media (max-width: 767px) {
+  .hero-logo {
+    right: auto;
+    top: 42%;
+    left: 8%;
+  }
+  .hero-flat .hero-text {
+    padding: 1.4rem 1rem 2.9rem;
+  }
+  .hero-flat .hero-more {
+    margin-bottom: -2.9rem;
+    padding-bottom: 3.1rem;
+  }
+  .hero-pose {
+    bottom: 10.6rem;
+    height: 45%;
+  }
+  .hero-rail .hero {
+    height: clamp(118vw, 62svh, 138vw);
+  }
+  .hero.scene h1 {
+    font-size: 15.2cqw;
+    line-height: 0.9;
+  }
+  .scene .hero-line {
+    display: block;
+  }
+  .scene-jaay {
+    height: auto;
+    width: 60cqw;
+  }
+  .scene-jaay img {
+    width: 100%;
+    height: auto;
+  }
+  .scene-say {
+    top: 28cqh;
+    right: 3cqw;
+    left: auto;
+    border-radius: 1.1rem 1.1rem 0.2rem 1.1rem;
+    transform-origin: 100% 100%;
+  }
+  .arm-crepe {
+    --y: 31cqh;
+    --w: 34cqw;
+  }
+  .arm-parfum {
+    --y: 49cqh;
+    --w: 33cqw;
+  }
+  .arm-gaufre {
+    --y: 69cqh;
+    --w: 41cqw;
+  }
+  .arm-basket {
+    --y: 31cqh;
+    --w: 38cqw;
+  }
+  .arm-sac {
+    --y: 45cqh;
+    --w: 34cqw;
+  }
+  .arm-montre {
+    --y: 68cqh;
+    --w: 40cqw;
+  }
+  .scene-go {
+    bottom: 2.7rem;
+  }
+  .hero-card {
+    top: auto;
+    right: 7%;
+    bottom: 12.2rem;
+    height: auto;
+    width: 45%;
+    border-width: 0.4rem;
+    border-radius: 1.4rem 1.4rem 0.3rem 1.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Jaay se lève, puis chacun pousse son bras dans l'image, à son rythme. */
+  [data-on] .scene-jaay img {
+    animation:
+      jaay-up 0.75s cubic-bezier(0.2, 1.25, 0.4, 1) both,
+      jaay-breathe 4.2s ease-in-out 0.8s infinite;
+  }
+  [data-on] .arm {
+    animation: arm-in 0.7s cubic-bezier(0.2, 1.35, 0.4, 1) calc(0.35s + var(--i) * 0.11s) both;
+  }
+  [data-again] .arm {
+    animation-delay: calc(var(--i) * 0.06s) !important;
+  }
+  .arm-l {
+    --from: -110%;
+  }
+  .arm-r {
+    --from: 110%;
+  }
+  /* Ensuite ils insistent : chaque bras avance et recule un peu. */
+  [data-on] .arm img {
+    animation: arm-offer calc(2.3s + var(--i) * 0.27s) ease-in-out calc(1.2s + var(--i) * 0.13s) infinite;
+  }
+  .arm-l img {
+    --push: 5%;
+    transform-origin: 0 60%;
+  }
+  .arm-r img {
+    --push: -5%;
+    transform-origin: 100% 60%;
+  }
+  [data-on] .scene-go a {
+    animation: pop-say 0.5s cubic-bezier(0.3, 1.7, 0.5, 1) 1.15s both;
+  }
+  .scene-say {
+    animation: pop-say 0.45s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+  }
+  [data-on] .hero-card {
+    animation: card-in 0.7s cubic-bezier(0.2, 1.3, 0.4, 1) 0.15s both;
+  }
+  [data-on] .hero-pose {
+    animation: pose-in 0.75s cubic-bezier(0.2, 1.3, 0.4, 1) 0.15s both;
+  }
+  @media (hover: hover) {
+    .arm:hover img {
+      scale: 1.07;
+    }
+    .arm img {
+      transition: scale 0.3s var(--ease-out-soft);
+    }
+  }
+}
+@keyframes jaay-up {
+  from {
+    transform: translateY(70%);
+  }
+}
+@keyframes jaay-breathe {
+  50% {
+    transform: scale(1.012, 0.988) rotate(-0.5deg);
+  }
+}
+@keyframes arm-in {
+  from {
+    transform: translateX(var(--from));
+  }
+}
+@keyframes arm-offer {
+  50% {
+    transform: translateX(var(--push)) rotate(1.6deg);
+  }
+}
+@keyframes pop-say {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes card-in {
+  from {
+    transform: translateY(60%) rotate(-16deg);
+    opacity: 0;
+  }
+}
+@keyframes pose-in {
+  from {
+    transform: translateY(80%);
+  }
+}

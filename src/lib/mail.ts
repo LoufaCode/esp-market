@@ -77,7 +77,7 @@ export function mail(m: MailJob, photo: (path: string) => string = (p) => p, at 
   const chat = `https://wa.me/${team.phone.replace(/\D/g, "")}`;
   const c = content(m);
   const d = new Date(at), month = d.getUTCMonth(), day = d.getUTCDate();
-  const noel = month === 11 || (month === 0 && day === 1); // comme isNoel() sur le site
+  const noel = month === 11; // comme isNoel() sur le site
   const voeux = month === 11 && day >= 24 ? d.getUTCFullYear() + 1 : month === 0 && day <= 15 ? d.getUTCFullYear() : 0;
   const welcome = m.kind === "welcome";
   const products = m.products ?? [];

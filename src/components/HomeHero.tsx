@@ -4,10 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { isNoel } from "@/lib/saison";
+import { isNewYear } from "@/lib/saison";
 import type { CategoryId, Product } from "@/lib/types";
-import { Jaay } from "./Jaay";
-import { NoelSign } from "./Noel";
 import { WhatsAppIcon } from "./icons";
 
 /** Le bouton parle de ce qui compte à cette heure-ci. */
@@ -19,7 +17,7 @@ function moment(hour: number): { cat: CategoryId; button: string } {
 }
 
 /** Ce que Jaay répond quand on le touche. */
-const SAYS = ["Ñoo ci bon.", "Tu cherches quoi ?", "Hé, ça chatouille !", "Touche pas à ma poche.", "Bon… tu commandes ?"];
+const SAYS = ["Tu cherches quoi ?", "Hé, ça chatouille !", "Touche pas à ma poche.", "Bon… tu commandes ?"];
 
 const EVERY = 7000;
 const REDUCE = "(prefers-reduced-motion: reduce)";
@@ -30,7 +28,7 @@ const onMotion = (cb: () => void) => {
   return () => m.removeEventListener("change", cb);
 };
 
-/** Le haut de l'accueil : la grande photo d'abord, puis le groupe et la vente. Avance seul, s'arrête dès qu'on y touche. */
+/** Le haut de l'accueil : la grande scène d'abord, puis le groupe et la vente. Avance seul, s'arrête dès qu'on y touche. */
 export function HomeHero({ live }: { live: Product[] }) {
   const s = useStore();
   const rail = useRef<HTMLDivElement>(null);
@@ -50,7 +48,7 @@ export function HomeHero({ live }: { live: Product[] }) {
   }, []);
   const poses = loaded || at > 0;
   const slides = [
-    { id: "photo", label: "ESP Market", el: <Photo live={live} /> },
+    { id: "photo", label: "ESP Market", el: <Scene live={live} /> },
     { id: "groupe", label: "Le groupe WhatsApp", el: <Group pose={poses} /> },
     ...(s.shop ? [] : [{ id: "vendre", label: "Vendre", el: <Sell pose={poses} /> }]),
   ];
@@ -76,7 +74,7 @@ export function HomeHero({ live }: { live: Product[] }) {
     <section aria-roledescription="carrousel" aria-label="À la une" className="hero-wrap" onMouseEnter={() => (over.current = true)} onMouseLeave={() => (over.current = false)} onFocusCapture={(e) => !(e.target as HTMLElement).closest("[data-pause]") && setAuto(false)}>
       <div ref={rail} className="hero-rail no-scrollbar" onTouchStart={() => setAuto(false)} onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
         {slides.map((x, i) => (
-          <div key={x.id} role="group" aria-roledescription="diapo" aria-label={`${i + 1} sur ${count} : ${x.label}`} inert={i !== at}>
+          <div key={x.id} role="group" data-on={i === at || undefined} aria-roledescription="diapo" aria-label={`${i + 1} sur ${count} : ${x.label}`} inert={i !== at}>
             {x.el}
           </div>
         ))}
@@ -109,7 +107,12 @@ function Group({ pose }: { pose: boolean }) {
       <span className="hero-logo" aria-hidden="true">
         <WhatsAppIcon size={100} />
       </span>
-      {pose && <Jaay pose="telephone" className="hero-pose" sizes="(max-width: 767px) 50vw, 32vw" />}
+      {pose && (
+        <div className="hero-card" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/accueil/groupe.webp" srcSet="/accueil/groupe-s.webp 520w, /accueil/groupe.webp 900w" sizes="(max-width: 767px) 62vw, 36vw" alt="" width={900} height={1008} draggable={false} />
+        </div>
+      )}
       <div className="hero-text">
         <h2 className="display">
           Viens dans
@@ -129,7 +132,8 @@ function Group({ pose }: { pose: boolean }) {
 function Sell({ pose }: { pose: boolean }) {
   return (
     <div className="hero hero-flat" style={{ "--flat": "#ffc21a" } as React.CSSProperties}>
-      {pose && <Jaay pose="danse" className="hero-pose" sizes="(max-width: 767px) 50vw, 32vw" />}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {pose && <img src="/accueil/debout.webp" srcSet="/accueil/debout-s.webp 420w, /accueil/debout.webp 720w" sizes="(max-width: 767px) 50vw, 32vw" alt="" className="hero-pose" draggable={false} />}
       <div className="hero-text">
         <h2 className="display">
           Tu vends
@@ -146,57 +150,84 @@ function Sell({ pose }: { pose: boolean }) {
   );
 }
 
-/** La grande photo : Jaay relie une vendeuse et un acheteur, sur le campus. */
-function Photo({ live }: { live: Product[] }) {
+/** Un bras, un produit, un rayon. Les largeurs et les hauteurs viennent des images découpées. */
+const ARMS: { id: string; side: "l" | "r"; cat: CategoryId; w: number; h: number }[] = [
+  { id: "crepe", side: "l", cat: "manger", w: 701, h: 397 },
+  { id: "basket", side: "r", cat: "chaussures", w: 670, h: 358 },
+  { id: "parfum", side: "l", cat: "parfums", w: 584, h: 397 },
+  { id: "sac", side: "r", cat: "accessoires", w: 601, h: 520 },
+  { id: "gaufre", side: "l", cat: "manger", w: 633, h: 289 },
+  { id: "montre", side: "r", cat: "accessoires", w: 547, h: 298 },
+];
+
+/** La grande scène : tout le campus tend ses produits à Jaay. Le toucher relance la bousculade. */
+function Scene({ live }: { live: Product[] }) {
   const s = useStore();
+  const box = useRef<HTMLDivElement>(null);
   const [say, setSay] = useState(0);
   const now = moment(new Date(s.at).getUTCHours());
   // Rien à vendre dans le rayon du moment : on ne promet pas, on montre ce qu'il y a.
   const food = live.some((p) => p.category === now.cat);
-  const noel = isNoel(s.at); // bonnets rouges pour tout le monde, jusqu'à la fin des fêtes
   const empty = s.ready && !live.length;
 
+  // Sur ordinateur, la scène suit un peu la souris : les bras de devant bougent plus que Jaay.
+  useEffect(() => {
+    const el = box.current;
+    if (!el || !matchMedia("(hover: hover)").matches || noMotion()) return;
+    let raf = 0;
+    const move = (e: PointerEvent) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--mx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+        el.style.setProperty("--my", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+      });
+    };
+    el.addEventListener("pointermove", move);
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener("pointermove", move);
+    };
+  }, []);
+
   return (
-    <div className="hero">
-      <div className="hero-scene">
-        {(["day", "night"] as const).map((x) => {
-          const f = `/marque/accueil${noel ? "-noel" : ""}${x === "night" ? "-nuit" : ""}`;
-          return (
-            // En différé, le navigateur ne télécharge que la photo visible (nuit.css).
-            <picture key={x}>
-              <source media="(max-width: 767px)" srcSet={`${f}-tel.webp`} width={900} height={1404} />
-              <img src={`${f}.webp`} srcSet={`${f}-m.webp 1440w, ${f}.webp 2200w`} sizes="100vw" alt="Sur le terrain de basket de l'ESP, Jaay le kangourou donne la main à une vendeuse et à un acheteur" width={2200} height={1116} loading="lazy" fetchPriority="high" className={`${x} h-full w-full object-cover`} />
-            </picture>
-          );
-        })}
-        <button className="hero-jaay" onClick={() => setSay((n) => n + 1)}>
-          <span className="sr-only">Faire parler Jaay : </span>
-          <span key={say} className="hero-say display" aria-live="polite" style={{ "--wait": say ? "0s" : "1.2s" } as React.CSSProperties}>
-            {SAYS[say % SAYS.length]}
-          </span>
-        </button>
-      </div>
-      <div className="hero-text">
-        {noel && <NoelSign />}
+    <div ref={box} className="hero scene">
+      <div className="scene-title">
+        {isNewYear(s.at) && <p className="scene-wish display">Bonne année, l&apos;ESP</p>}
         <h1 className="display">
-          {["Tu cherches ?", "Quelqu'un", "le vend."].map((line, i) => (
+          {["Tout est là,", "à l'ESP."].map((line, i) => (
             <span key={line} className="hero-line" style={{ "--i": i } as React.CSSProperties}>
               <span>{line} </span>
             </span>
           ))}
         </h1>
-        <div className="hero-more">
-          <p>Commande ici, on te le remet à l&apos;ESP.</p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Link href={empty ? "/vendeur" : food ? `/recherche?cat=${now.cat}` : "/recherche"} className="btn btn-madd btn-big group">
-              {empty ? "Ouvrir ma boutique" : food ? now.button : "Voir ce qui se vend"}
-              <ArrowRight size={20} className="transition-transform duration-300 group-hover:translate-x-1.5" aria-hidden="true" />
-            </Link>
-            <Link href={empty ? "/aide" : "/vendeur"} className="hero-second btn btn-white btn-big">
-              {empty ? "Comment ça marche" : "Vendre"}
-            </Link>
-          </div>
-        </div>
+      </div>
+
+      <button className="scene-jaay" onClick={() => setSay((n) => n + 1)}>
+        <span className="sr-only">Faire parler Jaay : </span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/accueil/jaay.webp" srcSet="/accueil/jaay-s.webp 480w, /accueil/jaay.webp 900w" sizes="(max-width: 767px) 62vw, 34vw" alt="Jaay, la mascotte d'ESP Market, te montre du doigt" width={900} height={1244} fetchPriority="high" draggable={false} />
+      </button>
+      {say > 0 && (
+        <span key={say} className="scene-say display" aria-live="polite">
+          {SAYS[(say - 1) % SAYS.length]}
+        </span>
+      )}
+
+      <div key={`bras-${say}`} className="contents" data-again={say > 0 || undefined}>
+        {ARMS.map((a, i) => (
+          <Link key={a.id} href={`/recherche?cat=${a.cat}`} tabIndex={-1} aria-hidden="true" className={`arm arm-${a.side} arm-${a.id}`} style={{ "--i": i } as React.CSSProperties}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/accueil/${a.id}.webp`} srcSet={`/accueil/${a.id}-s.webp 340w, /accueil/${a.id}.webp ${a.w}w`} sizes="(max-width: 767px) 40vw, 30vw" alt="" width={a.w} height={a.h} draggable={false} />
+          </Link>
+        ))}
+      </div>
+
+      <div className="scene-go">
+        <Link href={empty ? "/vendeur" : food ? `/recherche?cat=${now.cat}` : "/recherche"} className="btn btn-madd btn-big group">
+          {empty ? "Ouvrir ma boutique" : food ? now.button : "Voir les produits"}
+          <ArrowRight size={20} className="transition-transform duration-300 group-hover:translate-x-1.5" aria-hidden="true" />
+        </Link>
       </div>
     </div>
   );
