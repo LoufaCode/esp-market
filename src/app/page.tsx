@@ -127,7 +127,7 @@ function SellBox() {
         <span className="mt-3 block text-lg font-medium">Ouvre ta boutique, c&apos;est gratuit.</span>
         <span className="shelf-more mt-5">Je vends ici</span>
       </span>
-      <Jaay pose="sac" className="w-44 shrink-0" />
+      <Jaay pose="coucou" className="-mb-7 w-52 shrink-0 self-end" />
     </Link>
   );
 }

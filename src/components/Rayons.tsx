@@ -92,7 +92,7 @@ export function Rayons({ noel, value, onPick }: { noel: boolean; value: Category
   }, []);
 
   return (
-    <section ref={box} className={noel ? "" : "mt-8"}>
+    <section ref={box} className={noel ? "" : "pt-6 sm:pt-8"}>
       <h2 className="sr-only">Catégories</h2>
       <Carousel className="-mx-4 flex gap-3 px-4 pb-4 sm:-mx-2 sm:gap-5 sm:px-2 xl:gap-3 2xl:gap-5">
         {CATEGORIES.map((c, i) => (
